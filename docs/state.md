@@ -1,6 +1,6 @@
 # Project state
 
-Updated 2026-11-24. Status only. History: [WH3](twwarhammer3/log.md), [Spire full runs](spire/fullrun/log.md), [first combat](spire/first-combat/README.md); directions: [owner-direction.md](owner-direction.md). Under the [hard rule](../AGENTS.md#verification-hard-rule), only listed agreed checks are verified at their recorded revisions; gameplay findings below remain unverified.
+Updated 2026-11-29. Status only. History: [WH3](twwarhammer3/log.md), [Spire full runs](spire/fullrun/log.md), [first combat](spire/first-combat/README.md); directions: [owner-direction.md](owner-direction.md). Under the [hard rule](../AGENTS.md#verification-hard-rule), only listed agreed checks are verified at their recorded revisions; gameplay findings below remain unverified.
 
 ## Active work
 The [seven-step restructure](restructure-plan.md#implementation-notes) is complete, and the [code walkthrough](code-structure.html#command-arguments) includes a command reference. The [WH3 log](twwarhammer3/log.md#2026-11-19-wh3-package-restructure) records the checks and limits. The changed checker imports and plant definitions await owner review ([item 17](review-queue.md#decisions)).
@@ -55,7 +55,7 @@ Benchmark [initial implementation](twwarhammer3/benchmark-initial.md) completed,
 - [Chariot](twwarhammer3/tactic-cards.md) and Empire screens retain their historical rules/results; chariot confirmation, P5 and recovery studies are not the new benchmark's prerequisites.
 - Scripted-team agreed checks passed at recorded revisions (latest live 4/4 at `7b8b9bf`); direct model-team mechanics passed one live case at `c1ad84d`.
 - [Communication follow-up](twwarhammer3/communication-structure.md#exploratory-model-pilot-2026-11-11), 2026-11-11: two fresh model launches per chosen structure, six losses at `54c3c79`; raw recounts completed. The earlier scripted screen still failed its proposed gate. No ranking, benefit or verification claim. Next: decision 14; handoff `runs/benchmark-progress-20261111/handoff.md`.
-- Spend: OpenAI $51.47 of $52; WH3 OpenRouter $21.33; Anthropic game ledgers $20.46 on 2026-11-12 (WH3 $20.2456, Spire $0.2124; includes estimates for failed calls); the key also spent $0.0211 on provider smoke calls, under its shared $200. GaP has a $5 cap.
+- The owner reported $100 in available OpenAI API credit on 2026-11-29 for live runs, including multi-agent runs. WH3 had spent $51.47 under its earlier $52 OpenAI cap and $21.33 on OpenRouter. Anthropic game ledgers totaled $20.46 on 2026-11-12 (WH3 $20.2456, Spire $0.2124, including estimates for failed calls). The key also spent $0.0211 on provider smoke calls, under its shared $200. GaP has a $5 cap. [Owner direction](owner-direction.md)
 - Battle checkpoints: Land live-value rule and all four declared siege states passed at `210e356`, build 26403568 ([limits](twwarhammer3/checkpoints.md#limits)); public player tool v0.1.0 still targets build 25961564.
 
 ## Slay the Spire

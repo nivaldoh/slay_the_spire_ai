@@ -5,6 +5,8 @@ superseded ones are marked. New directions are added here; older memory notes an
 may repeat some. Status lives on [state.md](state.md).
 
 Both games:
+- 2026-11-29 (OpenAI API credit), the owner reported $100 available and directed its use:
+  “We should use it for live runs, including multi-agent.”
 - 2026-11-19 (implementation), the owner requested the full restructure and delegated
   judgement calls: “use common sense and try to choose what I would've likely chosen, taking
   notes of these decisions for me to review later.” The owner allowed live checks and up to
