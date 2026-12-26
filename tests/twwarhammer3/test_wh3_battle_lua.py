@@ -480,7 +480,6 @@ def test_startup_rank_query_failure_keeps_observation_ticks_and_does_not_invent_
         function battle_time() return 500 end
         function read_slots() end
         function scan() end
-        function setup_custom() end
         function teleport_units() end
         function context_rows() return {} end
         function read_terrain() return {rows = {'..'}} end
@@ -647,7 +646,6 @@ def test_battle_script_flushes_replay_before_result_publication():
             local_alliance = function() return 1 end,
         }, remove_process = function() end}
         function battle_time() return 1234 end
-        function sample_custom() end
         function sample_objectives() end
         function evaluation() return {} end
         function log() end

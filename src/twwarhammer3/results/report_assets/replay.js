@@ -340,16 +340,6 @@ const Viewer = (() => {
           ...[...tracks.values()].map((track) => track[0]).filter((p) => p.t <= start + 30000),
         ]
       : [];
-    for (const frame of r.frames) {
-      const zone = frame.mode?.custom?.zone;
-      if (zone) {
-        points.push(
-          { x: zone.x - zone.radius, z: zone.z - zone.radius },
-          { x: zone.x + zone.radius, z: zone.z + zone.radius },
-        );
-        break;
-      }
-    }
     extent ??= points.length ? around(points, 50, 220) : [-256, -256, 256, 256];
     return extent;
   }
@@ -956,25 +946,6 @@ const Viewer = (() => {
         );
         layer.append(mark);
       }
-    const extraction = frame.mode?.custom?.zone;
-    if (extraction && placed(extraction)) {
-      layer.append(
-        svg("circle", {
-          cx: proj.x(extraction.x),
-          cy: proj.y(extraction.z),
-          r: extraction.radius * proj.scale,
-          fill: "#7dd3a722",
-          stroke: "#7dd3a7",
-          "stroke-width": 2,
-          "stroke-dasharray": "5 3",
-        }),
-        svg(
-          "text",
-          { x: proj.x(extraction.x), y: proj.y(extraction.z), class: "tiny", fill: "#7dd3a7" },
-          "Extraction",
-        ),
-      );
-    }
     drawLastSeen(layer, fi, focus);
     for (const side of ["friendly", "enemy"])
       for (const u of frame[side]) drawUnit(layer, u, side, { dim: focus && !focus.has(u.id) });

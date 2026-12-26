@@ -68,7 +68,7 @@ def waves(scenario):
     groups = profile.get("groups")
     if (set(profile) != {"version", "kind", "groups", "release_on_damage"}
             or profile["version"] != 3 or type(profile["release_on_damage"]) is not bool
-            or not isinstance(groups, list) or not groups or scenario.get("custom")):
+            or not isinstance(groups, list) or not groups):
         raise ValueError("unsupported waves profile")
     placements = (scenario.get("deployment") or {}).get("enemy") or []
     held, previous = set(), 0

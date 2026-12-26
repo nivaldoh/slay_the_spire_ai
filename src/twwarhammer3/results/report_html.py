@@ -108,7 +108,7 @@ SCRIPTED = {**LOCAL_CONTROLS,
 # Unit and frame-mode fields the replay keeps (the page draws all but supplies and tickets);
 # the job directory keeps the rest.
 UNIT_KEEP = ("id", "x", "z", "bearing", "men", "men0", "hp", "state", "target", "ammo", "ammo0")
-MODE_KEEP = ("role", "capture_points", "supplies", "tickets", "tickets_goal", "custom")
+MODE_KEEP = ("role", "capture_points", "supplies", "tickets", "tickets_goal")
 TRACK_STEP_MS = 5000  # an army track keeps one centroid per this much battle time
 STEP_MS = 5000  # the battle development series samples losses and counts orders this often
 ORDER_KINDS = ("move", "attack", "ability", "build", "reinforce")  # the rest count as "other"
@@ -439,17 +439,10 @@ def display_data(report: dict, notes: dict | None = None) -> dict:
             # its health/state tie-break, and never replace a missing condition.
             battles[key]["benchmark"] = benchmark
         measures = trial.get("measures") or {}
-        custom = measures.get("custom_objective")
         # JUDGEMENT?: Partial credit by mode — assistant, 2026-10-15: a lost battle scores by
         # assets extracted, own tickets or points held over time, or not at all (survival).
         # Another measure per mode changes those battles' scores.
-        if scenario.get("custom"):
-            battles[key].update(
-                progress=_share((custom or {}).get("extracted"),
-                                len((custom or {}).get("assets") or [])),
-                progress_basis="evacuation",
-                objective_outcome=(custom or {}).get("status", "unavailable"))
-        elif mode_of(scenario) in {"conquest", "domination"}:
+        if mode_of(scenario) in {"conquest", "domination"}:
             resources = measures.get("resources") or {}
             battles[key].update(progress=_share((resources.get("tickets") or {}).get("us"),
                                                 resources.get("tickets_goal")),

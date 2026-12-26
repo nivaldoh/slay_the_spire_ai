@@ -222,8 +222,7 @@ async function main() {
       const [, gi, ti] = key.match(/^g(\d+)-t(\d+)$/),
         trial = saved.groups[gi].trials[ti],
         progress = data.battles[key].progress;
-      const custom = data.battles[key].objective_outcome;
-      if (custom != null ? custom === "success" : trial.engine_outcome === "won") return 100;
+      if (trial.engine_outcome === "won") return 100;
       return progress == null ? null : Math.min(99.99, 100 * progress);
     };
     // As printed: never rounded up to a win's 100.
@@ -649,11 +648,6 @@ async function main() {
       if (item.mode === "siege_defence") {
         await page.locator("#viewer").screenshot({ path: path.join(output, "siege.png") });
         await page.locator("#plans").screenshot({ path: path.join(output, "plans-siege.png") });
-      }
-      if (item.battles.some((key) => trialOf(key).measures?.custom_objective)) {
-        assert.match(await text("#run-line"), /evacuation/);
-        assert.match(await page.locator("#map-layer").textContent(), /Extraction/);
-        await page.locator("#watch").screenshot({ path: path.join(output, "evacuation.png") });
       }
       await page.locator("#open-settings").click();
       assert.match(await text("#settings-body"), /Evaluator version/);

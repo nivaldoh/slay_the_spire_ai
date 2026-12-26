@@ -213,10 +213,9 @@ def test_an_unknown_multiplayer_mode_stays_inactive(value, shown):
 
 
 @pytest.mark.parametrize("mode", ["observe", "control"])
-@pytest.mark.parametrize("field,value", [("autostart", True), ("stills", True),
-                                         ("custom", {"kind": "battery_evacuation"})])
-def test_multiplayer_modes_refuse_fields_that_change_the_battle_or_the_camera(mode, field, value):
-    g = battle({"multiplayer": mode, field: value})
+@pytest.mark.parametrize("field", ["autostart", "stills"])
+def test_multiplayer_modes_refuse_fields_that_change_the_battle_or_the_camera(mode, field):
+    g = battle({"multiplayer": mode, field: True})
     assert logged(g) == [f"inactive: multiplayer {mode} forbids {field}"] and inactive(g)
 
 

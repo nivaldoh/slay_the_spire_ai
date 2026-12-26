@@ -52,7 +52,8 @@ folder and the cards' outcome separate contact wins from timer wins).
 | 7 v 7 | `emp-line-grn-raid`, new | the robot-team question: who guards what, who fills a gap, when the knights commit | none |
 | 20 v 20 | `emp-pitched-grn-20` (attacks, 2400 s) | do the small skills survive forty units and a long history | attack-nearest lost at 523 s (1) |
 
-`emp-battery-skv-evacuation` (escort two cannons to a zone) stays deferred.
+`emp-battery-skv-evacuation` (escort two cannons to a zone) was deferred without a completed battle
+and deleted on 2026-12-26.
 
 ### The line battle, `emp-line-grn-raid`
 

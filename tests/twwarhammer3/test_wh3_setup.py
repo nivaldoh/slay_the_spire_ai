@@ -83,7 +83,7 @@ def test_recruitment_card_namespace_can_differ_from_banner():
 
 
 def test_declared_armies_verify_recruitment_before_attempting_readiness():
-    scenario = setup.scenarios()["emp-battery-skv-evacuation"]
+    scenario = setup.scenarios()["brt-cavalry-emp-assault"]
     steps = setup.scenario_steps(scenario)
     start = next(i for i, step in enumerate(steps)
                  if step.get("find") == ["start_button_frame", "button_start_battle"])
@@ -503,8 +503,7 @@ def test_lobby_pool_readback_accepts_reordering_but_rejects_missing_copies(tmp_p
 
 def test_fort_and_survival_verify_selected_mode_instead_of_generic_map_type():
     for name, mode in [('chd-reserve-grn-siege', 'siege'),
-                       ('ksl-reserves-survival', 'survival'),
-                       ('emp-battery-wef-evacuation', 'ambush')]:
+                       ('ksl-reserves-survival', 'survival')]:
         checks = setup.menu_checks(setup.scenarios()[name])
         selected = [s for s in checks
                     if s.get('expression', '').endswith('BattleTypeRecordContext.Key')]
@@ -554,14 +553,11 @@ def declared(name):
      "timer_enabled false"),
     ("ksl-reserves-survival", lambda s, c: c.update(episode_timeout=0),
      "positive episode wall limit"),
-    ("emp-battery-wef-evacuation", lambda s, c: s["custom"].update(version=2),
-     "unsupported custom objective"),
-    ("emp-battery-wef-evacuation", lambda s, c: s["custom"].update(rules=" "),
-     "requires public rules"),
-    ("emp-battery-wef-evacuation", lambda s, c: s["custom"]["deployment"].update(ally=[]),
+    ("emp-envelopment-a-v1", lambda s, c: s["deployment"].update(ally=[]),
      "unknown deployment side"),
-    ("emp-battery-wef-evacuation",
-     lambda s, c: s["custom"]["deployment"]["friendly"][0].update(width=0),
+    ("emp-envelopment-a-v1", lambda s, c: s["deployment"]["friendly"][0].update(x=float("nan")),
+     "finite x, z, bearing and width"),
+    ("emp-envelopment-a-v1", lambda s, c: s["deployment"]["friendly"][0].update(width=0),
      "width must be positive"),
 ])
 def test_each_broken_declaration_is_refused_before_launch(name, change, message):
@@ -579,29 +575,19 @@ def test_a_nonpositive_ai_stats_modifier_is_refused():
 
 
 def started():
-    """A minimal declared scenario with a custom evacuation and the readbacks that pass it."""
-    goal = {"kind": "battery_evacuation", "version": 1, "assets": ["f2", "f3"],
-            "zone": {"x": 0, "z": 0, "radius": 30}, "deadline_s": 600, "rules": "Save them.",
-            "deployment": {"friendly": [{"id": "f2", "x": 10, "z": 10}]}}
+    """A minimal declared scenario and the readbacks that pass it."""
     scenario = {"expect": {"time_limit_s": 1200, "unit_scale": .75, "realism": False,
                            "player_defends": True, "ai_stats_modifier": "1.1"},
                 "player": {"faction": "p", "units": ["lord", "gun", "gun"],
                            "reinforcements": ["knights"]},
-                "enemy": {"faction": "e", "units": ["lord"]}, "custom": goal}
-    state = {"setup": {**scenario["expect"], "army_ai_stats_modifiers": [1.1, 1.1],
-                       "custom": {"ok": True, "deployment": {
-                           "friendly": [{"id": "f2", "x": 10.5, "z": 10}]}}},
+                "enemy": {"faction": "e", "units": ["lord"]}}
+    state = {"setup": {**scenario["expect"], "army_ai_stats_modifiers": [1.1, 1.1]},
              "armies": {"player": {"faction": "p"}, "enemy": {"faction": "e"}},
-             "terrain": {"rows": [".."], "bounds": {"min_x": -99, "max_x": 99,
-                                                    "min_z": -99, "max_z": 99}},
-             "friendly": [{"id": "f1", "type": "lord"},
-                          {"id": "f2", "type": "gun", "class": "artillery"},
-                          {"id": "f3", "type": "gun", "class": "artillery"}],
+             "terrain": {"rows": [".."]},
+             "friendly": [{"id": "f1", "type": "lord"}, {"id": "f2", "type": "gun"},
+                          {"id": "f3", "type": "gun"}],
              "enemy_roster": [{"type": "lord"}],
-             "mode": {"reinforcements": [{"type": "knights"}],
-                      "custom": {**{k: goal[k] for k in ("kind", "version", "zone", "rules")},
-                                 "deadline_ms": 600000,
-                                 "assets": [{"id": "f2"}, {"id": "f3"}]}}}
+             "mode": {"reinforcements": [{"type": "knights"}]}}
     return scenario, state
 
 
@@ -653,13 +639,13 @@ def test_formation_is_recorded_with_no_refusal_and_a_reading_without_it_still_pa
         "e1": {"bearing_error_deg": None, "width_difference_m": None}}
 
 
-def test_a_plain_deployment_must_place_the_whole_roster_by_type():
+def test_a_deployment_must_place_the_whole_roster_by_type():
     scenario = {"player": {"units": ["sword", "gun"]},
                 "deployment": authored()[0]["deployment"]}
     deployment = {"friendly": scenario["deployment"]["friendly"]}
-    setup.validate_deployment(scenario, deployment, by_type=True)
+    setup.validate_deployment(scenario, deployment)
     with pytest.raises(ValueError, match="whole roster"):
-        setup.validate_deployment(scenario, {"friendly": deployment["friendly"][:1]}, by_type=True)
+        setup.validate_deployment(scenario, {"friendly": deployment["friendly"][:1]})
 
 
 def test_a_mounted_lord_is_placed_under_his_mounted_type():
@@ -667,10 +653,10 @@ def test_a_mounted_lord_is_placed_under_his_mounted_type():
     scenario = {"player": {"units": ["lord", "gun"], "mounts": {"0": "lord_horse"}}}
     place = {"x": 0, "z": 0, "bearing": 0, "width": 20}
     mounted = [{"type": "lord_horse", **place}, {"type": "gun", **place}]
-    setup.validate_deployment(scenario, {"friendly": mounted}, by_type=True)
+    setup.validate_deployment(scenario, {"friendly": mounted})
     with pytest.raises(ValueError, match="whole roster"):
         setup.validate_deployment(scenario, {"friendly": [{"type": "lord", **place},
-                                                          {"type": "gun", **place}]}, by_type=True)
+                                                          {"type": "gun", **place}]})
 
 
 # Removing any one of these startup checks passed every test before
@@ -679,12 +665,6 @@ def test_a_mounted_lord_is_placed_under_his_mounted_type():
     (lambda s, o: (s["expect"].update(time_limit_s=None), o.update(remaining_ms=30000)),
      "finite battle countdown"),
     (lambda s, o: o["mode"].update(reinforcements=[{"type": "spearmen"}]), "reinforcement pool"),
-    (lambda s, o: o["setup"]["custom"].update(ok=False), "custom setup failed"),
-    (lambda s, o: o["mode"]["custom"].update(rules="Other."), "does not match its declaration"),
-    (lambda s, o: o["friendly"][1].update({"class": "infantry"}), "not artillery"),
-    (lambda s, o: o["setup"]["custom"]["deployment"]["friendly"][0].update(x=40),
-     "authored deployment failed"),
-    (lambda s, o: o["terrain"]["bounds"].update(min_x=5), "outside the battlefield"),
 ])
 def test_each_broken_startup_readback_stops_the_job(change, message):
     scenario, state = started()

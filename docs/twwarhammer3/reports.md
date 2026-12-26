@@ -218,9 +218,7 @@ Remaining presentation notes:
 
 - The paper page has no dark colour scheme; the model hues have a light and a dark step
   (paper figures, dark map and run card), each pair checked for colour-vision separation.
-- The evacuation scenario (`emp-battery-skv-evacuation`, an ambush battle) has no
-  completed battle yet, so it is absent; its mode would show the generic flag icon until
-  ambush battles get their own.
+- An ambush battle would show the generic flag icon until ambush battles get their own.
 - Ability rings follow accepted ability orders; the recorder's `abilities[].active` flags
   are not drawn (they stay in the job's `replay.jsonl` and feed "what happened next").
 

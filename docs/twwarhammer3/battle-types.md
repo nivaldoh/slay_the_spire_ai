@@ -203,8 +203,10 @@ Other interface gaps, addressed when they obstruct a chosen scenario:
 
 b12 replaces repeated Khorne/Dwarf rosters as the source of new coverage with
 Chaos Dwarf territorial defence, Kislev reinforcement budgeting and an Empire battery
-evacuation under Skaven ambush (the Wood Elf recruitment cards were inactive). The Slaanesh Conquest screen is reference evidence: its
-single central point cannot test the planned distributed-control question. The exact declarations
+evacuation under Skaven ambush (the Wood Elf recruitment cards were inactive; the evacuation
+never completed a battle and was deleted with its scripted objective on 2026-12-26). The
+Slaanesh Conquest screen is reference evidence: its single central point cannot test the
+planned distributed-control question. The exact declarations
 are in `configs/twwarhammer3/scenarios/` (those still kept, in `retired.json`); the
 [design audit](benchmark.md#scenario-design) separates questions from map/faction variants.
 Live evidence and remaining limitations are in the
@@ -213,8 +215,5 @@ Live evidence and remaining limitations are in the
 Declared initial survival pools are explicit and checked by multiplicity, because the lobby sorts
 them by unit class. The hidden lobby timer is ignored only when the selected mode disables
 it; the battle must report no countdown. Native waves do not have a fixed lobby enemy
-roster. The wall limit still ends an unfinished run as a truncation. The custom objective
-uses the existing move/attack actions, with public rules and progress in `mode.custom`;
-private authored placements never enter policy input. Engine outcomes and objective
-success remain separate. No wave forecasting, healing/restocking or siege-attack controls
-are added by this work.
+roster. The wall limit still ends an unfinished run as a truncation. No wave
+forecasting, healing/restocking or siege-attack controls are added by this work.

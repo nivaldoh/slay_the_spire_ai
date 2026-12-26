@@ -241,8 +241,8 @@ engine class `missile_chariot`, range 380, speed 1/1.5 m/s and ammo 25; the Bull
 class `infantry`; the Wolf Raiders read `cavalry` at 1.9/9.2 m/s; Empire Knights ran at 7.8 m/s
 in `gap-initial-02-20261101`. Never recorded in a battle: Flagellants, Free Company, Reiksguard,
 Warrior Priest, the General's mount and the Deathshrieker. No scenario has recruited Chaos Dwarf
-cards in the AI slot; `emp-battery-skv-evacuation` passes a `recruitment_faction` to an AI slot,
-but one equal to its own faction, so it is weak evidence for a different card namespace.
+cards in the AI slot; `emp-battery-skv-evacuation` (deleted 2026-12-26) passed a
+`recruitment_faction` to an AI slot, but one equal to its own faction, so it is weak evidence for a different card namespace.
 
 JUDGEMENT: Camp pairing — Claude, 2026-11-08: Empire levies and knights against Chaos Dwarf war
 machines. An Empire mirror with Great Cannons, or Kislev against Chaos Dwarfs, changes morale,

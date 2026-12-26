@@ -565,8 +565,6 @@ def test_modes_follow_the_lobby_type_and_a_siege_splits_by_role():
     ('siege_defence', {'objectives': {'points': {'c1': {'held_ms': 9900, 'observed_ms': 10000}}}},
      1.0, None),
     ('survival', {}, None, 'duration'),
-    ('ambush', {'custom_objective': {'status': 'failed', 'extracted': 1,
-                                   'assets': [{'id': 'f7'}, {'id': 'f8'}]}}, .5, 'evacuation'),
 ])
 def test_mode_progress_never_substitutes_casualties_for_an_objective(
         tmp_path, kind, result, expected, basis):
@@ -574,8 +572,6 @@ def test_mode_progress_never_substitutes_casualties_for_an_objective(
                 'attacker': {'siege': 'player', 'siege_defence': 'enemy'}.get(kind)}
     if kind == 'siege_defence':
         scenario['battle_type'] = 'siege'
-    if kind == 'ambush':
-        scenario['custom'] = {'kind': 'battery_evacuation'}
     job = configured_job(tmp_path, 'objective', scenario=scenario)
     path = job / 'episode-0000/result.json'
     saved = json.loads(path.read_text())
@@ -584,8 +580,6 @@ def test_mode_progress_never_substitutes_casualties_for_an_objective(
     battle = report_html.display_data(report.collect([job]))['battles']['g0-t0']
     assert battle['progress'] == expected
     assert battle['progress_basis'] == basis
-    if kind == 'ambush':
-        assert battle['objective_outcome'] == 'failed'  # even though the native fixture won
 
 
 def test_the_page_shows_core_scenarios_and_only_their_completed_battles(tmp_path):

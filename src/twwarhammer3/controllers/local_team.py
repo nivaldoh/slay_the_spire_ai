@@ -56,8 +56,8 @@ def declaration(scenario):
     version = profile.get("version")
     if profile.get("arm") not in (ARMS if version == 1 else TOPOLOGIES if version == 2 else ()):
         raise ValueError("local team requires a declared C communication arm")
-    if scenario.get("reserve") or scenario.get("custom"):
-        raise ValueError("C uses native AI without a custom objective or reserve intervention")
+    if scenario.get("reserve"):
+        raise ValueError("C uses native AI without a reserve intervention")
     return profile["arm"]
 
 

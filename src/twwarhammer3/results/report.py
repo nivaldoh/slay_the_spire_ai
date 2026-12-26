@@ -204,7 +204,6 @@ def shared_measures(result: dict, scenario: dict) -> dict:
                            "not_applicable" if no_objectives else "unavailable",
                            "points": ownership},
         "resources": resources,
-        "custom_objective": result.get("custom_objective"),
         "duration_s": end_ms / 1000 if end_ms is not None else result.get("battle_s"),
     }
 

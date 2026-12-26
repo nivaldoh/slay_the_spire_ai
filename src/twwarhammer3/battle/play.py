@@ -103,7 +103,7 @@ def session(config: dict) -> dict:
 
 def battle_session(scenario: dict) -> dict:
     """The session fields that shape the battle, here and in the owner's recorder."""
-    settings = {"custom": scenario["custom"]} if scenario.get("custom") else {}
+    settings = {}
     if scenario.get("benchmark") or scenario.get("behaviour_defaults"):
         settings["benchmark"] = scenario.get("benchmark") or "behaviour-defaults"
     if scenario.get("deployment"):
@@ -450,8 +450,6 @@ def track_objectives(result: dict, observation: dict) -> None:
     per-tick integrals, plus final supplies and tickets. Acknowledgements separately count
     accepted builds and reinforcement purchases."""
     mode = observation.get("mode") or {}
-    if mode.get("custom"):
-        result["custom_objective"] = mode["custom"]
     victory = any(point.get("victory") for point in mode.get("capture_points") or [])
     if not victory and mode.get("supplies") is None and not mode.get("tickets"):
         return
@@ -607,8 +605,6 @@ def engine_ending(observation: dict) -> dict:
     timer = observation.get("timer") or {}
     ended_by = ("time_limit" if observation.get("remaining_ms") == 0
                 or timer.get("expired") is True else "engine_result")
-    if (observation.get("mode") or {}).get("custom", {}).get("ending") == "scripted":
-        ended_by = "custom_objective"
     return {"result": observation["result"], "ended_by": ended_by,
             "battle_ms": observation.get("time_ms"), "timer": timer or None}
 
@@ -713,12 +709,6 @@ def _drive(config, policy, mailbox, not_battle, result, event, started, scenario
             active_wall_start = time.time()
             _start(result, observation, scenario, event)
         track_objectives(result, observation)
-        goal = (observation.get("mode") or {}).get("custom") or {}
-        if goal.get("ending_error"):
-            raise ProtocolError("custom ending failed: " + goal["ending_error"])
-        if (goal.get("ending") == "scripted" and not observation.get("result")
-                and observation["time_ms"] > goal["completed_ms"] + 5000):
-            raise ProtocolError("custom ending was not confirmed by the engine within 5 s")
         # The result is read only after the call that straddled it returned, so the clock
         # ratio stops at the last observation of the running battle.
         if active_wall_start is not None and not observation.get("result"):

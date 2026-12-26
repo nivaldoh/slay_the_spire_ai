@@ -37,19 +37,16 @@ from twwarhammer3.protocol import ProtocolError
 from twwarhammer3.scenarios.support_timing import SCENARIO
 from twwarhammer3.scope import SOURCES
 
-# The mod runs neither under the observer session: setup_reserve asserts no multiplayer mode for
-# reserve versions 1-2 and load() goes inactive on custom. A session without them would record a
-# different battle. A waves reserve (version 3) runs there, and the first observation checks it.
+
+# The mod refuses reserve versions 1-2 under the observer session (setup_reserve asserts no
+# multiplayer mode), and a session without the reserve would record a different battle. A waves
+# reserve (version 3) runs there, and the first observation checks it.
 # JUDGEMENT: Observer holds waves — Claude, 2026-11-08 (siege defence design, recorder support):
 # the observer session now keeps a waves scenario's held enemy groups under script control. Refusing
 # waves leaves this battle no owner demonstration; deciding check 10 (human win) rests on it.
-OBSERVER_REFUSES = ("reserve", "custom")
-
-
 def refused(scenario):
-    """The fields of ``scenario`` the observer session cannot run."""
-    return [key for key in OBSERVER_REFUSES if scenario.get(key)
-            and not (key == "reserve" and scenario[key].get("kind") == "waves")]
+    reserve = scenario.get("reserve")
+    return bool(reserve) and reserve.get("kind") != "waves"
 
 
 def windows_name(path):
@@ -148,8 +145,8 @@ def record(output, ffmpeg, timeout, name=None, references=()):
         raise ValueError("timeout must be positive")
     name = name or SCENARIO
     scenario = scenarios()[name]
-    for key in refused(scenario):
-        raise ValueError(f"{name} cannot be recorded: the mod refuses {key} under the observer"
+    if refused(scenario):
+        raise ValueError(f"{name} cannot be recorded: the mod refuses reserve under the observer"
                          " session, and a session without it is a different battle")
     check_job(scenario, output.name)
     # JUDGEMENT?: Recorder needs expect — Claude, 2026-11-05: no `expect` means a refusal here.

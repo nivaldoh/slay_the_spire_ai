@@ -180,7 +180,6 @@ def test_record_uses_the_named_scenario_in_every_step(tmp_path, monkeypatch, nam
 # setup_reserve asserts no multiplayer mode, so B's two held slots would fall to native AI.
 # check_menu and check_battle read expect, so kho5-dwf5 would otherwise fail after its launch.
 @pytest.mark.parametrize("name,why", [("emp-envelopment-b-v3", "the mod refuses reserve"),
-                                      ("emp-battery-wef-evacuation", "the mod refuses custom"),
                                       ("kho5-dwf5", "it declares no expect")])
 def test_a_scenario_the_observer_cannot_run_is_refused_before_any_output(
         tmp_path, monkeypatch, name, why):

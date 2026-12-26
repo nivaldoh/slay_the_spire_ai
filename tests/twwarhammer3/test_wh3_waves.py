@@ -192,8 +192,6 @@ def broken(change):
      "one declared type per slot"),
     (broken(lambda s, g: s["reserve"].update(version=2)), "unsupported waves profile"),
     (broken(lambda s, g: s["reserve"].update(seed="7")), "unsupported waves profile"),
-    (broken(lambda s, g: s.update(custom={"kind": "battery_evacuation", "version": 1})),
-     "unsupported waves profile"),
 ])
 def test_a_profile_that_would_hold_the_wrong_units_or_times_is_refused(entry, message):
     with pytest.raises(ValueError, match=message):
@@ -448,15 +446,6 @@ def test_a_slot_the_mod_cannot_bind_leaves_no_unit_held():
     with pytest.raises(Exception, match="waves slot 18 binds wh_main_emp_inf_crossbowmen"):
         setup_reserve()
     assert len(lua.globals().controllers) == 0 and lua.globals().state["reserve"] is None
-
-
-def test_the_mod_refuses_waves_beside_a_custom_objective():
-    # Python refuses such a scenario first ("unsupported waves profile" above).
-    lua, setup_reserve, _, _ = engine(SCENARIO["reserve"])
-    lua.globals().session["custom"] = lua.table_from({"kind": "battery_evacuation"})
-    with pytest.raises(Exception, match="without a custom objective"):
-        setup_reserve()
-    assert len(lua.globals().controllers) == 0
 
 
 def test_the_evidence_check_refuses_a_hold_bound_or_released_wrongly():

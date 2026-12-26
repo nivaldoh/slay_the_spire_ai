@@ -64,12 +64,9 @@ file per family (``entries``). The fields of an entry, and what reads them:
 - ``protected``: unit types whose survival the report and replay measure.
 - ``scoring``: ``"contact"`` for a card that counts only contact wins; the play loop adds
   it to the controller's ``mode`` and the model prompt says a timer win does not count.
-- ``custom``: the versioned battery-evacuation rules, asset ids, extraction zone and
-  deadline; optional ``deployment`` maps friendly/enemy ids to authored positions.
-  Only public rules/progress enter ``mode.custom``; deployment remains private setup.
-- ``deployment``: authored positions for a plain battle ({"friendly": [{"type", "x", "z",
-  "bearing", "width"}], "enemy": [...]}), the whole roster by type: the engine numbers units
-  in its own order, so an id says nothing about a unit's type. ``check_battle`` reads them back.
+- ``deployment``: authored positions ({"friendly": [{"type", "x", "z", "bearing", "width"}],
+  "enemy": [...]}), the whole roster by type: the engine numbers units in its own order, so an
+  id says nothing about a unit's type. ``check_battle`` reads them back.
 - ``communication``: C's versioned local-command arm; ``local_team`` and ``configured``
   enforce its member interface. It changes Python sensing/channels, not Lua's opponent.
 - ``name``, ``family``, ``brief``, ``split``, ``status``: report labels (the HTML report
@@ -677,10 +674,8 @@ def fill_timeouts(scenario: dict, config: dict) -> None:
 def validate_declaration(scenario: dict, config: dict) -> None:
     for army in sides(scenario):
         experience_ranks(army)
-    if scenario.get("custom"):
-        validate_custom(scenario)
     if scenario.get("deployment"):
-        validate_deployment(scenario, scenario["deployment"], by_type=True)
+        validate_deployment(scenario, scenario["deployment"])
     if "withheld" in scenario and not (
             isinstance(scenario["withheld"], list) and scenario["withheld"] and all(
                 isinstance(word, str) and word and word == word.lower()
@@ -747,32 +742,8 @@ def check_job(scenario: dict, job: str) -> None:
                          " withheld word may not appear in it")
 
 
-def validate_custom(scenario: dict) -> None:
-    goal = scenario["custom"]
-    if goal.get("kind") != "battery_evacuation" or goal.get("version") != 1:
-        raise ValueError("unsupported custom objective or version")
-    assets = goal.get("assets") or []
-    friendly = {f"f{i + 1}" for i in range(len(scenario["player"]["units"]))}
-    if len(assets) != 2 or len(set(assets)) != 2 or not set(assets) <= friendly:
-        raise ValueError("evacuation requires two distinct friendly asset ids")
-    def finite(value):
-        return (isinstance(value, (float, int)) and not isinstance(value, bool)
-                and math.isfinite(value))
-    zone = goal.get("zone") or {}
-    if not all(finite(zone.get(key)) for key in ("x", "z", "radius")) or zone["radius"] <= 0:
-        raise ValueError("evacuation zone requires finite coordinates and a positive radius")
-    deadline = goal.get("deadline_s")
-    timer = (scenario.get("expect") or {}).get("time_limit_s")
-    if not finite(deadline) or deadline <= 0 or timer is None or deadline >= timer:
-        raise ValueError("evacuation deadline must precede the finite native timer")
-    if not isinstance(goal.get("rules"), str) or not goal["rules"].strip():
-        raise ValueError("custom objective requires public rules")
-    validate_deployment(scenario, goal.get("deployment", {}))
-
-
-def validate_deployment(scenario: dict, deployment: dict, by_type: bool = False) -> None:
-    """Every placement names one unit of its side at finite coordinates: by id for a custom
-    objective, by type for a plain battle, whose ids follow the engine's order, not the roster's."""
+def validate_deployment(scenario: dict, deployment: dict) -> None:
+    """Every placement names one unit of its side, by type, at finite coordinates."""
     def finite(value):
         return (isinstance(value, (float, int)) and not isinstance(value, bool)
                 and math.isfinite(value))
@@ -780,18 +751,13 @@ def validate_deployment(scenario: dict, deployment: dict, by_type: bool = False)
         if side not in {"friendly", "enemy"}:
             raise ValueError("unknown deployment side")
         army = scenario["player" if side == "friendly" else "enemy"]
-        ids = {f"{'f' if side == 'friendly' else 'e'}{i + 1}" for i in range(len(army["units"]))}
-        used = set()
         for placement in placements:
-            unit = placement.get("id")
-            if (not by_type and (unit not in ids or unit in used)) or not all(
-                    finite(placement.get(key)) for key in ("x", "z", "bearing", "width")):
-                raise ValueError("invalid or repeated authored deployment")
+            if not all(finite(placement.get(key)) for key in ("x", "z", "bearing", "width")):
+                raise ValueError("deployment needs a finite x, z, bearing and width")
             if placement["width"] <= 0:
                 raise ValueError("deployment width must be positive")
-            used.add(unit)
-        if by_type and Counter(p.get("type") for p in placements) != Counter(battle_units(army)):
-            raise ValueError(f"{side}: a plain deployment must place the whole roster by type")
+        if Counter(p.get("type") for p in placements) != Counter(battle_units(army)):
+            raise ValueError(f"{side}: a deployment must place the whole roster by type")
 
 
 def menu_checks(scenario: dict) -> list[dict]:
@@ -1029,34 +995,6 @@ def check_battle(scenario: dict, observation: dict) -> dict:
     if not (observation.get("terrain") or {}).get("rows"):
         raise ProtocolError("setup: the declared terrain grid is missing")
     checks["terrain_grid"] = True
-    if scenario.get("custom"):
-        goal = scenario["custom"]
-        if not (settings.get("custom") or {}).get("ok"):
-            raise ProtocolError(f"custom setup failed: {settings.get('custom')!r}")
-        public = (observation.get("mode") or {}).get("custom") or {}
-        if (public.get("kind") != goal["kind"] or public.get("version") != goal["version"]
-                or public.get("zone") != goal["zone"]
-                or public.get("rules") != goal["rules"]
-                or public.get("deadline_ms") != goal["deadline_s"] * 1000
-                or [asset["id"] for asset in public.get("assets", [])] != goal["assets"]):
-            raise ProtocolError("custom objective does not match its declaration")
-        units = {unit["id"]: unit for unit in observation["friendly"]}
-        if any(units[unit_id].get("class") != "artillery" for unit_id in goal["assets"]):
-            raise ProtocolError("designated batteries are not artillery units")
-        measured = settings["custom"].get("deployment") or {}
-        for side, placements in goal.get("deployment", {}).items():
-            actual = {p["id"]: p for p in measured.get(side, [])}
-            for wanted in placements:
-                found = actual.get(wanted["id"]) or {}
-                if (found.get("x") is None or found.get("z") is None
-                        or math.hypot(found["x"] - wanted["x"], found["z"] - wanted["z"]) > 2):
-                    raise ProtocolError(f"authored deployment failed for {side}/{wanted['id']}")
-        bounds = observation["terrain"].get("bounds") or {}
-        if not (bounds.get("min_x", math.inf) < goal["zone"]["x"] < bounds.get("max_x", -math.inf)
-                and bounds.get("min_z", math.inf) < goal["zone"]["z"]
-                < bounds.get("max_z", -math.inf)):
-            raise ProtocolError("extraction zone is outside the battlefield")
-        checks["custom"] = {"kind": goal["kind"], "version": goal["version"]}
     return checks
 
 
@@ -1079,11 +1017,6 @@ def fingerprint(observation: dict) -> dict:
                           "tickets": mode.get("tickets")}
     if "reinforcements" in mode:
         start["resources"]["reinforcements"] = mode["reinforcements"]
-    if "custom" in mode:
-        start["resources"]["custom"] = {key: mode["custom"].get(key)
-                                       for key in ("kind", "version", "zone", "deadline_ms")}
-        start["resources"]["custom_deployment"] = (
-            observation.get("setup", {}).get("custom", {}).get("deployment"))
     return start
 
 

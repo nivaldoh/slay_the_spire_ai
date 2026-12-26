@@ -5,10 +5,9 @@ an acknowledgement), ``prompts/llm_opening.txt`` the opening decision (``llm`` a
 ``llm_rules`` send the same input; they differ only in the system prompt) and
 ``prompts/commander.txt`` the commander's request after it adopted its first plan and
 ``prompts/team_member.txt`` the opening input of a team member that owns only the lord,
-without the army orders, and ``prompts/evacuation_mode.txt`` how a custom battle objective
-is shown to the model (``render_mode``; hidden enemy deployment left out). The system
-prompts are the files in ``configs/twwarhammer3/``. A refactor must leave these bytes
-unchanged; after a deliberate prompt change, regenerate and review the diff:
+without the army orders. The system prompts are the files in ``configs/twwarhammer3/``. A
+refactor must leave these bytes unchanged; after a deliberate prompt change, regenerate and
+review the diff:
 ``WH3_WRITE_PROMPTS=1 uv run --locked pytest tests/twwarhammer3/test_wh3_prompts.py``.
 That command authors expectations; it does not verify them. Then rerun with
 ``env -u WH3_WRITE_PROMPTS uv run --locked pytest -ra tests/twwarhammer3/test_wh3_prompts.py``.
@@ -131,18 +130,3 @@ def test_commander_prompt_after_its_first_plan(tmp_path):
     finally:
         agent.close()
     check("commander", agent.metadata()["prompt"])
-
-
-def test_custom_objective_rules_and_progress_without_private_placements():
-    from twwarhammer3.controllers.llm import render_mode
-
-    mode = {'type': 'land_ambush', 'custom': {
-        'rules': 'Bring both batteries into the circle before 900 seconds.',
-        'zone': {'x': 190, 'z': 300, 'radius': 45}, 'deadline_ms': 900000,
-        'status': 'pending', 'extracted': 1,
-        'assets': [{'id': 'f7', 'alive': True, 'in_zone': True},
-                   {'id': 'f8', 'alive': True, 'in_zone': False}],
-        'deployment': {'enemy': [{'x': 999, 'z': 888}]},
-    }}
-    check('evacuation_mode', render_mode(mode))
-    assert '999' not in render_mode(mode)

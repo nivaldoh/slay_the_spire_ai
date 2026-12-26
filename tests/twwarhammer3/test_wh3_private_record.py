@@ -374,7 +374,6 @@ def test_an_opted_in_battle_flushes_its_private_record_before_the_result():
             local_alliance = function() return 1 end,
         }, remove_process = function() end}
         function battle_time() return 1234 end
-        function sample_custom() end
         function sample_objectives() end
         function evaluation() return {} end
         function log() end

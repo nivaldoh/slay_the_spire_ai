@@ -156,11 +156,7 @@
   const scoreOf = (entry) =>
     isBenchmark(entry)
       ? null
-      : (
-            entry.battle.objective_outcome != null
-              ? entry.battle.objective_outcome === "success"
-              : won(entry)
-          )
+      : won(entry)
         ? 100
         : entry.battle.progress == null
           ? null
@@ -191,7 +187,6 @@
     const basis = {
       tickets: "ticket progress",
       objective_time: "objective ownership time",
-      evacuation: "batteries in extraction zone",
       duration: "survival duration",
     }[b.progress_basis];
     if (score != null)
@@ -200,13 +195,6 @@
       );
     if (b.progress_basis === "duration" && m.duration_s != null)
       out.push(`survived ${clock(m.duration_s * 1000)}`);
-    if (m.custom_objective) {
-      const goal = m.custom_objective;
-      out.push(
-        `evacuation ${goal.status}: ${goal.extracted} of ${goal.assets.length} batteries in zone`,
-      );
-      if (goal.reason) out.push(goal.reason.replaceAll("_", " "));
-    }
     if (b.own_left != null) out.push(`own soldiers alive ${percent(b.own_left)}`);
     const units = m.units || {};
     if (units.friendly && units.enemy)
@@ -737,7 +725,6 @@
       bases.has("objective_time") &&
         `of the time the objectives were held (${list([modes.has("siege_attack") && "siege attacks", modes.has("settlement") && "settlements"].filter(Boolean)) || "sieges"})`,
       bases.has("tickets") && "of the ticket goal reached (conquest and domination)",
-      bases.has("evacuation") && "of the batteries in the extraction zone (evacuation)",
     ].filter(Boolean);
     return `Score: 100 for a win${parts.length ? `; otherwise the percentage ${parts.join(" or ")}` : ""}.${bases.has("duration") ? " Survival battles score seconds survived." : ""} Bars are means over completed battles; lines span the worst to the best.${legacy.length < shown.size ? ` Mirror benchmark: ${BENCHMARK_RULE}` : ""}`;
   }

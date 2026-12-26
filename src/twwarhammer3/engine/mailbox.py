@@ -10,11 +10,10 @@ capture points, an empty ``magic``).
 
 Files, by writer:
 - controller: ``session.json``, read at each script load (``job``, ``enabled``, ``menu``,
-  ``autostart``, ``observe_ms``, ``tick_ms``, ``record_replay``, ``stills``, optional ``custom``
-  (versioned authored objective and private deployment), optional ``private_record``, optional
-  ``siege_assault`` (below), optional ``multiplayer`` (below); the mod ignores ``speed`` and
-  ``pause``, which ``require_realtime`` checks); ``orders.json``, one outstanding request that
-  the battle script deletes when read,
+  ``autostart``, ``observe_ms``, ``tick_ms``, ``record_replay``, ``stills``, optional
+  ``private_record``, optional ``siege_assault`` (below), optional ``multiplayer`` (below); the
+  mod ignores ``speed`` and ``pause``, which ``require_realtime`` checks); ``orders.json``, one
+  outstanding request that the battle script deletes when read,
   ``{"schema", "job", "battle", "request", "based_on", "orders", "say"?}`` or
   ``{..., "control": "restart"}`` (replay the battle through the results popup's rematch; in
   multiplayer only ``"ready"`` in control mode, which presses this client's own Start Battle
@@ -60,11 +59,7 @@ Observation (``observation``, ``unit_record`` and ``mode_section`` in the battle
                "last_issued_ms"?}...]},
      "mode": {"type", "role"?, "timeout_winner"?, "objectives"? (the battle type's rules
               as text), "capture_points"?, "tickets"?, "tickets_goal"?, "gates"?,
-              "reinforcements"?, "spawn_zones"?, "slots"?, "supplies"?,
-              "custom"?: {"kind", "version", "rules", "zone": {"x", "z", "radius"},
-                          "deadline_ms", "remaining_ms"?, "assets": [{"id", "alive", "in_zone"}],
-                          "extracted", "status", "reason"?, "ending"?, "completed_ms"?,
-                          "ending_error"?}},
+              "reinforcements"?, "spawn_zones"?, "slots"?, "supplies"?},
      "terrain"?: {"x0", "z0", "cell_m", "rows" ("." clear, "#" blocked), "sample_width_m",
                   "sampled_ms", "bounds"},
      "orders"?: {"request", "based_on", "applied_ms",
@@ -74,12 +69,8 @@ Observation (``observation``, ``unit_record`` and ``mode_section`` in the battle
 
 A battle's first observation is a ``Loading`` placeholder with ``seq`` 0 and no units; then
 ``phase`` is the engine's from ``Deployed`` on (``Deployed``, ``VictoryCountdown``,
-``Complete``); no observation is published during ``Deployment``. The obs-v4
-``mode.custom`` extension contains only public objective rules and friendly progress.
-Authored enemy placements stay in ``setup.custom``. A scripted objective requests an engine
-ending, but ``result`` still requires engine confirmation. Its objective status is recorded
-separately: a native victory can fail an asset-preservation objective. The play loop, not
-the game, adds ``mode.scoring`` (``"contact"``) for a scenario that declares it.
+``Complete``); no observation is published during ``Deployment``. The play loop, not the
+game, adds ``mode.scoring`` (``"contact"``) for a scenario that declares it.
 
 A ``mode.tickets`` row is {"side", "tickets", "per_s", "score"}; ``per_s`` is the engine's
 TicketsIncomePerSecond, and a battle with a ``tickets_goal`` counts up to it. In a siege the
@@ -135,8 +126,8 @@ are unchanged. Older results have no whole-unit counts or explicit evaluator ver
 
 Experimental native multiplayer (``docs/twwarhammer3/native-multiplayer.md``, steps 4 and 5):
 session ``multiplayer`` is ``"observe"`` or ``"control"``. Without it a multiplayer battle
-stays inactive; another value, or either mode with ``autostart``, ``custom`` or ``stills``,
-leaves the script inactive with a ``mod.log`` line. Either mode also runs in a single-player
+stays inactive; another value, or either mode with ``autostart`` or ``stills``, leaves the
+script inactive with a ``mod.log`` line. Either mode also runs in a single-player
 battle. Ownership follows ``bm:local_alliance()`` and ``bm:local_army()`` (an army index
 within that alliance): ``friendly``, ``magic`` and ``armies.player`` are the local army's
 own; the alliance's other armies (and its reinforcement armies) are allies, in neither

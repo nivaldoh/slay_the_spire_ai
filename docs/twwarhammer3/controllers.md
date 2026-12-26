@@ -139,7 +139,8 @@ ones once per `--observe-ms`. `result.json` `llm` holds the API totals plus `pla
 The 2026-10-16 v18 direct controller and v5 commander additionally render public custom
 objective rules and friendly progress (`mode.custom`, obs-v4). The native-mode prompt
 fixtures are unchanged. This carries no authored enemy locations or analyst tactics;
-see the [b12 log](log.md#2026-10-16-harness-b12-and-distinct-scenario-families).
+see the [b12 log](log.md#2026-10-16-harness-b12-and-distinct-scenario-families). Both lines
+were removed on 2026-12-26 with that objective; no battle was ever completed with it.
 
 v19 / commander v6 mark an ability as "panel ready; just issued, execution unconfirmed"
 when its last issue and the snapshot have the same battle timestamp. The mod applies

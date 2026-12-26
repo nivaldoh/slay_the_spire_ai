@@ -929,18 +929,6 @@ def test_waits_briefly_for_native_reinforcement_context_before_any_policy_call(
     assert any(r['kind'] == 'setup_wait' and r['observation']['seq'] == 1 for r in rows)
 
 
-@pytest.mark.parametrize('error', [None, 'unavailable'])
-def test_unconfirmed_custom_ending_is_an_infrastructure_condition_not_a_win(tmp_path, error):
-    o = bridge_observation(1, 7000)
-    o['mode'] = {'custom': {'status': 'success', 'ending': 'scripted',
-                           'completed_ms': 1000, 'ending_error': error}}
-    result = play.play_episode(tmp_path / 'episode', CONFIG, Hold,
-                               FakeMailbox([bridge_observation(0, 0), o]), not_battle=None)
-    assert result['status'] == 'unsupported_or_invalid'
-    assert 'custom ending' in result['error']
-    assert result['custom_objective']['status'] == 'success'
-
-
 @pytest.mark.parametrize("stuck,message", [("frontend", "frontend script did not report in"),
                                            ("steps", "custom battle steps did not finish")])
 def test_a_setup_that_never_finishes_times_out(tmp_path, monkeypatch, stuck, message):
@@ -960,17 +948,6 @@ def test_a_setup_that_never_finishes_times_out(tmp_path, monkeypatch, stuck, mes
     monkeypatch.setattr(play.time, "sleep", sleep)
     with pytest.raises(MailboxTimeout, match=message):
         play.start_frontend(Stuck([]), {**CONFIG, "start_timeout": 0}, tmp_path, [{"log": "x"}])
-
-
-def test_a_custom_ending_error_invalidates_the_episode_before_any_later_result(tmp_path):
-    # Removing this stop passed every test before (runs/refusal-sweep-20261029/play.txt).
-    broken = bridge_observation(1, 1000)
-    broken["mode"] = {**(broken.get("mode") or {}), "custom": {"ending_error": "script crashed"}}
-    mailbox = FakeMailbox([bridge_observation(0, 0), broken,
-                           bridge_observation(2, 2000, result="won")])
-    result = play.play_episode(tmp_path / "e", CONFIG, Hold, mailbox, not_battle=None)
-    assert result["status"] == "unsupported_or_invalid"
-    assert result["error"] == "custom ending failed: script crashed"
 
 
 def test_a_controller_that_fails_to_construct_is_a_policy_failure(tmp_path):
