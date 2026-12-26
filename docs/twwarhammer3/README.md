@@ -306,6 +306,8 @@ The game loads Lua from `src/twwarhammer3/mod/` and the startup clip from `src/t
 - `src/twwarhammer3/results/report.py`: paired statistics and a mirror plan's report
 - `src/twwarhammer3/results/report_html.py`: the offline HTML report
 - `src/twwarhammer3/results/replay.py`: the report's replay: public recorded frames and events
+- `src/twwarhammer3/results/hills.py`: the installed game's shaded hills behind the report's maps; none
+  without the game
 - `src/twwarhammer3/results/report_assets/`: the report's page, script, style and replay
 - `src/twwarhammer3/results/report_assets/report_notes.json`: the report's scenario, unit and highlight text
 

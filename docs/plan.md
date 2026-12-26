@@ -17,7 +17,7 @@ evals/benchmarks, as well as to improve our existing visuals.”
 |---|---|---|
 | Legacy | Checkpoints and Slay the Spire keep their code and tests, outside the everyday gate. A game update is [one edit and a short list](twwarhammer3/integration.md#when-steam-updates-the-game). | |
 | Custom battles | A [battle editor](twwarhammer3/battle-editor.md), and a way to import a start placed by hand in the game | Whether a battle starts in the game as drawn |
-| Visuals | In progress on `visuals-20261226`: [reports](twwarhammer3/reports.md) that draw hills, ordered width, facing and unit type, name the captain of each unit and show what captains send | The owner's opinion |
+| Visuals | [Reports](twwarhammer3/reports.md) draw hills, ordered width, facing and unit type, name the captain of each unit and show what captains send; each model has one colour | The owner's opinion |
 | Clean-up | Dead code, retired battles and finished pages removed or archived; result files are written even when a later step fails | |
 
 ## Next, in order

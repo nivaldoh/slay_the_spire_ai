@@ -472,6 +472,12 @@ Object.assign(DIAGRAM_FILES, {
    "list": "docs/twwarhammer3/README.md"
   },
   {
+   "path": "src/twwarhammer3/results/hills.py",
+   "text": "the installed game's shaded hills behind the report's maps; none without the game",
+   "box": "map.reports",
+   "list": "docs/twwarhammer3/README.md"
+  },
+  {
    "path": "src/twwarhammer3/results/report_assets/",
    "text": "the report's page, script, style and replay",
    "box": "map.reports",

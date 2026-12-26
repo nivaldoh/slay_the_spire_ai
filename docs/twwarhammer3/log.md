@@ -47,6 +47,27 @@ benchmark harness revision, G1 and G2 the calibration stages.
 | stills | imagery v3, opt-in (`--stills`) | `battle/capture.py`, `mod/script/_lib/mod/twwarhammer3_imagery.lua` | `visual-probes/close-imagery-r2-20261015` |
 | report | core scenario index and battle development (2026-10-16) | `results/report_html.py`, `results/report_assets/`, `results/replay.py`, `results/report_assets/report_notes.json` | The 2026-10-17 suite build from `benchmark_jobs.json` covered 140 jobs, 231 trials, 220 valid ([overnight tranche](../archive/2026-10/log.md#2026-10-17-overnight-tranche-harness-b18-b23)); the page shows the core scenarios only, the JSON and text every one |
 
+## 2026-12-26 Replays and report pages redrawn
+
+The owner asked for better visuals. In a replay each friendly unit is now a line as long as its
+ordered width, with the front marked and the battle editor's unit sign; enemies show a pointer and no
+width. Fighting units are filled, fleeing ones dashed, and the view can zoom to the fight. The
+installed game's hills lie behind the map where the edge and steep ground agree with the recording.
+Team battles colour and number each captain's units and show their messages. The suite page uses the
+same maps, each model has one colour on every page, and the main page's map starts at
+878 px instead of 1,056 in a 1440x900 window. [Guide](reports.md).
+
+A report stores each prompt once and stills at 960x600, so the benchmark page is 55.7 MB (137.4
+before). The downloaded replay leaves out the raw request and output of each call; `trace.jsonl` has
+them.
+
+An independent review found nine faults, all fixed. The worst: a talkative commander's messages hid
+the decision panel, and unreadable game files stopped the whole report. The browser checks pass on three
+cavalry jobs, three team jobs, the benchmark page, the suite page (32 battles) and the first
+benchmark's page (8 battles); eleven planted wrong versions each failed. The scripted-screen check
+fails on the benchmark page, as before: it expects only scripts there, and Haiku has played some of
+those battles. No display check is agreed, so the pages are unverified.
+
 ## 2026-12-26 Clean-up, legacy parts and a result file in every case (harness b56)
 
 The owner made battle checkpoints and Slay the Spire legacy and asked for a clean-up without

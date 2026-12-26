@@ -79,6 +79,7 @@ DIAGRAM.tabs.push({
     },
     {
       "id": "m.play",
+      "commit": "934b15d",
       "label": "Play loop",
       "code": "play.py _drive",
       "kind": "process",
@@ -91,14 +92,15 @@ DIAGRAM.tabs.push({
       "status":
         "agreed live check: WH3 scripted two-member team (docs/agreed-checks.md:208); its live part passed 4/4 at 96bb137 and 3/4 at 1cc4582 (log.md)",
       "refs": [
-        "src/twwarhammer3/battle/play.py:737-738",
-        "src/twwarhammer3/battle/play.py:809",
+        "src/twwarhammer3/battle/play.py:722-723",
+        "src/twwarhammer3/battle/play.py:794",
         "src/twwarhammer3/controllers/team.py:10-12",
-        "docs/twwarhammer3/log.md:2987-2989"
+        "docs/archive/2026-10/log.md:452-454"
       ]
     },
     {
       "id": "m.team",
+      "commit": "934b15d",
       "label": "Team dispatcher",
       "code": "team.py TeamPolicy",
       "kind": "process",
@@ -116,11 +118,12 @@ DIAGRAM.tabs.push({
         "src/twwarhammer3/controllers/team.py:154-155",
         "src/twwarhammer3/controllers/team.py:219-250",
         "src/twwarhammer3/controllers/team.py:342-374",
-        "docs/twwarhammer3/log.md:2987-2989"
+        "docs/archive/2026-10/log.md:452-454"
       ]
     },
     {
       "id": "m.A",
+      "commit": "934b15d",
       "label": "Cavalry member",
       "code": "owns the Knights (f2)",
       "kind": "agent",
@@ -133,13 +136,14 @@ DIAGRAM.tabs.push({
       "status":
         "agreed live check: WH3 scripted two-member team (docs/agreed-checks.md:208); its live part passed 4/4 at 96bb137 and 3/4 at 1cc4582 (log.md)",
       "refs": [
-        "docs/twwarhammer3/log.md:2987-2989",
+        "docs/archive/2026-10/log.md:452-454",
         "src/twwarhammer3/controllers/team.py:504-520",
         "src/twwarhammer3/controllers/team.py:529-535"
       ]
     },
     {
       "id": "m.B",
+      "commit": "934b15d",
       "label": "Infantry member",
       "code": "owns the Swordsmen (f1)",
       "kind": "agent",
@@ -152,7 +156,7 @@ DIAGRAM.tabs.push({
       "status":
         "agreed live check: WH3 scripted two-member team (docs/agreed-checks.md:208); its live part passed 4/4 at 96bb137 and 3/4 at 1cc4582 (log.md)",
       "refs": [
-        "docs/twwarhammer3/log.md:2987-2989",
+        "docs/archive/2026-10/log.md:452-454",
         "src/twwarhammer3/controllers/team.py:504-520",
         "src/twwarhammer3/controllers/team.py:529-535"
       ]

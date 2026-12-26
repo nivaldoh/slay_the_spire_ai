@@ -207,7 +207,7 @@ DIAGRAM.tabs.push({
     },
     {
       "id": "map.posttraining",
-      "commit": "08cd2be",
+      "commit": "934b15d",
       "label": "Post-training",
       "code": "gameai/sft.py · sft_smoke.py",
       "kind": "process",
@@ -222,7 +222,7 @@ DIAGRAM.tabs.push({
       "command": "uv run --locked --extra llm python scripts/sft_smoke.py DATASET --output DIR",
       "files": ["src/gameai/sft.py", "scripts/sft_smoke.py"],
       "status": "built, component tests only",
-      "refs": ["src/gameai/sft.py:1", "scripts/sft_smoke.py:1", "docs/state.md:72"]
+      "refs": ["src/gameai/sft.py:1", "scripts/sft_smoke.py:1"]
     },
     {
       "id": "map.play",
@@ -334,6 +334,7 @@ DIAGRAM.tabs.push({
         "src/twwarhammer3/results/report.py",
         "src/twwarhammer3/results/report_html.py",
         "src/twwarhammer3/results/replay.py",
+        "src/twwarhammer3/results/hills.py",
         "src/twwarhammer3/results/report_assets/",
         "src/twwarhammer3/results/register.py",
         "src/twwarhammer3/results/digest.py",

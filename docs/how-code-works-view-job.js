@@ -74,6 +74,7 @@ DIAGRAM.tabs.push({
     },
     {
       "id": "job.files",
+      "commit": "934b15d",
       "label": "Bridge files",
       "code": "C:/wh3-agent/bridge",
       "kind": "file",
@@ -85,7 +86,7 @@ DIAGRAM.tabs.push({
       "note":
         "session.json, menu.json and orders.json from the Python side; observation.json, menu.log and mod.log from the game. These files are the only way the two sides talk.",
       "status": "built, component tests only",
-      "refs": ["src/twwarhammer3/engine/mailbox.py:1-3", "src/twwarhammer3/engine/mailbox.py:11-35"]
+      "refs": ["src/twwarhammer3/engine/mailbox.py:1-3", "src/twwarhammer3/engine/mailbox.py:11-34"]
     },
     {
       "id": "job.frontend",
@@ -176,6 +177,7 @@ DIAGRAM.tabs.push({
     },
     {
       "id": "job.evidence",
+      "commit": "934b15d",
       "label": "Episode files",
       "code": "trace.jsonl · result.json",
       "kind": "file",
@@ -187,7 +189,7 @@ DIAGRAM.tabs.push({
       "note":
         "The states the model decided from, every model exchange, decision and acknowledgement, and the result; the 1 Hz frames go to replay.jsonl. Kept under runs/, not in Git.",
       "status": "built, component tests only",
-      "refs": ["src/twwarhammer3/battle/play.py:306", "src/twwarhammer3/battle/play.py:408"]
+      "refs": ["src/twwarhammer3/battle/play.py:318", "src/twwarhammer3/battle/play.py:329"]
     },
     {
       "id": "job.results",
@@ -326,11 +328,12 @@ DIAGRAM.tabs.push({
     },
     {
       "id": "job.play>evidence",
+      "commit": "934b15d",
       "from": "job.play",
       "to": "job.evidence",
       "label": "trace rows",
       "status": "built, component tests only",
-      "refs": ["src/twwarhammer3/battle/play.py:306", "src/twwarhammer3/battle/play.py:408"]
+      "refs": ["src/twwarhammer3/battle/play.py:318", "src/twwarhammer3/battle/play.py:329"]
     },
     {
       "id": "job.play>results",

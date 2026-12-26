@@ -31,6 +31,10 @@ stood on 2026-12-26 are in the [archived queue](archive/2026-11/review-queue.md)
   stay). `runs/` has no backup.
 - **24. The suite battle `coord-siege`** does not say which rams and towers the attacker brings, so it
   gets those of the last siege played. Naming them changes a suite battle.
+- **25. The new report pages.** Agree their check: `check_wh3_report_browser.cjs` on three cavalry jobs, a
+  team job with a commander, one without, and the benchmark page, plus the three suite checks. Say if
+  the "Model's view" outlines should again be on when the key moment plays (now off). New pictures for
+  the README wait in `runs/visuals-20261226/readme/`; the caption to go with them is in its `caption.md`.
 
 **Older, none urgent**
 

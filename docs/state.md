@@ -8,8 +8,8 @@ Only [agreed checks](agreed-checks.md) at their recorded revisions are verified.
 ## Active work
 
 - **Now:** the clean-up without running the game (owner, 2026-12-26) is on `main`, with a
-  [battle editor](twwarhammer3/battle-editor.md). Better replays and report pages are on branch
-  `visuals-20261226`, not merged.
+  [battle editor](twwarhammer3/battle-editor.md) and better [replays and report
+  pages](twwarhammer3/reports.md).
 - **Next:** the steps in the [plan](plan.md#next-in-order). The first two need the owner's yes.
 - **Waiting for those battles:** every open question about the Cannae, siege and communication
   battles. Nothing is asked until the owner has built or chosen a battle.
