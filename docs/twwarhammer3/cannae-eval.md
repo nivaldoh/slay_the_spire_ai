@@ -123,7 +123,7 @@ them after that freeze changes the scenario version and interpretation.
 |---|---|
 | Mode and role | `classic` / `land_normal`; friendly defender, native AI attacker |
 | Factions and recruitment | Both `wh_main_emp_empire`, subculture `wh_main_sc_emp_empire`, explicit `lord: false`; check the allow-no-lord profile and actual recruited armies |
-| Engine | Existing pin at implementation time; currently 9.0.5, build 26403568; read `doctor`, report a mismatch and request owner re-pin |
+| Engine | The [pin](integration.md#pins) at implementation time; read `doctor`, report a mismatch and request owner re-pin |
 | Map candidate | Existing `battle_preset_qb_wh2_dlc17_taurox_rune_tortured_axes`; choose a usable open area only after terrain and formation checks |
 | Difficulty and scale | Normal, AI modifier 1.0, large units (`0.75`), realism off |
 | Timer and funds | 1,200 battle seconds; 20,000 lobby funds, with readback that both fixed rosters fit |

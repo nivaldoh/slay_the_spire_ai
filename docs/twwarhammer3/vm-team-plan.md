@@ -18,12 +18,12 @@ the [scenario guidelines](scenario-guidelines.md) or [Cannae candidate](cannae-e
 
 ## End state
 
-At one frozen revision on build 26403568 (patch 9.0.5), one WSL coordinator runs a private native
-custom Land battle. Client A (your PC, main account) and client B (the VM, second account) each hold
-one player army in alliance 1 against one built-in AI army. Each army is moved by its own move-only
-script through its own worker. A's army moves left and B's moves right, and both screens and both
-workers' readings show it; holding back B's script does not stop A; the battle runs unpaused at 1x
-to the same engine ending on both clients, with no desync
+At one frozen revision on the [pinned build](integration.md#pins), one WSL coordinator runs a
+private native custom Land battle. Client A (your PC, main account) and client B (the VM, second
+account) each hold one player army in alliance 1 against one built-in AI army. Each army is moved by
+its own move-only script through its own worker. A's army moves left and B's moves right, and both
+screens and both workers' readings show it; holding back B's script does not stop A; the battle runs
+unpaused at 1x to the same engine ending on both clients, with no desync
 ([step 9](native-multiplayer.md#9-expand-to-native-allied-armies-then-four-clients)). Then the same
 again with host and armies swapped. Lobbies are made by hand.
 

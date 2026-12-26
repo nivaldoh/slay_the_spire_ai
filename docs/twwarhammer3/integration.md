@@ -13,24 +13,58 @@ frontend script adds scheduling; battle probes accept immediate operations only.
 
 ## Pins
 
-Patch 9.0.5 (executable product/file version 9.0.5.0), Steam buildid 26403568,
-`Warhammer3.exe` sha256
-`d2a8a58288bf8bd86768f21ff6be036cebb1916f9c312999c60afc1abe13789f` (pinned in
-`engine/runtime.py`). Steam completed this update on 2026-11-03; the owner requested the
-re-pin. [CA's release announcement](https://steamcommunity.com/app/1142710/allnews)
-includes battle balance changes; equivalence with earlier results is unverified.
-The previous pin was 9.0.4.0, Steam build 25961564, executable hash
-`9bd58c63bd7fc5c9909b3d3d9b6b7a6ae4eac784369bf91a9e53c3e9f42be496`;
-[native checkpoints](checkpoints.md) have a separate executable guard and native hook map;
-their port and agreed checks are tracked on that page. Earlier trials used
-9.0.3, build 4366297, Steam 25823491, executable hash
-`518c4f292f275142df13b96b9db704a3db7b4870b2c519df83d850596ecc822a`. Their manifests retain
-that build and the report keeps the conditions separate. Since 2026-10-18 another build
-warns (`doctor` warnings, `deployment.steam_build_pinned` false) instead of blocking; the
-owner decides whether to re-pin. Windows Python 3.13.1 at
-`C:/Python313/python.exe`; `--stills`
-needs Pillow there. Profile preferences when pinned: fullscreen 1920x1080, unit size 2
-("large"), AI stats modifier 1.1, realism off, multithreaded model on. `doctor` reads them
+`PINS` in `src/twwarhammer3/engine/runtime.py` names the game build the harness expects. The
+last row is the current pin.
+
+| Patch | Steam build | `Warhammer3.exe` sha256 | Pinned |
+|---|---|---|---|
+| 9.0.3 (game build 4366297) | 25823491 | `518c4f292f275142df13b96b9db704a3db7b4870b2c519df83d850596ecc822a` | 2026-10-13 |
+| 9.0.4 | 25961564 | `9bd58c63bd7fc5c9909b3d3d9b6b7a6ae4eac784369bf91a9e53c3e9f42be496` | 2026-10-15 |
+| 9.0.5 | 26403568 | `d2a8a58288bf8bd86768f21ff6be036cebb1916f9c312999c60afc1abe13789f` | 2026-11-03 |
+
+Any other build warns instead of blocking (`doctor` warnings, `deployment.steam_build_pinned`
+false; owner, 2026-10-18), and the owner decides whether to re-pin. Each job records its own
+build, and the report keeps builds apart. [CA's patch notes](https://steamcommunity.com/app/1142710/allnews)
+for 9.0.5 include battle balance changes; whether results match across builds is unverified.
+Steam installed 9.0.6, build 27229048, on 2026-12-09; it is not pinned.
+
+### When Steam updates the game
+
+1. Read what is installed: `uv run python -m twwarhammer3 doctor` prints the build and warns that
+   it is not the pin; `--json` adds the executable's sha256. The patch number is the file's
+   version in Windows (right-click `Warhammer3.exe`, Properties, Details). Tell the owner all
+   three and what the patch notes change.
+2. With the owner's yes, change the two values and the comment of `PINS`, and add a row to the
+   table above, in one commit. That is the whole re-pin: no test holds the current pin, and the
+   other pages link here.
+3. `doctor` must now print no version warning. Log the re-pin in [log.md](log.md).
+4. Play one free battle and read its result. This launches the game from the main checkout and
+   appends a row to `results.csv`. It is a smoke run; no check is agreed for a re-pin.
+
+   ```bash
+   uv run python -m twwarhammer3 play --policy rush_nearest --scenario emp-knights-emp-swordsmen \
+       --output runs/twwarhammer3/battle/repin-BUILD-smoke-YYYYMMDD
+   ```
+
+5. Read again, with `scripts/wh3_db.py`, the values copied from the game's database: the siege
+   equipment keys and caps in `battle/setup.py` (`SIEGE_RACES`, `SIEGE_EQUIPMENT_CAPS`) and the
+   unit costs in `scenarios/lines.py` (`COST`; rests on JUDGEMENT
+   `src/twwarhammer3/scenarios/lines.py` Lines side weights). Tell the owner about any difference
+   before changing one. If a reader refuses an unknown table version, the RPFM schema is older
+   than the patch: download a newer `schema_wh3.ron` for the script, and move `SCHEMA_REVISION`
+   and its hash in the battle editor's reader, `engine/gamedata.py`.
+6. For multiplayer, update the VM too: the coordinator refuses a client whose build is not the pin.
+
+A re-pin does not port the native hooks. [Checkpoints](checkpoints.md) (legacy) and the
+[multiplayer probe and adapter](multiplayer-tools.md#passive-capture-and-direct-adapter) hold
+addresses for build 26403568 and refuse every other executable until those are ported. Saved
+armies need nothing: their preset names include the installed build, so they are built again.
+
+### Other settings when pinned
+
+Windows Python 3.13.1 at `C:/Python313/python.exe`; `--stills` needs Pillow there. Profile
+preferences: fullscreen 1920x1080, unit size 2 ("large"), AI stats modifier 1.1, realism off,
+multithreaded model on. `doctor` reads them
 from `%APPDATA%/The Creative Assembly/Warhammer3/scripts/preferences.script.txt`; a
 declared scenario sets its own AI stats modifier in the lobby
 ([Lobby settings](#lobby-settings-and-declared-scenarios)).

@@ -199,13 +199,13 @@ below (rests on JUDGEMENT src/twwarhammer3/protocol.py Breach rule). At 5.2 s th
 of the four Fort Tower points were neutral and their holders flickered afterwards, so no cue reads
 Fort Tower holders.
 
-Every recorded fact above comes from a build older than the pinned one, patch 9.0.5, Steam build
+Every recorded fact above comes from a build older than patch 9.0.5, Steam build
 26403568 ([pins](integration.md#pins)), whose patch includes battle balance changes. By each job's
 `environment.json`, the 19 family battles, `bench-b12-siege-baselines-20261016` and
 `bench-b12-siege-reserve-r2-20261016` ran on 9.0.4 (Steam build 25961564), and
 `smoke-random-siege-skills-20261014-0511` on 9.0.3 (25823491), as did every 2026-10-14 run that
 recorded its build, the day of the battle-type probes cited for supplies and tower build time. The
-checkpoint siege check's runs of 2026-11-03 (`siege-905-20261103`) read the pinned build. The
+checkpoint siege check's runs of 2026-11-03 (`siege-905-20261103`) read 9.0.5. The
 database values on this page were read on 2026-11-08 and 2026-11-09, after Steam's 2026-11-03
 update; the reads did not record the build. Two older-build facts carry weight here. Check 5
 re-reads the first, the ticket onset, in every stage 1-5 battle on the pinned build, stages 1a-1c
@@ -230,7 +230,7 @@ In the fields of [the scenario specification](scenario-guidelines.md#the-scenari
 |---|---|
 | Question and coverage | Whether the controller can spend a fixed stock of firepower across divisions that arrive one after another ([D1](#decisions-the-battle-could-test), the one claim); the reserve and the fallback are exploratory. Siege defence against native AI. Claims excluded: construction, reserve allocation (counted in [lines-eval.md](lines-eval.md)), recognition of the battle, model ability |
 | Public task | Win the battle; every engine win counts, the defender's timer win at 1,200 s included. The public observation and orders, `build` included, unpaused at 1x, with one briefing sentence; `llm` also reads its prompt's How to fight advice ([public briefing](#public-briefing)) |
-| Concrete setup | [Settings](#settings), [rosters](#rosters), [the map](#the-map) and [divisions released in turn](#divisions-released-in-turn). Patch 9.0.5, Steam build 26403568 (the pin); Grand Cathay (`wh3_main_cth_`) and Empire (`wh_main_emp_`) unit keys, whose owning packs are unverified. `cth-emp-siege-a-v1` is `cth-emp-siege-a-all-v1` plus `reserve`, `name` and `brief` |
+| Concrete setup | [Settings](#settings), [rosters](#rosters), [the map](#the-map) and [divisions released in turn](#divisions-released-in-turn). The [pinned build](integration.md#pins); Grand Cathay (`wh3_main_cth_`) and Empire (`wh_main_emp_`) unit keys, whose owning packs are unverified. `cth-emp-siege-a-v1` is `cth-emp-siege-a-all-v1` plus `reserve`, `name` and `brief` |
 | Decision opportunity | [D1](#decisions-the-battle-could-test): the fire cue, two fire settings, and D3's first approach at an estimated 445 s |
 | Mechanic reference | [How the siege mode fits](#how-the-siege-mode-fits), from the game's help text and 9.0.3-9.0.4 traces; ammunition, ranges and costs by database values; no version 1 attacker reads `can_siege`, though the gate fell to hp 0 in the [first launch](#first-construction-battle-2026-11-14); whether a gate at hp 0 lets units through is unread |
 | Winnability evidence | None yet: the owner's demonstration (check 10) and the frozen witness gate (check 9) |

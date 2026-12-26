@@ -32,7 +32,8 @@ BRIDGE_DIR = RUNTIME_DIR / "bridge"
 MOD_SOURCE = Path(__file__).resolve().parents[1] / "mod"
 PACK_NAME = "twwarhammer3.pack"
 MOD_LIST = "twwarhammer3_mods.txt"
-# Installed patch 9.0.5 (2026-11-03); docs/twwarhammer3/integration.md records the pins.
+# Patch 9.0.5, pinned 2026-11-03. The only copy of the current pin; to move it, follow "When
+# Steam updates the game" in docs/twwarhammer3/integration.md.
 PINS = {
     "steam_build_id": "26403568",
     "Warhammer3.exe": "d2a8a58288bf8bd86768f21ff6be036cebb1916f9c312999c60afc1abe13789f",

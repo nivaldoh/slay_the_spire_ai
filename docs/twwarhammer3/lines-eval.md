@@ -119,7 +119,7 @@ won 3 of them (`CornerHold` twice, `attack_nearest` once). The two `CornerHold` 
 ([tactic-cards.md](tactic-cards.md), S7), with `own_left` and `enemy_left` both 1.0. Builds: the
 `CornerHold` rows, the `attack_nearest` win (`bench-b43-line-floor-attack-20261020`) and
 `pilot-r4-01` ran on 9.0.4 (Steam build 25961564), as did 14 of the 16 timer rows; one ran on
-9.0.3 (25823491) and one on the pinned 9.0.5 (26403568). Of the other runs this page cites,
+9.0.3 (25823491) and one on 9.0.5 (26403568). Of the other runs this page cites,
 Cannae window 1 and the suite's `coord-two-fronts` and `coord-breakout` launches ran on 9.0.5, the
 Kislev run speeds and card list (`bench-b12-kislev-reserves-*`) on 9.0.4 and the Norsca army
 (`skills-v1.1-random-a-20261013`) on 9.0.3; whether 9.0.5 matches the older builds is unverified

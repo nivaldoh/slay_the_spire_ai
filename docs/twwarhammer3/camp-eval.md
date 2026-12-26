@@ -136,9 +136,9 @@ The 22 July action fits a Land attack for these reasons, each with what it rests
   engine's own behaviour. The design's recount of one battle supports this:
   `bench-b9-assault-medium-ai10-20261014` episode-0000 (`rush_nearest` against an Empire defender
   with a Great Cannon, build 25823491, patch 9.0.3), where no enemy unit moved more than 2 m until
-  our cavalry was 63-128 m away at 66.8 s, and the cannon never moved in 206 s. The pin is now
-  9.0.5 (build 26403568), whose patch includes battle balance changes
-  ([pins](integration.md#pins)), so stage 1 re-reads the defenders' reaction on 9.0.5.
+  our cavalry was 63-128 m away at 66.8 s, and the cannon never moved in 206 s. Patch 9.0.5
+  has changed battle balance since ([pins](integration.md#pins)), so stage 1 re-reads the
+  defenders' reaction.
   `coord-pincer` counts against it: its native Greenskin block charged groups that started
   132-279 m away (the design's reading of two traces), and the block split in all five battles
   ([log](log.md#2026-11-04-suite-page-rebuilt-around-who-coordinates-with-whom)). Check 2
@@ -177,7 +177,7 @@ The declaration is `emp-chd-camp-v1` in
 |---|---|
 | Question and coverage | Whether a mounted strike force takes the war machines or the cover fighting its levies ([D1](#the-decision)), the strike-target family, which the set counts once, here. Land attack against a native AI defender. Claims excluded: start timing, the lords' deaths, siege mechanics, recognition of the battle, model ability |
 | Public task | Win the battle; every engine win counts, and the timer ending is a loss for the attacker. The existing observation and orders, unpaused at 1x, with no added briefing ([public briefing](#public-briefing)) |
-| Concrete setup | Taurox; no build has read this battle (the pin is 9.0.5, build 26403568); Empire cards and Chaos Dwarf cards (`wh3_dlc23_` keys), which readback L checks. The settings below, [rosters](#rosters), [map and placements](#map-and-placements) |
+| Concrete setup | Taurox; no build has read this battle, the [pinned one](integration.md#pins) included; Empire cards and Chaos Dwarf cards (`wh3_dlc23_` keys), which readback L checks. The settings below, [rosters](#rosters), [map and placements](#map-and-placements) |
 | Decision opportunity | [D1](#the-decision): the cue, guns or cover; the mounted group starts 436-499 m from the nearest Magma Cannon, 56-64 s away at 7.8 m/s |
 | Mechanic reference | Database ranges, ammunition and reloads; engine melee flags for contact; the native defenders' reaction in `bench-b9` (9.0.3). Unmeasured: whether the native guns fire into a melee (the stage 1 rule in [live stages](#live-stages)), and morale after a general's death |
 | Winnability evidence | None yet. The owner's demonstration (check 6) and the frozen witness gate (check 8) |
@@ -746,5 +746,5 @@ The historical account guides the design and is no evidence about the engine.
   `coord-suite-20261104/round-1a`, `round-2` and `round-4` to `round-6`. All as the design and the
   review read them; the register [results.csv](results.csv). Builds, from each run's
   `environment.json`: `bench-b9` and `smoke-random-siege-skills` 25823491 (9.0.3); both `bench-b12`
-  jobs, `gap-initial-02` and pilot-r4 25961564 (9.0.4); the `coord-suite` rounds the pinned
+  jobs, `gap-initial-02` and pilot-r4 25961564 (9.0.4); the `coord-suite` rounds
   26403568 (9.0.5). Facts from the older builds are unverified on 9.0.5 until a stage re-reads them.

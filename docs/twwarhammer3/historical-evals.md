@@ -360,7 +360,7 @@ battle by battle let a label mean different things per battle; comparing labels 
 | Item | What the set uses |
 |---|---|
 | Game | Total War: WARHAMMER III on Steam on Windows, driven from WSL ([AGENTS.md](../../AGENTS.md#architecture)) |
-| Patch and build | 9.0.5, Steam build 26403568, pinned in `engine/runtime.py`; another build warns and is recorded but never blocks |
+| Patch and build | The [pinned build](integration.md#pins); another build warns and is recorded but never blocks |
 | Mod pack | The pack the checkout builds from `src/twwarhammer3/mod/`; its hash is `engine/runtime.pack_sha256()`, and each job's `manifest.json` records it under `deployment.pack`. Its Lua changed at `f3fec92` |
 | Haengju content | `wh_main` (the Empire divisions), `wh3_main` (the Grand Cathay garrison) |
 | Belgrade content | `wh_main` (Empire knights, Reiksguard, General, Warrior Priest), `wh_dlc04` (Flagellants, Free Company), `wh3_dlc23` (every Chaos Dwarf unit) |
@@ -474,7 +474,7 @@ designs estimated; battles that end earlier take less. Six single-launch Land jo
 ended at the timer on 9.0.3 or 9.0.4 took 1,292-1,347 s from job start to end (pilot-r4-01, the
 two `gap-live-*-20261101` jobs and three bench jobs), and no siege has reached its timer, so the
 Helmgart figure is unread. The last column gives the builds of the runs each battle page cites:
-9.0.3 is Steam build 25823491 and 9.0.4 is 25961564, against the 9.0.5 pin, 26403568. The 9.0.5
+9.0.3 is Steam build 25823491, 9.0.4 is 25961564 and 9.0.5 is 26403568. The 9.0.5
 patch includes battle balance changes, and equivalence with earlier results is unverified
 ([pins](integration.md#pins)), so a stage 1 reading on 9.0.5 replaces the older one it repeats.
 

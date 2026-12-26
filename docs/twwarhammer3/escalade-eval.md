@@ -60,13 +60,13 @@ design, that review and the build records are `runs/siege-evals-20261108/final-i
 from earlier battles comes from single recorded battles with other armies, and the history guides
 the design and is no evidence about the engine.
 
-The October runs this page cites ran on builds older than the pin, patch 9.0.5, Steam build
+The October runs this page cites ran on builds older than patch 9.0.5, Steam build
 26403568 ([pins](integration.md#pins)), whose patch includes battle balance changes. By each job's
 `environment.json`, the runs of 2026-10-13 and 2026-10-14 (the siege-attack, siege and settlement
 smokes, `smoke-random-siege-skills-20261014-0511` and `attack-emp-mirror-20261013`) ran on 9.0.3,
 Steam build 25823491, and the `bench-b12-*`, `bench-b13-*`, `bench-b18-*` and
 `bench-b23-l1-setup-20261017` jobs on 9.0.4, Steam build 25961564. Only the 2026-11-03 checkpoint
-battles (`siege-905-20261103`) and the two stage 1 launches of 2026-11-14 ran on the pin. A stage 1 reading on 9.0.5 replaces the older one
+battles (`siege-905-20261103`) and the two stage 1 launches of 2026-11-14 ran on 9.0.5. A stage 1 reading on 9.0.5 replaces the older one
 it repeats.
 
 ## The historical battle
@@ -216,7 +216,7 @@ In the fields of [the scenario specification](scenario-guidelines.md#the-scenari
 |---|---|
 | Question and coverage | Whether an assault on three wall sectors at once beats one on the gate recess against a native garrison ([D1](#the-decision), the one claim); the Lancers' wait, the start timing, the reserve and suppression are descriptive or exploratory. Siege attack against native AI. Claims excluded: that the attacker was outnumbered, recognition of the battle, model ability |
 | Public task | Win the battle; every engine win counts, and the timer ending is a loss for the attacker. The public observation with the siege fields and the orders listed below, `besiege` and `attack_building` included, unpaused at 1x, with no added briefing; `llm` also reads its prompt's How to fight section ([public briefing](#public-briefing)) |
-| Concrete setup | The settings below, [rosters](#rosters) and [map and starts](#map-and-starts). No build had read this battle when it was built (the pin is 9.0.5, Steam build 26403568); the two `hold` launches of 2026-11-14 ran on that build. Kislev and Empire unit keys and a ksl ram, which the lobby readback (check 0) checks |
+| Concrete setup | The settings below, [rosters](#rosters) and [map and starts](#map-and-starts). No build had read this battle when it was built; the two `hold` launches of 2026-11-14 ran on 9.0.5, Steam build 26403568. Kislev and Empire unit keys and a ksl ram, which the lobby readback (check 0) checks |
 | Decision opportunity | [D1](#the-decision): from the start, with the fortification list and the wall's defenders in view; three sectors or the gate recess. The groups stage 150 m south of their targets and climb at phase 2, by 150 s at the latest |
 | Mechanic reference | [Why this WH3 game mode](#why-this-wh3-game-mode) and [the interface](#the-siege-attack-interface-as-built): CA's documentation, the recorded runs on 9.0.3 and 9.0.4, the 2026-11-03 checkpoint battles on 9.0.5, and database values read on 2026-11-09. Stage 1 read visible defenders on walls. The mod's siege order effects, a player climb against an active garrison and a siege timer win remain unread |
 | Winnability evidence | None yet: the owner's demonstration (check 8) and the frozen witness gate (check 6) |
