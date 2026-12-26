@@ -410,6 +410,17 @@ button.inline {
   fill: var(--map);
   stroke: none;
 }
+/* Still in melee as it flees: the dashed frame shows round a paler fill. */
+.marker.broken.fighting .frame {
+  fill-opacity: 0.45;
+}
+.marker.broken.fighting .sign {
+  stroke: currentColor;
+}
+.marker.broken.fighting .sign.solid {
+  fill: currentColor;
+  stroke: none;
+}
 .marker.hollow .frame {
   fill: none;
 }
@@ -684,6 +695,9 @@ button.inline {
 .key-friendly.key-fighting {
   fill: var(--friendly);
 }
+.key-friendly.key-fleeing {
+  stroke-dasharray: 3 2.5;
+}
 .key-front {
   fill: var(--friendly);
   stroke: var(--friendly);
@@ -784,18 +798,6 @@ button.inline {
 .side {
   gap: 12px;
 }
-/* On wide screens the side panel is as tall as the map column; its moment scrolls. */
-@media (min-width: 1081px) {
-  .side {
-    height: 0;
-    min-height: 100%;
-    grid-template-rows: auto auto minmax(0, 1fr);
-  }
-  .moment {
-    overflow: auto;
-    scrollbar-color: var(--stage-line) transparent;
-  }
-}
 /* A team's captains: their colour and number on the map, and what each last sent. */
 .captains {
   display: grid;
@@ -831,6 +833,27 @@ button.inline {
   paint-order: stroke;
   stroke: var(--map);
   stroke-width: 3px;
+}
+/* On wide screens the side panel is as tall as the map column. The captains and the moment
+   scroll; the moment, with the decision or the selected unit, gets at least the larger share. */
+@media (min-width: 1081px) {
+  .side {
+    display: flex;
+    flex-direction: column;
+    height: 0;
+    min-height: 100%;
+  }
+  .captains {
+    max-height: 40%;
+  }
+  .captains,
+  .moment {
+    overflow: auto;
+    scrollbar-color: var(--stage-line) transparent;
+  }
+  .moment {
+    flex: 1;
+  }
 }
 .key-message {
   fill: none;

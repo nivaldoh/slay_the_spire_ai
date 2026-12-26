@@ -358,6 +358,10 @@ const Viewer = (() => {
     $("map-synthetic").hidden = !run.synthetic;
     $("lag-toggle").disabled = !r.decisions.some((d) => d.basis_frame != null);
     $("zoom-toggle").disabled = !r.frames.some((f) => f.friendly.some((u) => has(u, "melee")));
+    // A view this battle does not have is off: its disabled button must not look pressed.
+    if ($("lag-toggle").disabled) lag = false;
+    if ($("zoom-toggle").disabled) close = false;
+    document.querySelector(".captain-key").hidden = !(captains.size && r.messages?.length);
     $("map-empty").hidden = true;
     $("map-note").textContent = r.recorder_version
       ? ""
@@ -785,9 +789,11 @@ const Viewer = (() => {
     const body = marker(entry, side, colour);
     body.setAttribute("transform", `translate(${dx.toFixed(1)} ${dy.toFixed(1)})`);
     if (hollow) body.classList.add("hollow");
-    else if (fleeing(u)) body.classList.add("broken");
-    // Filled while it fights in melee.
-    else if (has(u, "melee") && !down) body.classList.add("fighting");
+    else {
+      // Dashed while it flees and filled while it is in melee, also when both are recorded.
+      body.classList.toggle("broken", fleeing(u));
+      body.classList.toggle("fighting", has(u, "melee") && !down);
+    }
     if (u.id === selected && !ghost)
       body.prepend(svg("circle", { r: 21, fill: "none", stroke: "#fff", "stroke-width": 2 }));
     g.append(body);
@@ -1870,6 +1876,7 @@ const Viewer = (() => {
     $("map-lag").textContent = line || "";
     $("map-lag").hidden = !line;
     $("lag-toggle").setAttribute("aria-pressed", String(lag));
+    $("zoom-toggle").setAttribute("aria-pressed", String(close));
     $("map").classList.toggle("lagging", lag && pinned == null);
     const chip = $("map-selection");
     if (keys.selection !== selected) {
@@ -2004,7 +2011,6 @@ const Viewer = (() => {
     close = Boolean(on) && !$("zoom-toggle").disabled;
     fight = null;
     if (close) $("whole").checked = false;
-    $("zoom-toggle").setAttribute("aria-pressed", String(close));
     keys.map = null;
     render();
   }

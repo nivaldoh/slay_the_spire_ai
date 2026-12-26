@@ -350,6 +350,10 @@ NODE_PATH=~/.cache/wh3-playwright/node_modules node tests/twwarhammer3/check_wh3
   runs/twwarhammer3/report-checks/benchmark --report runs/twwarhammer3/reports/benchmark
 ```
 
+It checks the captains, their messages and the height left for the decision only when the page
+opens on a team battle, so run it on a page of one such job too, with a commander (as in
+`runs/comm-build-20261108/s3-relay-01`) and without (`s3-peer-01`).
+
 Its screenshots include `desktop.png`, `phone.png`, `index.png`, `siege.png`,
 `plans-siege.png`, `compare.png`, `suite.png` and `suite-phone.png`.
 
@@ -522,27 +526,29 @@ with game files it cannot read, or before `scenario edit` has fetched the table 
 report says so on stderr and draws the grid alone; it downloads nothing itself. The pictures are
 derived from game files, so a report that has them stays out of git.
 
-A unit's marker is the battle editor's sign for what it is (`battle/editor_assets/units.js`,
-built into the page), at one size at every zoom: in a box for the model's army, in a pointed
-frame for the enemy, dashed while it flees and filled while it fights in melee, with a strength
-bar. The sign comes from the unit's `glyph` in the notes or its recorded class; the map key
-names them all, and a unit with neither gets a round marker or a diamond. The marker stands
-behind the unit's recorded place, so the front stays clear. At that place a friendly unit has a
+A unit's marker is the battle editor's sign for what it is (`battle/editor_assets/units.js`, built
+into the page), at one size at every zoom: in a box for the model's army, in a pointed frame for
+the enemy, dashed while it flees and filled while it is recorded in melee (a dashed frame with a
+paler fill for both at once), with a strength bar. The sign comes from the unit's `glyph` in the
+notes or its recorded class; the map key names them all, and a unit with neither gets a round
+marker or a diamond. The marker stands behind the unit's recorded place, so the front stays clear.
+At that place a friendly unit has a
 line across its facing, as long in metres as the width it was last ordered to form, with a
 small pointer ahead. The ordered width is not the frontage the men take up (rests on JUDGEMENT?
 `battle/setup.py` Formation readback). No enemy width is recorded, so an enemy has the pointer
 alone. In a mirror battle the enemy's units are called "enemy Empire Knights 1".
 
-In a team battle each captain (a member that commands its own units) has a number and a colour,
-on its units and in the list beside the map. The colours differ from each other and from the
-enemy's orange also when red-green colour blindness is simulated (smallest difference 13 in
-OKLab x100). The list gives each captain's units and quotes the
-messages it last sent, word for word, with their receivers and time. It says when a message was
-refused, was muted by the test or did not arrive, and it never says that a message was read or
-followed. During playback the words change at most every 2 s. A dotted line from the sender's
-units to the receiver's marks a delivered message for 6 s from its arrival; a commander without
-units has no line. The decision panel names the captain whose reply it shows. The coordination
-suite's pages use their own tags and colours for the same members.
+In a team battle each captain (a member that commands its own units) has a number and a colour, on
+its units and in the list beside the map. The colours differ from each other and from the enemy's
+orange also when red-green colour blindness is simulated (smallest difference 13 in OKLab x100).
+The list gives each captain's units and quotes the messages it last sent, word for word, with
+their receivers and time. It says when a message was refused, was muted by the test or did not
+arrive, and it never says that a message was read or followed. On desktop it takes at most 40% of
+the side column and scrolls, so that the decision below it stays in view. During playback the
+words change at most every 2 s. A dotted line from the sender's units to the receiver's marks a
+delivered message for 6 s from its arrival; a commander without units has no line. The decision
+panel names the captain whose reply it shows. The coordination suite's pages use their own tags
+and colours for the same members.
 
 The map also draws hollow last sightings of unseen enemies, 20 s trails and, faintly, the
 waypoints a unit was ordered to and has not yet come within 30 m of, drawn from where it is.

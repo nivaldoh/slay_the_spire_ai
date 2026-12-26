@@ -392,8 +392,11 @@ async function main() {
     await page.locator("#moment .unit-card button").click();
 
     // Each own unit's front line is as long as its last recorded ordered width at the map's
-    // scale and lies across its recorded facing. No enemy width is recorded, so every enemy has
-    // the same short mark. A marker is filled exactly while its unit fights in melee.
+    // scale and lies across its recorded facing. No enemy width is recorded, so an enemy has its
+    // pointer alone, 7 marker units across. A marker is filled exactly while its unit is recorded
+    // in melee and dashed exactly while it flees; a unit can be both.
+    const has = (u, state) => (u.state || []).includes(state);
+    const fleeing = (u) => has(u, "routing") || has(u, "shattered");
     async function checkMarkers(replay, ms) {
       await seek(ms);
       const index = replay.frames.findLastIndex((f) => f.time_ms <= ms),
@@ -409,22 +412,28 @@ async function main() {
             return {
               id: unit.dataset.unit,
               length: front && front.getBBox().width * matrix.a,
+              scale: matrix?.a,
               bearing: turn && (Math.atan2(turn.b, turn.a) * 180) / Math.PI,
               filled: unit.querySelector(".marker").classList.contains("fighting"),
+              dashed: unit.querySelector(".marker").classList.contains("broken"),
             };
           }),
         };
       });
       const seen = new Map([...frame.friendly, ...frame.enemy].map((u) => [u.id, u]));
-      const lines = { friendly: 0, enemy: new Set() };
+      let lines = 0,
+        both = 0;
       for (const mark of drawn) {
         const u = seen.get(mark.id);
         if (!u || mark.length == null) continue; // not in view now, or destroyed
-        const melee = (u.state || []).includes("melee") && u.men !== 0;
+        const melee = has(u, "melee") && u.men !== 0;
         assert.equal(mark.filled, melee, `${u.id} is filled in melee`);
+        assert.equal(mark.dashed, fleeing(u), `${u.id} is dashed while it flees`);
+        both += melee && fleeing(u);
         const off = (((mark.bearing - u.bearing) % 360) + 540) % 360;
         assert.ok(Math.abs(off - 180) < 0.1, `${u.id} faces ${u.bearing}, drawn ${mark.bearing}`);
-        if (frame.enemy.includes(u)) lines.enemy.add(mark.length.toFixed(2));
+        if (frame.enemy.includes(u))
+          assert.ok(mark.length < 10 * mark.scale, `${u.id}: an enemy width is not recorded`);
         else {
           const width = replay.frames
             .slice(0, index + 1)
@@ -435,11 +444,10 @@ async function main() {
             Math.abs(mark.length / metre - width) < 0.3,
             `${u.id} is ordered ${width} m wide, drawn ${mark.length / metre}`,
           );
-          lines.friendly += 1;
+          lines += 1;
         }
       }
-      assert.ok(lines.enemy.size <= 1, "every enemy mark has one length");
-      return { metre, lines: lines.friendly };
+      return { metre, lines, both };
     }
     // The installed game's hills lie where the recorded edge puts them, north up.
     if (replay.hills) {
@@ -463,9 +471,12 @@ async function main() {
         assert.ok(Math.abs(drawn / metre - metres) < 0.5, `${metres} m, drawn ${drawn / metre}`);
     } else assert.equal(await count("#map-ground .hills"), 0);
     // "Zoom to the fight" is a closer frame that holds every unit in melee.
-    const melee = replay.frames.find((f) =>
-      f.friendly.some((u) => (u.state || []).includes("melee") && u.men !== 0),
+    const melee = replay.frames.find((f) => f.friendly.some((u) => has(u, "melee") && u.men !== 0));
+    // A unit still in melee as it flees is both filled and dashed.
+    const caught = replay.frames.find((f) =>
+      [...f.friendly, ...f.enemy].some((u) => has(u, "melee") && fleeing(u) && u.men !== 0),
     );
+    if (caught) assert.ok((await checkMarkers(replay, caught.time_ms)).both > 0);
     if (melee) {
       const far = await checkMarkers(replay, melee.time_ms + 5000);
       await page.locator("#zoom-toggle").click();
@@ -487,13 +498,41 @@ async function main() {
     }
 
     // A team battle: each captain's units carry its number in one colour that no other captain
-    // has, and beside the map stand the words it last sent, exactly, with their fate.
+    // has, and beside the map stand the words it last sent, exactly, with their fate. The decision
+    // below them stays readable however much they say. A dotted line in the sender's colour joins
+    // its standing units to the receiver's for 6 s after a message arrives.
     const captains = [...new Set(Object.values(replay.owners || {}))];
+    const centre = (frame, captain) => {
+      const own = frame.friendly.filter(
+        (u) => replay.owners[u.id] === captain && u.x != null && u.men !== 0 && !fleeing(u),
+      );
+      const mean = (axis) => own.reduce((sum, u) => sum + u[axis], 0) / own.length;
+      return own.length ? { x: mean("x"), z: mean("z") } : null;
+    };
+    const joined = (at) => {
+      const frame = replay.frames.findLast((f) => f.time_ms <= at),
+        ends = [];
+      for (const from of captains) {
+        const came = replay.messages.filter(
+            (m) => m.from === from && m.arrived.length && m.arrived_ms <= at,
+          ),
+          last = came.filter((m) => m.time_ms === came.at(-1).time_ms);
+        if (!last.length || at - last[0].arrived_ms > 6000 || !centre(frame, from)) continue;
+        for (const to of new Set(last.flatMap((m) => m.arrived)))
+          if (centre(frame, to)) ends.push([from, centre(frame, from), centre(frame, to)]);
+      }
+      return ends;
+    };
     if (captains.length > 1) {
-      for (const share of [0.1, 0.3, 0.6, 0.95]) {
-        const at = Math.round(share * replay.frames.at(-1).time_ms);
+      const shares = [0.1, 0.3, 0.6, 0.95],
+        times = shares.map((share) => Math.round(share * replay.frames.at(-1).time_ms)),
+        spoken = replay.messages.map((m) => m.arrived_ms + 1000).filter((at) => joined(at).length);
+      if (spoken.length) times.push(spoken[Math.floor(spoken.length / 2)]);
+      for (const at of times) {
         await seek(at);
-        const { rows, marks } = await page.evaluate(() => ({
+        const panel = (await page.locator("#moment").boundingBox()).height;
+        assert.ok(panel >= 250, `the decision panel is ${panel} px high at ${clock(at)}`);
+        const { rows, marks, lines, metre } = await page.evaluate(() => ({
           rows: [...document.querySelectorAll("#captains .captain")].map((row) => ({
             id: row.dataset.captain,
             tag: row.querySelector("b").textContent,
@@ -504,7 +543,16 @@ async function main() {
             id: unit.dataset.unit,
             tag: unit.querySelector(".captain-number").textContent,
             hue: unit.querySelector(".marker").getAttribute("stroke"),
+            x: unit.transform.baseVal.consolidate().matrix.e,
+            y: unit.transform.baseVal.consolidate().matrix.f,
           })),
+          lines: [...document.querySelectorAll("#map-messages polyline")].map((line) => ({
+            hue: line.getAttribute("stroke"),
+            ends: [...line.points].flatMap(({ x, y }) => [x, y]),
+          })),
+          metre:
+            document.querySelector("#map-furniture > *").getBBox().width /
+            parseFloat(document.querySelector("#map-furniture > :nth-child(2)").textContent),
         }));
         const tags = new Map(rows.map((row) => [row.id, row.tag]));
         for (const mark of marks) assert.equal(mark.tag, tags.get(replay.owners[mark.id]), mark.id);
@@ -518,10 +566,34 @@ async function main() {
           const kept = last.some((m) => m.refused || (m.lost && m.arrived_ms <= at));
           assert.equal(/\((refused|not delivered|did not)/.test(row.text), kept, row.text);
         }
+        // Where a line should end: placed from the first unit drawn, at the map's scale.
+        const frame = replay.frames.findLast((f) => f.time_ms <= at),
+          origin = frame.friendly.find((u) => u.id === marks[0].id),
+          expected = joined(at);
+        assert.equal(lines.length, expected.length, `message lines at ${clock(at)}`);
+        for (const [from, ...ends] of expected) {
+          const places = ends.flatMap(({ x, z }) => [
+            marks[0].x + (x - origin.x) * metre,
+            marks[0].y - (z - origin.z) * metre,
+          ]);
+          assert.ok(
+            lines.some(
+              (line) =>
+                line.hue === hues.get(tags.get(from)) &&
+                places.every((place, k) => Math.abs(line.ends[k] - place) < 1.5),
+            ),
+            `${from}'s message line at ${clock(at)}`,
+          );
+        }
       }
       await page.locator("#viewer").scrollIntoViewIfNeeded();
       await page.screenshot({ path: path.join(output, "captains.png") });
     } else assert.ok(await page.locator("#captains").isHidden());
+    // The key explains message lines only where there are any.
+    assert.equal(
+      await page.locator(".captain-key").evaluate((item) => item.hidden),
+      captains.length < 2 || !replay.messages.length,
+    );
 
     // JUDGEMENT?: Route example — Codex, 2026-10-31: use the existing demo for this check.
     // Recorded coverage would need a pending waypoint; only command display is checked.
@@ -587,20 +659,26 @@ async function main() {
       const at = await page.evaluate(() => Viewer.time);
       assert.ok(at >= highlight.time_ms - highlight.lead_in_s * 1000);
       // Playback redraws the markers several times a second, also between a press and its
-      // release: the unit pressed is the one selected.
+      // release: the unit pressed is the one selected. A unit can move on before the press
+      // lands, so the page tells which one was pressed, and a press beside every unit is repeated.
       await page.locator("#map").scrollIntoViewIfNeeded();
-      const spot = page.locator('#map-layer .unit:not([opacity="0.25"]) .frame').first();
-      const box = await spot.boundingBox(),
-        middle = [box.x + box.width / 2, box.y + box.height / 2];
-      await page.mouse.move(...middle);
-      const under = await page.evaluate(
-        ([x, y]) => document.elementFromPoint(x, y).closest("[data-unit]").dataset.unit,
-        middle,
-      );
-      await page.mouse.down();
-      await page.waitForTimeout(700);
-      await page.mouse.up();
-      const { display } = replay.roster.find((u) => u.id === under);
+      await page.evaluate(() => {
+        const note = (e) => (window.pressed = e.target.closest("[data-unit]")?.dataset.unit);
+        addEventListener("pointerdown", note, true);
+      });
+      let pressed;
+      for (let tries = 0; !pressed && tries < 20; tries++) {
+        const box = await page.evaluate(() => {
+          const unit = document.querySelector('#map-layer .unit:not([opacity="0.25"]) .frame');
+          return unit.getBoundingClientRect().toJSON();
+        });
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+        await page.mouse.down();
+        await page.waitForTimeout(700);
+        await page.mouse.up();
+        pressed = await page.evaluate(() => window.pressed);
+      }
+      const { display } = replay.roster.find((u) => u.id === pressed);
       assert.equal((await text("#moment .unit-card h3")).toLowerCase(), display.toLowerCase());
       await page.locator("#moment .unit-card button").click();
       await page.locator("#play").click();
@@ -624,9 +702,9 @@ async function main() {
       await playing.goto(pathToFileURL(`${stem}.html`).href);
       await playing.locator("#map-wrap").scrollIntoViewIfNeeded();
       await playing.locator("#play", { hasText: "Pause" }).waitFor();
-      const pressed = (id) => playing.locator(id).getAttribute("aria-pressed");
-      assert.equal(await pressed("#zoom-toggle"), String(Boolean(melee)));
-      assert.equal(await pressed("#lag-toggle"), "false");
+      const on = (id) => playing.locator(id).getAttribute("aria-pressed");
+      assert.equal(await on("#zoom-toggle"), String(Boolean(melee)));
+      assert.equal(await on("#lag-toggle"), "false");
       await playing.close();
     }
     // The model's view: outlines of the observation behind the model's current work. In a team
@@ -940,6 +1018,15 @@ async function main() {
     await page.screenshot({ path: path.join(output, "demo.png"), fullPage: true });
     await page.setViewportSize({ width: 390, height: 844 });
     await noHorizontalScroll();
+    // After a zoomed battle, one without melee has nothing to zoom to: its button is off.
+    await page.locator("#zoom-toggle").click();
+    assert.equal(await page.locator("#zoom-toggle").getAttribute("aria-pressed"), "true");
+    await page.evaluate((replay) => {
+      for (const frame of replay.frames) for (const u of frame.friendly) u.state = [];
+      Viewer.show(replay, { synthetic: true });
+    }, demoReplay.value.replay);
+    assert.ok(await page.locator("#zoom-toggle").isDisabled());
+    assert.equal(await page.locator("#zoom-toggle").getAttribute("aria-pressed"), "false");
 
     assert.deepEqual(requests, []);
     assert.deepEqual(errors, []);
