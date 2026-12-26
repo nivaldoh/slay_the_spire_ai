@@ -14,7 +14,7 @@ SPLIT = {"team", "gap"}  # the arms that record a partition (suite.owners)
 RUN = r"""
 const fs = require("node:fs");
 const vm = require("node:vm");
-const [replayPath, suitePath, payloadPath] = process.argv.slice(2);
+const [unitsPath, replayPath, suitePath, payloadPath] = process.argv.slice(2);
 const { data, replays } = JSON.parse(fs.readFileSync(payloadPath, "utf8"));
 
 // Just the DOM the suite page touches: elements, text, classes, attributes and simple selectors
@@ -157,11 +157,14 @@ Object.assign(globalThis, {
   Viewer: { setUnitHue() {} },
 });
 
-// The page's own helpers (el, svg, button, clock, money, TEAM, ...): replay.js before its viewer.
+// The page's own helpers (el, svg, marker, clock, TEAM, ...): the unit signs, then replay.js
+// before its viewer.
 const replay = fs.readFileSync(replayPath, "utf8"),
   cut = replay.indexOf("const Viewer = (() => {");
 if (cut < 0) throw new Error("replay.js: viewer marker not found");
-vm.runInThisContext(`${replay.slice(0, cut)}\n${fs.readFileSync(suitePath, "utf8")}
+vm.runInThisContext(`${fs.readFileSync(unitsPath, "utf8")}
+${replay.slice(0, cut)}
+${fs.readFileSync(suitePath, "utf8")}
 globalThis.suitePage = suitePage;`);
 
 const api = { decode: async (key) => replays[key] ?? null };
@@ -241,16 +244,19 @@ def page(scenarios):
     return data, replays
 
 
-def run(tmp_path, scenarios):
+def run_payload(tmp_path, data, replays):
     node = shutil.which("node")
     assert node is not None, "Node.js is required to run the suite page's JavaScript"
-    data, replays = page(scenarios)
     payload = tmp_path / "payload.json"
     payload.write_text(json.dumps({"data": data, "replays": replays}))
-    result = subprocess.run([node, "-", str(report_html.ASSETS / "replay.js"),
-                             str(report_html.ASSETS / "suite.js"), str(payload)],
+    units, replay, suite_page = report_html.SCRIPTS[:3]
+    result = subprocess.run([node, "-", str(units), str(replay), str(suite_page), str(payload)],
                             input=RUN, capture_output=True, text=True, check=True)
     return json.loads(result.stdout)
+
+
+def run(tmp_path, scenarios):
+    return run_payload(tmp_path, *page(scenarios))
 
 
 def test_every_suite_arm_has_a_page_method_and_scripted_arms_keep_their_replays():
@@ -293,16 +299,6 @@ def test_a_scenario_with_no_finished_battle_does_not_open_and_says_so(tmp_path):
     assert state["errors"] == [] and state["busy"] == "false"
     assert state["question"] == "coord-rear-raid?" and state["tiles"] == []
     assert "No battle has finished" in state["tilesText"] and state["overlap"] == 0
-
-
-def run_payload(tmp_path, data, replays):
-    """run() for a payload edited after page()."""
-    payload = tmp_path / "payload.json"
-    payload.write_text(json.dumps({"data": data, "replays": replays}))
-    result = subprocess.run([shutil.which("node"), "-", str(report_html.ASSETS / "replay.js"),
-                             str(report_html.ASSETS / "suite.js"), str(payload)],
-                            input=RUN, capture_output=True, text=True, check=True)
-    return json.loads(result.stdout)
 
 
 def test_a_scenario_without_page_notes_gets_a_row_that_opens(tmp_path):

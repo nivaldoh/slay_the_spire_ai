@@ -39,24 +39,32 @@ The dedicated historical cavalry report remains at `runs/twwarhammer3/reports/c1
 versions. The page leads with who won each battle and a small picture of who controls what in each
 method. Picking a battle states its question and a designer's suggested tactic, then shows every
 method's army on one clock, one small map each. Two selected battles can be overlaid on a big map
-(one solid, one outlined) or shown side by side at the same scale, each unit's path drawn.
+(filled signs for one, outlined for the other) or shown side by side at the same scale, each
+unit's path drawn.
 Each contains its own responding enemy army: equal elapsed time does not mean equal tactical
 states. The clock opens when the first of those battles ended, where
-they have already diverged; Play starts from 0:00. "Watch" opens one method's full replay. Every
-other measure and battle sits behind "Every measure and every battle".
+they have already diverged; Play starts from 0:00. "Watch the replay" opens one method's full
+replay. Every other measure and battle sits behind "Every measure and every battle", under the
+same method and scenario names.
 
-Each map names its actual recorded sample time. Before the first sample, units and the strength
-bar are hidden; after the last, the label says it is holding the final sample. No positions are
+One line above the small maps says that each shows its latest recorded second. A small map names a
+time only when that is not so: before its recording starts, when its units and strength bar are
+hidden, and after its end, when it holds the final sample. The two compared battles always name
+their recorded sample time. No positions are
 interpolated. The unchanged initial pair rests on JUDGEMENT? `suite.js` Initial pair.
 
 Colour is the controller everywhere: pink for one model holding the whole army, blue, green and
 violet for the infantry, guns and knights models or rule sets, grey for scripts alone, orange for
 the enemy. Who controlled a unit comes from the battle's own partition record (`suite.owners`);
 scripts inside "Model over scripts" are shown as the bar in its picture, since the model chooses
-them. Shapes are unit kinds, so a split army stays readable when colours overlap. Paths are per
-unit: an average over a kind would put an army split over two fronts where nobody stood. The
-question, plan and "seen" lines are hand-written in `report_notes.json`: no controller sees them.
-The map frame uses units still fighting, so a rout's run off the map does not shrink the fight.
+them. Units carry the replay's signs, over the same hills and blocked ground, and keep their size
+on any screen; the sign says what a unit is, so a split army stays readable when colours overlap. A
+filled sign on these maps marks one of the two compared battles; in the replay it marks melee. On a
+phone the maps are taller and the results table scrolls sideways beside the scenario names. Paths
+are per unit: an average over a kind would put an army split over two fronts where nobody stood.
+The question, plan and "seen" lines are hand-written in `report_notes.json`: no controller sees
+them. The map frame uses units still fighting, so a rout's run off the map does not shrink the
+fight.
 Large maps also show controller tags: `T1–T3` for the three models, `R1–R3` for the
 written rule sets, `M` for one model, `M+` with tips, `C` for model over scripts, `S`
 for scripts alone, and `Co`, `Ch` and `H` for the Concentrate, Charge nearest and Hold position
@@ -130,6 +138,9 @@ shows its engine outcome, first-ending condition, errors and raw per-unit score 
 its Watch button opens the existing map, timeline and decision viewer when a completed
 matching recording exists. Missing/foreign evidence and never-started attempts remain
 visible without invented outcomes. Combined plans retain separate, unambiguous identities.
+Each plan is headed by its scenarios and controllers; its results come first, then its counts and
+file name in small print. The page describes the condition score in one sentence there and gives
+the exact rule once, in Method.
 Different mirror profiles/test setups stay in separate scenario views, even alongside
 historical core scenarios. Condition values are shown individually, without a controller
 ranking or a legacy enemy-broken fallback. These choices follow the current benchmark
@@ -200,7 +211,7 @@ produce them.
 The captures use a 1200 × 620 browser viewport. To refresh them, rebuild the
 [suite report](#suite-report) from its saved jobs, capture `#index`, `#plans` and
 `#viewer`, and update the date and provenance here. Hide the map's hills first
-(`.map .hills { display: none }`): pictures derived from game files stay out of git. The full
+(`.hills { display: none }`): pictures derived from game files stay out of git. The full
 report, raw traces and intermediate capture frames stay under ignored `runs/`; only the small
 README previews are committed.
 

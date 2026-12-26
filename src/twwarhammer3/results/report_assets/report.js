@@ -741,100 +741,116 @@
   }
 
   // The coordination suite's own summary (suite.py); nothing here is computed from replays.
+  // Methods and scenarios carry the names they have above.
   function renderSuite() {
     const suite = data.suite;
     if (!suite) return;
-    const box = $("suite-summary"),
-      text = (value) => (value == null ? "\u2013" : String(value)),
-      table = (titles, rows) => {
-        const element = el("table", null, "benchmark-table"),
-          head = el("tr"),
-          body = el("tbody");
-        titles.forEach((title) => head.append(el("th", title)));
-        const thead = el("thead");
-        thead.append(head);
-        rows.forEach((cells) => {
-          const line = el("tr");
-          cells.forEach((cell) => line.append(el("td", text(cell))));
-          body.append(line);
-        });
-        element.append(thead, body);
-        return element;
-      };
+    const text = (value) => (value == null ? "\u2013" : String(value));
+    const nameOf = (arm) => suite.page.methods[arm]?.name || arm;
+    const titleOf = (scenario) => suite.pictures[scenario]?.title || scenario;
+    const table = (titles, rows) => {
+      const element = el("table", null, "benchmark-table suite-table"),
+        head = el("tr"),
+        thead = el("thead"),
+        body = el("tbody"),
+        scroll = el("div", null, "benchmark-scroll");
+      titles.forEach((title) => head.append(el("th", title)));
+      thead.append(head);
+      for (const [[title, note], ...cells] of rows) {
+        const line = el("tr"),
+          name = el("th", title);
+        name.scope = "row";
+        if (note) name.append(el("small", note));
+        line.append(name, ...cells.map((cell) => el("td", text(cell))));
+        body.append(line);
+      }
+      element.append(thead, body);
+      scroll.append(element);
+      return scroll;
+    };
+    const arms = suite.page.order
+      .filter((arm) => suite.arms[arm])
+      .map((arm) => [arm, suite.arms[arm]]);
+    const scripted = `${nameOf("commander")} and ${nameOf("gap")}`;
+    const measures = [
+      [
+        "Won",
+        "of completed battles, of planned",
+        (arm) => `${arm.wins}/${arm.completed} of ${arm.planned}`,
+      ],
+      ["Unresolved", "", (arm) => arm.unresolved],
+      ["Win-rate range if resolved", "", (arm) => winRateRange(arm.win_rate_if_resolved)],
+      ["Win rate, 95%", "", (arm) => arm.win_text],
+      ["Scenarios won", "of those played", (arm) => `${arm.scenarios_won}/${arm.scenarios_played}`],
+      ["Own", "condition of its army at the end, 0 to 100", (arm) => arm.own],
+      [
+        "Taken",
+        "percent of the enemy's men no longer active: dead, or in a routing or shattered unit",
+        (arm) => arm.taken,
+      ],
+      ["Killed", "percent of the enemy's men no longer reported alive", (arm) => arm.killed],
+      ["$ a battle", "", (arm) => arm.usd],
+      ["$ to write", "", (arm) => arm.authoring_usd],
+      ["Calls", "", (arm) => arm.calls],
+      ["Think", "median model reply, s", (arm) => arm.think_s],
+      [
+        "Age",
+        `from the view to the game applying the orders, s; between replies ${scripted} send scripts' orders`,
+        (arm) => arm.age_s,
+      ],
+      ["Age, 90th percentile", "s", (arm) => arm.age_p90_s],
+      ["Plan age", "how old a commander's plan is when adopted, s", (arm) => arm.plan_age_s],
+      ["Refused by the engine", "share of orders", (arm) => arm.refused_share],
+      ["Batches refused by validation", "", (arm) => arm.validation_refused],
+      ["Bad replies", "", (arm) => arm.bad_replies],
+      ["Failed calls", "", (arm) => arm.call_failures],
+      ["Spread", "from first contact until the median fighter joined, s", (arm) => arm.spread_s],
+      ["Local", "friendly men over all men near each fight", (arm) => arm.local_share],
+      ["Idle", "", (arm) => arm.idle_share],
+    ];
     $("benchmark-results").hidden = false;
-    const arms = Object.entries(suite.arms);
-    box.replaceChildren(
-      el("h3", "Control methods, every dimension"),
-      ...(suite.attempts
-        ? [el("p", `${attemptCounts(suite.attempts)} ${suite.attempts.unresolved} unresolved across the suite.`,
-              "benchmark-summary")]
-        : []),
+    $("suite-summary").replaceChildren(
+      el("h3", "Every measure of every method"),
       el(
         "p",
-        "Won counts completed battles. Own, taken and killed are 0 to 100. Taken compares the ending enemy roster's initial headcount with its active-men total. Killed uses reported living men in that comparison. Active men exclude those in routing or shattered units. A timer win can leave either percentage below 100. Arms did not all play the same scenarios, so compare them in the scenario table. Think is the median model reply. Age is observation to engine application for the orders sent, which for commander and gap come from scripts between replies; plan age is how old a commander's plan is when adopted. Spread is seconds from first contact until the median fighter joined; local is friendly men over all men near each fight. No method is ranked overall.",
+        "The methods did not all play the same scenarios, so compare them scenario by scenario below. No method is ranked overall. A win on the timer can leave Taken and Killed below 100.",
         "benchmark-summary",
       ),
+      ...(suite.attempts
+        ? [
+            el(
+              "p",
+              `${attemptCounts(suite.attempts)} ${suite.attempts.unresolved} unresolved across the suite.`,
+              "foot",
+            ),
+          ]
+        : []),
+      table(
+        ["", ...arms.map(([arm]) => nameOf(arm))],
+        measures.map(([title, note, value]) => [
+          [title, note],
+          ...arms.map(([, arm]) => value(arm)),
+        ]),
+      ),
+      el("h3", "Pairs of methods over the same scenarios"),
       table(
         [
           "Method",
-          "Won",
-          "Unresolved",
-          "Win-rate range if resolved",
-          "Win rate, 95%",
-          "Scenarios won",
-          "Own",
-          "Taken",
-          "Killed",
-          "$ a battle",
-          "$ to write",
-          "Calls",
-          "Think s",
-          "Age s",
-          "Age p90 s",
-          "Plan age s",
-          "Refused by engine",
-          "Batches refused by validation",
-          "Bad replies",
-          "Failed calls",
-          "Spread s",
-          "Local",
-          "Idle",
+          "Against",
+          "Better",
+          "Worse",
+          "Tied",
+          "Unavailable tie-break",
+          "Sign test p",
+          "Taken gap",
+          "t 95%",
         ],
-        arms.map(([name, arm]) => [
-          name,
-          `${arm.wins}/${arm.completed} of ${arm.planned}`,
-          arm.unresolved,
-          winRateRange(arm.win_rate_if_resolved),
-          arm.win_text,
-          `${arm.scenarios_won}/${arm.scenarios_played}`,
-          arm.own,
-          arm.taken,
-          arm.killed,
-          arm.usd,
-          arm.authoring_usd,
-          arm.calls,
-          arm.think_s,
-          arm.age_s,
-          arm.age_p90_s,
-          arm.plan_age_s,
-          arm.refused_share,
-          arm.validation_refused,
-          arm.bad_replies,
-          arm.call_failures,
-          arm.spread_s,
-          arm.local_share,
-          arm.idle_share,
-        ]),
-      ),
-      el("h3", "Pairs, scenario by scenario"),
-      table(
-        ["Method", "Against", "Better", "Worse", "Tied", "Unavailable tie-break", "Sign test p", "Taken gap", "t 95%"],
         arms.flatMap(([name, arm]) =>
           [arm.paired, arm.control]
             .filter(Boolean)
             .map((pair) => [
-              name,
-              pair.against,
+              [nameOf(name)],
+              nameOf(pair.against),
               pair.better,
               pair.worse,
               pair.tied,
@@ -848,13 +864,18 @@
       el("h3", "Each scenario"),
       el("p", "Outcome, then own / taken, for each battle.", "benchmark-summary"),
       table(
-        ["Scenario", "Won by", ...arms.map(([name]) => name)],
+        ["Scenario", "Won by", ...arms.map(([arm]) => nameOf(arm))],
         Object.entries(suite.matrix).map(([scenario, cells]) => [
-          scenario,
-          suite.witnessed_by[scenario].join(", ") || "nobody yet",
+          [titleOf(scenario)],
+          suite.witnessed_by[scenario].map(nameOf).join(", ") || "nobody yet",
           ...arms.map(([name]) =>
             (cells[name] || [])
-              .map((cell) => `${cell.outcome_label || cell.outcome} ${text(cell.own)} / ${text(cell.taken)}`)
+              .map((cell) => {
+                const outcome = (cell.outcome_label || cell.outcome).replaceAll("_", " ");
+                return cell.own == null && cell.taken == null
+                  ? outcome
+                  : `${outcome} ${text(cell.own)} / ${text(cell.taken)}`;
+              })
               .join("; "),
           ),
         ]),
@@ -882,19 +903,42 @@
     });
     if (!plans.length && !unplanned.length) return;
     $("benchmark-results").hidden = false;
-    $("benchmark-rule").textContent = data.suite ? SUITE_RULE : BENCHMARK_RULE;
+    $("benchmark-rule").textContent = data.suite
+      ? SUITE_RULE
+      : "Condition is how much of the controller's own army was left at the end, from 0 to 100. It separates battles with the same engine outcome only. Method gives the exact rule.";
     box.replaceChildren();
+    const controllerOf = (row) =>
+      row.battle_key
+        ? fullName(entries.get(row.battle_key))
+        : data.suite?.page.methods[row.arm]?.name || row.controller;
+    // What a plan covers, in words: its scenarios, then its controllers.
+    const planTitle = (plan) => {
+      const few = (values, kind) => {
+        const names = [...new Set(values)];
+        return names.length > 3 ? `${names.length} ${kind}` : list(names);
+      };
+      const title = (row) =>
+        data.suite?.pictures[row.scenario]?.title ||
+        data.scenarios.find((item) => item.battles.includes(row.battle_key))?.title ||
+        data.scenarios.find((item) => item.name === row.scenario)?.title ||
+        row.scenario ||
+        "No scenario recorded";
+      const controller = (row) =>
+        row.battle_key ? who(entries.get(row.battle_key)).name : controllerOf(row);
+      return `${few(plan.rows.map(title), "scenarios")}: ${few(plan.rows.map(controller), data.suite ? "methods" : "controllers")}`;
+    };
     const sections = plans.map((plan) => {
       const rate = plan.win_rate_completed;
       const wins =
         rate == null
           ? "Win rate unavailable"
-          : `${plan.outcomes.won}/${plan.completed} wins (${(rate * 100).toFixed(1)}%)`;
+          : `Won ${plan.outcomes.won} of ${plan.completed} (${(rate * 100).toFixed(1)}%)`;
       const bounds = winRateRange(plan.win_rate_if_resolved);
       const range = bounds ? ` Win-rate range if resolved: ${bounds}.` : "";
       return {
-        name: plan.plan,
-        summary: `${attemptCounts(plan)} ${wins}, ${plan.unresolved ?? "unavailable"} unresolved.${range} Counted draws: ${plan.outcomes.draw}. Counted losses: ${plan.outcomes.lost}.`,
+        name: planTitle(plan),
+        summary: `${wins}, drew ${plan.outcomes.draw}, lost ${plan.outcomes.lost}, ${plan.unresolved ?? "unavailable"} unresolved.${range}`,
+        source: `${attemptCounts(plan)} Plan file: ${plan.plan}.`,
         rows: plan.rows,
       };
     });
@@ -917,7 +961,8 @@
     }
     for (const section of sections) {
       box.append(el("h3", section.name), el("p", section.summary, "benchmark-summary"));
-      const table = el("table", null, "benchmark-table"),
+      if (section.source) box.append(el("p", section.source, "foot"));
+      const table = el("table", null, "benchmark-table attempts-table"),
         head = el("thead"),
         tr = el("tr");
       for (const title of ["Battle", "Controller", "Engine outcome", "Condition / 100", "Evidence"])
@@ -927,10 +972,7 @@
       section.rows.forEach((row, index) => {
         const line = el("tr"),
           battle = el("td"),
-          controller = el(
-            "td",
-            row.battle_key ? fullName(entries.get(row.battle_key)) : row.controller,
-          );
+          controller = el("td", controllerOf(row));
         line.dataset.output = row.output;
         if (row.battle_key) {
           const s = data.scenarios.findIndex((item) => item.battles.includes(row.battle_key));

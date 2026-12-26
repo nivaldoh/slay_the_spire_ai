@@ -15,8 +15,7 @@ function suitePage(data, api) {
   };
   const SPEED = 12; // battle seconds per second of playback
   const MARGIN_M = 40;
-  const BIG_R = 7,
-    SMALL_R = 19; // marker radii in map units: the small maps show at a quarter of the size
+  const NARROW = 760; // report.css's phone width: the maps are taller there
   const order = page.order.filter((arm) => suite.arms[arm]?.completed);
   const rows = data.benchmark_plans.flatMap((plan) => plan.rows);
   const keyOf = new Map(rows.map((row) => [row.output, row.battle_key]));
@@ -120,38 +119,26 @@ function suitePage(data, api) {
     }
     return controls;
   }
-  const KINDS = { front: "infantry", ranged: "guns", mobile: "knights" };
-  const kindOf = (glyph) =>
-    /missile|artillery/.test(glyph || "")
-      ? "guns"
-      : /cavalry|monster/.test(glyph || "")
-        ? "knights"
-        : "infantry";
-
-  // Infantry is a circle, guns a triangle, knights a square, the enemy a diamond, on every map.
-  function shape(kind, x, y, r, attrs) {
-    if (kind === "guns")
-      return svg("path", { d: `M${x} ${y - 1.15 * r}l${1.1 * r} ${2 * r}h${-2.2 * r}z`, ...attrs });
-    if (kind === "knights")
-      return svg("rect", { x: x - r, y: y - r, width: 2 * r, height: 2 * r, ...attrs });
-    if (kind === "enemy")
-      return svg("path", { d: `M${x} ${y - r}l${r} ${r}-${r} ${r}-${r}-${r}z`, ...attrs });
-    return svg("circle", { cx: x, cy: y, r, ...attrs });
+  // Units carry the replay's signs (marker, replay.js); these stand for the three members' units.
+  const KINDS = { front: "infantry", ranged: "missile", mobile: "cavalry" };
+  // A sign at a place and size on a map; `solid` fills it.
+  function placedMark(entry, side, hue, x, y, size, solid) {
+    const mark = marker(entry, side, hue);
+    mark.setAttribute("transform", `translate(${x} ${y}) scale(${size})`);
+    if (solid) mark.classList.add("filled");
+    return mark;
   }
-  const swatch = (kind, hue, solid = true) => {
-    const icon = svg("svg", { viewBox: "0 0 20 20", class: "suite-swatch" });
-    icon.append(
-      shape(kind, 10, 10, 7, {
-        fill: solid ? hue : "none",
-        stroke: hue,
-        "stroke-width": solid ? 0 : 2.5,
-      }),
-    );
+  // The same sign in a line of text; without a kind, the empty frame.
+  function swatch(kind, hue, solid = true, side = "friendly") {
+    const icon = svg("svg", { viewBox: "-18 -14 36 28", class: "suite-swatch" }),
+      mark = placedMark({ glyph: kind || "infantry" }, side, hue, 0, 0, 1, solid);
+    if (!kind) mark.replaceChildren(mark.children[0]);
+    icon.append(mark);
     return icon;
-  };
-  const tag = (kind, hue, text, solid = true) => {
+  }
+  const tag = (kind, hue, text, solid, side) => {
     const item = el("span");
-    item.append(swatch(kind, hue, solid), text);
+    item.append(swatch(kind, hue, solid, side), text);
     return item;
   };
 
@@ -187,7 +174,9 @@ function suitePage(data, api) {
               "stroke-dasharray": m.rules ? "3 3" : null,
             }),
           );
-        map.append(shape(KINDS[member], x, 49, 5, { fill: memberHue(m, member) }));
+        map.append(
+          placedMark({ glyph: KINDS[member] }, "friendly", memberHue(m, member), x, 50, 0.52, true),
+        );
       }
     if (m.scripts && m.models.length)
       map.append(
@@ -266,7 +255,10 @@ function suitePage(data, api) {
     }
     foot.append(wins, cost);
     table.append(thead, body, foot);
-    $("suite-grid").replaceChildren(table);
+    $("suite-grid").replaceChildren(
+      el("p", "Scroll the table sideways for every method.", "suite-scroll"),
+      table,
+    );
   }
 
   const able = (u) =>
@@ -308,7 +300,7 @@ function suitePage(data, api) {
         .map(async (battle) => {
           const payload = await api.decode(keyOf.get(battle.output));
           const frames = payload.frames.filter((frame) => frame.friendly.length);
-          const kinds = new Map(payload.roster.map((entry) => [entry.id, kindOf(entry.glyph)]));
+          const roster = new Map(payload.roster.map((entry) => [entry.id, entry]));
           // Each unit's own path: an average over a kind would put a split army where nobody stood.
           const paths = new Map(frames[0].friendly.map((u) => [u.id, []]));
           frames.forEach((frame, index) => {
@@ -318,14 +310,16 @@ function suitePage(data, api) {
                 paths.get(u.id)?.push({ t: frame.time_ms / 1000, x: u.x, z: u.z });
           });
           const hue = (id) => memberHue(method(battle.arm), battle.owners[id]);
-          return { battle, frames, kinds, paths, hue, terrain: payload.terrain };
+          const { terrain, hills } = payload;
+          return { battle, frames, roster, paths, hue, terrain, hills: data.hills?.[hills] };
         }),
     );
     return Object.fromEntries(runs.map((run) => [run.battle.arm, run]));
   }
 
   // One frame for every map of a battle: where units stood while still fighting, so a rout's
-  // run off the map does not shrink the fight.
+  // run off the map does not shrink the fight. A phone's maps are taller, as they are narrow.
+  const tallest = () => (window.innerWidth <= NARROW ? 900 : 480);
   function frameMaps() {
     const points = Object.values(scene).flatMap((run) =>
       run.frames
@@ -338,61 +332,60 @@ function suitePage(data, api) {
       spanX = Math.max(...xs) - Math.min(...xs) + 2 * MARGIN_M,
       spanZ = Math.max(...zs) - Math.min(...zs) + 2 * MARGIN_M,
       W = 1000,
-      H = Math.min(480, Math.max(380, (W * spanZ) / spanX));
+      top = tallest(),
+      H = Math.min(top, Math.max(380, (W * spanZ) / spanX));
     const scale = Math.min(W / spanX, H / spanZ),
       midX = (Math.min(...xs) + Math.max(...xs)) / 2,
       midZ = (Math.min(...zs) + Math.max(...zs)) / 2;
     project = { W, H, x: (x) => W / 2 + (x - midX) * scale, y: (z) => H / 2 - (z - midZ) * scale };
     project.scale = scale;
-    project.blocked = (Object.values(scene).find((run) => run.terrain) || {}).terrain;
+    project.top = top;
+    project.ground = Object.values(scene).find((run) => run.terrain) || {};
   }
 
-  function sheet(map) {
-    map.setAttribute("viewBox", `0 0 ${project.W} ${project.H}`);
-    map.replaceChildren();
-    if (project.blocked)
-      map.append(
-        svg("path", {
-          d: blockedPath(project.blocked, project.x, project.y, project.scale),
-          class: "suite-blocked",
-        }),
-      );
+  // A map's still ground, under the layer that draw() fills.
+  function sheet(map, name) {
+    const { W, H, ground } = project;
+    map.setAttribute("viewBox", `0 0 ${W} ${H}`);
     const layer = svg("g");
-    map.append(layer);
+    map.replaceChildren(
+      ...groundOf(ground.terrain, ground.hills, project, W, H, `suite-edge-${name}`),
+      layer,
+    );
     return layer;
   }
 
-  function drawArmy(layer, run, r, solid, labels = null) {
+  // Screen pixels per map unit, so that marks keep their size on any screen; 0 while hidden.
+  const pixelsOf = (layer) => layer.ownerSVGElement.getBoundingClientRect().width / project.W;
+  const markSize = (layer) => 0.8 / (pixelsOf(layer) || 1);
+  const smallSize = (layer) => 0.45 / (pixelsOf(layer) || 1);
+
+  function drawArmy(layer, run, size, solid, labels = null) {
     const frame = frameAt(run, time);
     if (!frame) return;
     for (const u of frame.enemy.filter((item) => placed(item) && item.men > 0)) {
-      layer.append(
-        shape("enemy", project.x(u.x), project.y(u.z), 0.8 * r, {
-          "data-enemy": u.id,
-          fill: solid ? TEAM.enemy : "none",
-          stroke: TEAM.enemy,
-          "stroke-width": solid ? 0 : r / 4,
-          opacity: able(u) ? 0.85 : 0.2,
-        }),
-      );
-      labels?.push({ layer, x: project.x(u.x), y: project.y(u.z), bright: false });
+      const x = project.x(u.x),
+        y = project.y(u.z),
+        mark = placedMark(run.roster.get(u.id) || {}, "enemy", TEAM.enemy, x, y, size, solid);
+      mark.setAttribute("data-enemy", u.id);
+      mark.setAttribute("opacity", able(u) ? 0.85 : 0.2);
+      layer.append(mark);
+      labels?.push({ layer, x, y, bright: false });
     }
     for (const u of frame.friendly.filter((item) => placed(item) && item.men > 0)) {
       const member = ownerOf(run.battle, u.id),
         owner = ownerLabel(run.battle.arm, member),
         bright = focused(run, u.id),
+        entry = run.roster.get(u.id) || {},
         x = project.x(u.x),
         y = project.y(u.z),
-        mark = shape(run.kinds.get(u.id), x, y, r, {
-          "data-unit": u.id,
-          "data-owner": member || "unknown",
-          fill: solid ? run.hue(u.id) : "#16232b",
-          stroke: run.hue(u.id),
-          "stroke-width": r / 3.5,
-          opacity: (able(u) ? 1 : 0.25) * (bright ? 1 : 0.12),
-        });
+        mark = placedMark(entry, "friendly", run.hue(u.id), x, y, size, solid);
+      mark.setAttribute("data-unit", u.id);
+      mark.setAttribute("data-owner", member || "unknown");
+      mark.setAttribute("opacity", (able(u) ? 1 : 0.25) * (bright ? 1 : 0.12));
+      const name = capital(entry.display || u.id);
       mark.append(
-        svg("title", {}, `${method(run.battle.arm).name} · ${u.id} · ${owner.tag}: ${owner.name}`),
+        svg("title", {}, `${method(run.battle.arm).name}, ${name}, ${owner.tag}: ${owner.name}`),
       );
       layer.append(mark);
       labels?.push({ layer, x, y, u, member, tag: owner.tag, bright, solid });
@@ -403,9 +396,9 @@ function suitePage(data, api) {
   // short labels in free nearby space. A leader connects displaced tags; units never move.
   function placeOwnerTags(labels) {
     if (!labels.length) return;
-    const pixels = labels[0].layer.ownerSVGElement.getBoundingClientRect().width / project.W;
+    const pixels = pixelsOf(labels[0].layer);
     if (!pixels) return; // hidden comparison layout
-    const radius = BIG_R * pixels + 2,
+    const radius = 11,
       taken = labels.map((l) => [
         l.x * pixels - radius,
         l.y * pixels - radius,
@@ -493,8 +486,9 @@ function suitePage(data, api) {
               .join(" "),
             fill: "none",
             stroke: run.hue(id),
-            "stroke-width": 1.6,
-            "stroke-dasharray": solid ? null : "6 5",
+            "stroke-width": 1.8,
+            "vector-effect": "non-scaling-stroke",
+            "stroke-dasharray": solid ? "none" : "6 5",
             opacity: focused(run, id) ? 0.6 : 0.07,
           }),
         );
@@ -520,11 +514,16 @@ function suitePage(data, api) {
       tile.querySelector(".suite-bar").hidden = !frame;
       tile.querySelector(".suite-bar i").style.width = `${all ? (100 * left) / all : 0}%`;
       tile.querySelector("em").textContent = over ? ending(run) : "";
-      tile.querySelector(".suite-sample").textContent = sampleText(run);
+      // The line above the maps speaks for a map that shows its latest second.
+      tile.querySelector(".suite-sample").textContent = !frame
+        ? sampleText(run)
+        : over
+          ? `held at ${clockTenths(frame.time_ms)}`
+          : "";
       tile.classList.toggle("won", over && run.battle.outcome === "won");
       const layer = tile.layer;
       layer.replaceChildren();
-      drawArmy(layer, run, SMALL_R, true);
+      drawArmy(layer, run, smallSize(layer), true);
     }
     const big = $("suite-big").layer;
     big.replaceChildren();
@@ -534,7 +533,7 @@ function suitePage(data, api) {
         group = svg("g", { "data-arm": arm });
       big.append(group);
       drawPaths(group, scene[arm], solid);
-      drawArmy(group, scene[arm], BIG_R, solid, labels);
+      drawArmy(group, scene[arm], markSize(big), solid, labels);
     }
     placeOwnerTags(labels);
     for (const item of document.querySelectorAll(".suite-pair [data-arm]")) {
@@ -550,7 +549,7 @@ function suitePage(data, api) {
       if (separate) {
         const labels = [];
         drawPaths(panel.layer, run, true);
-        drawArmy(panel.layer, run, BIG_R, true, labels);
+        drawArmy(panel.layer, run, markSize(panel.layer), true, labels);
         placeOwnerTags(labels);
       }
     }
@@ -582,7 +581,7 @@ function suitePage(data, api) {
     const box = $("suite-pair");
     box.replaceChildren();
     pair.forEach((arm, index) => {
-      const item = tag("front", "#dfe7ea", method(arm).name, index === 0);
+      const item = tag(null, "#dfe7ea", method(arm).name, index === 0);
       item.dataset.arm = arm;
       item.classList.add("suite-pair-method");
       item.append(el("em"), el("small", null, "suite-sample"), ownerControls(arm));
@@ -591,7 +590,7 @@ function suitePage(data, api) {
     box.append(
       el(
         "small",
-        "Solid and outlined include each battle’s own enemy. Pick maps above to change the pair.",
+        "Filled signs are one battle and outlined signs the other, each with its own enemy.",
       ),
     );
     for (const tile of document.querySelectorAll(".suite-tile"))
@@ -615,7 +614,7 @@ function suitePage(data, api) {
         ownerControls(arm),
         map,
       );
-      panel.layer = sheet(map);
+      panel.layer = sheet(map, `panel-${arm}`);
       return panel;
     });
     $("suite-separated").replaceChildren(...panels);
@@ -655,14 +654,14 @@ function suitePage(data, api) {
         "aria-label",
         `${method(arm).name}, latest recorded sample at the comparison time`,
       );
-      tile.layer = sheet(map);
+      tile.layer = sheet(map, arm);
       const bar = el("span", null, "suite-bar");
       bar.append(el("i"));
       pick.append(el("b", method(arm).name), el("em"), el("small", null, "suite-sample"), bar, map);
       pick.addEventListener("click", () => togglePair(arm));
       tile.append(
         pick,
-        button("Watch", () => watch(arm), "suite-watch"),
+        button("Watch the replay", () => watch(arm), "suite-watch"),
       );
       box.append(tile);
     }
@@ -685,7 +684,7 @@ function suitePage(data, api) {
     for (const member of membersOf(battle.arm))
       legend.append(
         tag(
-          split ? KINDS[member] : "front",
+          split ? KINDS[member] : null,
           memberHue(m, member),
           `${ownerLabel(battle.arm, member).tag} · ${memberName(m, member)}`,
         ),
@@ -701,6 +700,15 @@ function suitePage(data, api) {
       .then(() => $("watch").scrollIntoView());
   }
   const closeWatch = () => document.body.classList.remove("suite-watching");
+
+  function layoutMaps() {
+    frameMaps();
+    renderTiles();
+    const big = $("suite-big");
+    big.layer = sheet(big, "big");
+    showPair();
+    draw();
+  }
 
   async function choose(name) {
     setPlaying(false);
@@ -751,12 +759,7 @@ function suitePage(data, api) {
     pair = [ranked[0], ranked.at(-1)]
       .map((run) => run.battle.arm)
       .filter((arm, index, all) => all.indexOf(arm) === index);
-    frameMaps();
-    renderTiles();
-    const big = $("suite-big");
-    big.layer = sheet(big);
-    showPair();
-    draw();
+    layoutMaps();
     $("suite-page").setAttribute("aria-busy", "false");
   }
 
@@ -773,13 +776,13 @@ function suitePage(data, api) {
       $("suite-reading").replaceChildren(...readings.lines.map((line) => el("p", line)));
     renderGrid();
     $("suite-key").append(
-      tag("front", HUES.all, "One model, whole army"),
-      tag("front", HUES.front, "Infantry model or rules"),
-      tag("guns", HUES.ranged, "Guns model or rules"),
-      tag("knights", HUES.mobile, "Knights model or rules"),
-      tag("front", HUES.scripts, "Scripts"),
-      tag("enemy", TEAM.enemy, "Enemy"),
-      "Bar: men still fighting",
+      tag(null, HUES.all, "One model, whole army"),
+      tag(KINDS.front, HUES.front, "Infantry model or rules"),
+      tag(KINDS.ranged, HUES.ranged, "Guns model or rules"),
+      tag(KINDS.mobile, HUES.mobile, "Knights model or rules"),
+      tag(null, HUES.scripts, "Scripts"),
+      tag(null, TEAM.enemy, "Enemy", true, "enemy"),
+      "Faded: fleeing. Bar: men still fighting",
     );
     $("suite-play").addEventListener("click", () => setPlaying(!playing));
     $("suite-time").addEventListener("input", (event) => {
@@ -791,7 +794,7 @@ function suitePage(data, api) {
     for (const button of $("suite-layout").querySelectorAll("button"))
       button.addEventListener("click", () => setLayout(button.dataset.layout));
     window.addEventListener("resize", () => {
-      if (scene) draw();
+      if (scene) project.top === tallest() ? draw() : layoutMaps();
     });
     document.title = `${page.title} WH3 coordination suite`;
     // The first scenario with a finished battle; with none yet, the first says so.

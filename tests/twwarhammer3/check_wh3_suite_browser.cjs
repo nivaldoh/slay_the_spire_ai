@@ -89,7 +89,7 @@ const { chromium } = require("playwright");
     mobile: "#ae83ee",
     scripts: "#95a3ab",
   };
-  const SHAPES = { circle: "front", path: "ranged", rect: "mobile" };
+  const SIGNS = { front: ["infantry"], ranged: ["missile", "artillery"], mobile: ["cavalry"] };
   const SINGLE = { single: "all", tips: "all", commander: "all", skills: "scripts" };
   const memberOf = (battle, unit) => SINGLE[battle.arm] || battle.owners[unit];
   const drawn = (selector) =>
@@ -98,7 +98,9 @@ const { chromium } = require("playwright");
         [...document.querySelectorAll(query)].map((mark) => ({
           unit: mark.dataset.unit,
           hue: mark.getAttribute("stroke"),
-          tag: mark.tagName,
+          sign: Object.keys(UNIT_SIGNS).find(
+            (name) => UNIT_SIGNS[name] === mark.querySelector(".sign")?.getAttribute("d"),
+          ),
           opacity: mark.getAttribute("opacity"),
         })),
       selector,
@@ -121,10 +123,13 @@ const { chromium } = require("playwright");
         const member = memberOf(battle, mark.unit);
         assert.equal(mark.hue, HUES[member], `${name} ${battle.arm} ${mark.unit} ${member}`);
       }
-      // Team and rules members are unit classes, so each mark's shape must match its member.
+      // Team and rules members are unit classes, so each mark's sign must match its member.
       if (!SINGLE[battle.arm])
         for (const mark of marks)
-          assert.equal(SHAPES[mark.tag], memberOf(battle, mark.unit), `${name} ${mark.unit} shape`);
+          assert.ok(
+            SIGNS[memberOf(battle, mark.unit)].includes(mark.sign),
+            `${name} ${mark.unit} sign ${mark.sign}`,
+          );
     }
 
     // At the clock's end: each tile's result, an empty bar on a loss, a fuller one on a win, and
@@ -157,21 +162,23 @@ const { chromium } = require("playwright");
   await links[0].click();
   await page.waitForTimeout(700);
 
-  // The big map overlaps two methods, solid and outlined, and any map swaps one in.
+  // The big map overlaps two methods, filled and outlined, and any map swaps one in.
   const inPair = () => page.locator('.suite-pick[aria-pressed="true"]').count();
   assert.equal(await inPair(), 2);
   await page.locator('.suite-pick[aria-pressed="false"]').first().click();
   assert.equal(await inPair(), 2);
-  const fills = await page.evaluate(() =>
-    [...document.querySelectorAll("#suite-big g > circle, #suite-big g > rect")].map((mark) =>
-      mark.getAttribute("fill"),
-    ),
+  // Within a method every frame has one look: its own hue inside, or the map's dark.
+  const looks = await page.evaluate(() =>
+    [...document.querySelectorAll("#suite-big g[data-arm]")].map((group) => [
+      ...new Set(
+        [...group.querySelectorAll("[data-unit] > .frame")].map((frame) => {
+          const { fill, color } = getComputedStyle(frame);
+          return fill === color ? "filled" : "outlined";
+        }),
+      ),
+    ]),
   );
-  assert.ok(fills.includes("#16232b"), "the second method is outlined");
-  assert.ok(
-    fills.some((fill) => fill !== "#16232b"),
-    "the first method is solid",
-  );
+  assert.deepEqual(looks, [["outlined"], ["filled"]], "one method filled, the other outlined");
 
   // The clock moves the armies.
   const before = await page.locator("#suite-big").innerHTML();

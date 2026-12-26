@@ -153,21 +153,12 @@ const { chromium } = require("playwright");
           es.map((line) => {
             const id = line.dataset.ownerLink;
             const mark = line.parentElement.querySelector(`[data-unit="${id}"]:not(polyline)`);
-            let x, y;
-            if (mark.tagName === "circle") {
-              x = Number(mark.getAttribute("cx"));
-              y = Number(mark.getAttribute("cy"));
-            } else if (mark.tagName === "rect") {
-              x = Number(mark.getAttribute("x")) + Number(mark.getAttribute("width")) / 2;
-              y = Number(mark.getAttribute("y")) + Number(mark.getAttribute("height")) / 2;
-            } else {
-              [x, y] = mark
-                .getAttribute("d")
-                .match(/^M([\d.e+-]+) ([\d.e+-]+)/)
-                .slice(1)
-                .map(Number);
-              y += 8.05;
-            }
+            // A sign is drawn around the point it is moved to.
+            const [x, y] = mark
+              .getAttribute("transform")
+              .match(/^translate\(([\d.e+-]+) ([\d.e+-]+)\)/)
+              .slice(1)
+              .map(Number);
             return {
               id,
               x,

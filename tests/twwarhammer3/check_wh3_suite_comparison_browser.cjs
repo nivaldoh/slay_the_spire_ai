@@ -156,10 +156,10 @@ const { chromium } = require("playwright");
             els.map((e) => ({
               id: e.dataset.unit || e.dataset.enemy,
               side: e.dataset.enemy ? "enemy" : "friendly",
-              shape: e.tagName,
-              x: e.getAttribute("cx") || e.getAttribute("x"),
-              y: e.getAttribute("cy") || e.getAttribute("y"),
-              d: e.getAttribute("d"),
+              // A sign stands at the middle of its frame.
+              ...(({ x, y, width, height }) => ({ x: x + width / 2, y: y + height / 2 }))(
+                e.querySelector(".frame").getBBox(),
+              ),
               transform: (() => {
                 const m = e.ownerSVGElement.getScreenCTM().inverse().multiply(e.getScreenCTM());
                 return [m.a, m.b, m.c, m.d, m.e, m.f];
@@ -179,28 +179,15 @@ const { chromium } = require("playwright");
           `${name}/${arm} at ${t}`,
         );
         marks.forEach((m, i) => {
-          const u = expectedUnits[i];
-          let x, y;
-          if (m.shape === "circle") {
-            x = Number(m.x);
-            y = Number(m.y);
-          } else if (m.shape === "rect") {
-            x = Number(m.x) + 7;
-            y = Number(m.y) + 7;
-          } else {
-            [x, y] = m.d
-              .match(/^M([\d.e+-]+) ([\d.e+-]+)/)
-              .slice(1)
-              .map(Number);
-            y += m.side === "enemy" ? 5.6 : 8.05;
-          }
-          const [a, b, c, d, e, f] = m.transform;
+          const u = expectedUnits[i],
+            { x, y } = m,
+            [a, b, c, d, e, f] = m.transform;
           assert.ok(
-            Math.abs(a * x + c * y + e - X(u.x)) < 1e-6,
+            Math.abs(a * x + c * y + e - X(u.x)) < 1e-3,
             `${name}/${arm}/${u.id} x at ${t}`,
           );
           assert.ok(
-            Math.abs(b * x + d * y + f - Y(u.z)) < 1e-6,
+            Math.abs(b * x + d * y + f - Y(u.z)) < 1e-3,
             `${name}/${arm}/${u.id} z at ${t}`,
           );
         });

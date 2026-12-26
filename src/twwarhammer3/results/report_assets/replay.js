@@ -66,6 +66,51 @@ function blockedPath(terrain, x, y, scale) {
   );
   return path;
 }
+// A map's ground: the battlefield to its recorded edge, the installed game's hills when the report
+// has them, then the impassable cells. `p` projects metres onto a w by h map (x, y, scale); `id`
+// names the map's edge on the page.
+const MAP = "#13212a";
+function groundOf(terrain, hills, p, w, h, id) {
+  if (!terrain) return [svg("rect", { width: w, height: h, fill: MAP })];
+  const t = terrain.bounds,
+    x = p.x(t.min_x),
+    y = p.y(t.max_z);
+  const edge = svg("rect", {
+    x,
+    y,
+    width: p.x(t.max_x) - x,
+    height: p.y(t.min_z) - y,
+    fill: MAP,
+  });
+  const out = [svg("rect", { width: w, height: h, fill: "#0d171d" }), edge];
+  // The hills reach past the battle's edge: keep to it, as nothing is fought beyond.
+  if (hills) {
+    const clip = svg("clipPath", { id });
+    clip.append(edge.cloneNode());
+    out.push(
+      clip,
+      svg("image", {
+        href: hills.image,
+        x: p.x(hills.x),
+        y: p.y(hills.z + hills.height),
+        width: hills.width * p.scale,
+        height: hills.height * p.scale,
+        preserveAspectRatio: "none",
+        class: "hills",
+        "clip-path": `url(#${id})`,
+      }),
+    );
+  }
+  out.push(
+    svg("path", {
+      d: blockedPath(terrain, p.x, p.y, p.scale),
+      class: "impassable",
+      fill: "#33454f",
+      "fill-opacity": hills ? 0.62 : 1,
+    }),
+  );
+  return out;
+}
 // Age of the newest view a controller has answered, over [t0, t1] on the battle clock:
 // [view_ms, applied_ms] replies make a sawtooth that drops whenever a reply lands.
 function ageSeries(replies, [t0, t1]) {
@@ -140,7 +185,6 @@ function saveJSON(value, name) {
 // Positions come only from recorded frames; gaps stay gaps and nothing is interpolated.
 const Viewer = (() => {
   const $ = (id) => document.getElementById(id);
-  const MAP = "#13212a";
   const REJECTED = "#ff7b72";
   const ABILITY = "#ff6fd8"; // an ability or spell ordered: no army or model uses this hue
   const ABILITY_MS = 5000; // how long its ring stays, fading
@@ -478,49 +522,8 @@ const Viewer = (() => {
   }
 
   function drawGround() {
-    const ground = $("map-ground"),
-      terrain = r.terrain;
-    ground.replaceChildren(svg("rect", { width: proj.w, height: proj.h, fill: "#0d171d" }));
-    if (terrain) {
-      const t = terrain.bounds,
-        x = proj.x(t.min_x),
-        y = proj.y(t.max_z);
-      ground.append(
-        svg("rect", {
-          x,
-          y,
-          width: proj.x(t.max_x) - x,
-          height: proj.y(t.min_z) - y,
-          fill: MAP,
-        }),
-      );
-      // The hills reach past the battle's edge: keep to it, as nothing is fought beyond.
-      const hills = run.hills;
-      if (hills) {
-        const clip = svg("clipPath", { id: "map-edge" });
-        clip.append(ground.lastChild.cloneNode());
-        ground.append(
-          clip,
-          svg("image", {
-            href: hills.image,
-            x: proj.x(hills.x),
-            y: proj.y(hills.z + hills.height),
-            width: hills.width * proj.scale,
-            height: hills.height * proj.scale,
-            preserveAspectRatio: "none",
-            class: "hills",
-            "clip-path": "url(#map-edge)",
-          }),
-        );
-      }
-      ground.append(
-        svg("path", {
-          d: blockedPath(terrain, proj.x, proj.y, proj.scale),
-          fill: "#33454f",
-          "fill-opacity": hills ? 0.62 : 1,
-        }),
-      );
-    } else ground.append(svg("rect", { width: proj.w, height: proj.h, fill: MAP }));
+    const ground = $("map-ground");
+    ground.replaceChildren(...groundOf(r.terrain, run.hills, proj, proj.w, proj.h, "map-edge"));
     // A faint 100 m grid helps judge distances without competing with the units.
     const grid = svg("g", { stroke: "#ffffff", "stroke-opacity": 0.045 });
     const halfW = proj.w / 2 / proj.scale,
@@ -667,8 +670,7 @@ const Viewer = (() => {
     }
     const g = svg("g", { opacity: strong ? 1 : 0.3, "pointer-events": "none" }),
       dashed = { "stroke-width": strong ? 2.2 : 1, "stroke-dasharray": "7 5" };
-    if (lead.length + ahead.length > 1)
-      g.append(polyline([...lead, ...ahead], hueOf(id), dashed));
+    if (lead.length + ahead.length > 1) g.append(polyline([...lead, ...ahead], hueOf(id), dashed));
     const turn = ahead.length ? [ahead.at(-1)] : lead;
     if (bad.length && turn.length + bad.length > 1)
       g.append(polyline([...turn, ...bad], REJECTED, dashed));
@@ -989,7 +991,9 @@ const Viewer = (() => {
       for (const u of r.frames[view.frame][side]) {
         const current = frame[side].find((item) => item.id === u.id);
         if (placed(u) && placed(current) && Math.hypot(u.x - current.x, u.z - current.z) >= 3)
-          layer.append(polyline([u, current], hueOf(u.id, side), { "stroke-width": 1.5, opacity: 0.8 }));
+          layer.append(
+            polyline([u, current], hueOf(u.id, side), { "stroke-width": 1.5, opacity: 0.8 }),
+          );
         drawUnit(layer, u, side, { ghost: true });
       }
   }
