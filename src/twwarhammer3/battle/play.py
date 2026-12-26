@@ -312,8 +312,8 @@ def play_episode(directory: Path, config: dict, make_policy, mailbox: Mailbox, *
               "track": TRACK + (f"+age-{config['delay_ms']}ms" if config.get("delay_ms") else "")}
     log_offset = mailbox.log_offset()
     # JUDGEMENT?: Cleanup error — Claude, 2026-12-26: an error in a cleanup step keeps the engine's
-    # status and adds cleanup_error; a Ctrl-C there reads interrupted, counted by its engine ending
-    # like one during controller close. A failure status would drop engine wins from the register.
+    # status and adds cleanup_error; a Ctrl-C reads interrupted, counted by its engine ending. Later
+    # steps, recording copies included, are skipped. A failure status would drop wins from stats.
     try:
         with (directory / "trace.jsonl").open("x", buffering=1) as trace:
             _run_episode(directory, config, make_policy, mailbox, trace, log_offset, result,
