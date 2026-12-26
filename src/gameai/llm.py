@@ -33,7 +33,6 @@ from gameai.providers import (
     validate,
 )
 
-API_URL = OPENAI.url
 PRICES = OPENAI.prices
 TRANSPORT_ATTEMPTS = 3
 # JUDGEMENT?: Resends and retry text — assistant, 2026-10-12 and 10-17 (flagged by Claude, 10-28):

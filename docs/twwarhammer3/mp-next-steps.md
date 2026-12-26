@@ -28,7 +28,8 @@ version; nothing here is verified under the hard rule.
   three acknowledgements (one off-grid, at 29.6 s). Two clients sharing times: needs the VM.
 - Step 1: `worker --menu`, `ready` (presses only a shown Start Battle, at most once), lobby
   map (`lobby-map-20261103/`), `map_steps`/`army_steps`/`host_steps`/`join_steps`,
-  `lobby_ids`. Live on the PC: host_steps (with the open slot removed) went from the main menu
+  `lobby_ids` (the last three were deleted unused on 2026-12-26: the worker sends
+  `create_lobby_steps`, `configure_steps` and `lobby_ready_steps`; `201e06b` has them). Live on the PC: host_steps (with the open slot removed) went from the main menu
   to Ready with no clicks; the first `ready` pressed a hidden button of the same name (fixed);
   the second started the battle 0.5 s after the press. Joining: needs the VM.
   Corrections from the map: the host dialog has no friends-only setting (our lobbies were

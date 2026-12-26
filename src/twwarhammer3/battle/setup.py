@@ -98,8 +98,7 @@ from collections import Counter
 from gameai.provenance import REPO_ROOT
 from twwarhammer3.protocol import ProtocolError
 
-# One JSON file per family since 2026-11-15 (owner: "Split the scenario file"); it was the single
-# file configs/twwarhammer3/scenarios.json, which entries() still reads when given one.
+# One JSON file per family (owner, 2026-11-15: "Split the scenario file").
 SCENARIOS_PATH = REPO_ROOT / "configs/twwarhammer3/scenarios"
 # Owner, 2026-11-15: "Your four suggested scenario statuses are fine." and, on which entry gets
 # which, "Approve this mapping (Recommended)". The values and OWN are explained in the docstring.
@@ -471,34 +470,11 @@ def siege_equipment_steps(scenario: dict) -> list[dict]:
     return steps + [read(held + 'JoinString(Key, ";")')]
 
 
-# A host's mp_log.txt (runtime.user_dir() / "logs"): each hosted lobby logs its Steam lobby
-# ("ghost lobby") just before the game's own lobby id. The lobby made when the battle starts
-# logs no ghost line, so the newest pair is the lobby a joiner sees (2026-11-03 logs).
-LOBBY_LINES = re.compile(r"Steam ghost lobby created for \w+: \S+ -> (\d+)"
-                         r"|created lobby id (\d+)")
-
-
-def lobby_ids(text: str) -> dict | None:
-    """The newest joinable lobby in a host's mp_log.txt text, as {"lobby", "steam_lobby"}, or
-    None (docs/twwarhammer3/mp-next-steps.md, step 1)."""
-    found = ghost = None
-    for match in LOBBY_LINES.finditer(text):
-        if match[1]:
-            ghost = match[1]
-        elif ghost:
-            found, ghost = {"lobby": match[2], "steam_lobby": ghost}, None
-    return found
-
-
 # Multiplayer lobby paths, mapped on the PC on 2026-11-03
 # (runs/twwarhammer3/native-multiplayer/lobby-map-20261103/): the lobby is the single-player
 # custom battle panel and context; the start button reads "Ready". The host dialog keeps the
 # last game name and password; there is no friends-only setting, and "Start without Lord(s)"
 # does not cover AI slots.
-READY_STEP = {"find": ["start_button_frame", "button_start_battle"], "click": True,
-              "timeout_ms": 30000}
-
-
 def create_lobby_steps(scenario: dict, *, open_slot: bool = True) -> list[dict]:
     """Main menu to a hosted multiplayer lobby with its slots: the host in slot 0, an open
     player slot 1 unless this is the one-human test bed, and the AI slot after them
@@ -560,23 +536,6 @@ def lobby_ready_steps(ready: bool) -> list[dict]:
              "when": ("!" if ready else "") + flag, "required": True},
             {"context": "CcoFrontendRoot", "expression": flag, "expect": ready,
              "timeout_ms": 10000, "required": True}]
-
-
-def host_steps(scenario: dict, *, build_id: str | None = None) -> list[dict]:
-    """Main menu to a hosted multiplayer battle lobby, then Ready: the host's army
-    (``player``) in slot 0, one open player slot for the joiner (slot 1) and the AI army
-    (``enemy``, which needs a lord or autogeneration) in slot 2
-    (docs/twwarhammer3/mp-next-steps.md, step 1)."""
-    return [*create_lobby_steps(scenario), *configure_steps(scenario, build_id=build_id),
-            {"context": "CcoFrontendRoot", "expression": LOBBY + "ReadyStatusText"}, READY_STEP]
-
-
-def join_steps(scenario: dict, slot: int, *, build_id: str | None = None) -> list[dict]:
-    """In a joined multiplayer lobby: this client's army (``player``) in its own ``slot``,
-    then Ready. Reaching the lobby (game list, Steam join link or invite) comes first."""
-    return [*army_steps(scenario, scenario["player"], slot, build_id=build_id),
-            {"context": "CcoFrontendRoot", "expression": LOBBY + "ReadyStatusText"},
-            READY_STEP]
 
 
 def battle_units(army: dict) -> list[str]:

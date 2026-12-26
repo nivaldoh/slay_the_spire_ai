@@ -136,16 +136,10 @@ def condition(ids: list[str], units: list[dict], size: int | None = 5) -> dict:
             "units": rows, "unavailable": missing}
 
 
-# One label per episode from its evidence, with errors and missing runs kept apart from losses.
-# Shaped like SWE-bench's run report (swebench/harness/reporting.py, make_run_report). It came
-# from cards.py on 2026-11-15, when the tactic cards and their own outcome rule were deleted
-# (tag wh3-legacy-20261115). A changed rule gets a new version. Version 2 (2026-11-15): a trial
-# the engine ended but whose final copying was stopped is an operator stop, where version 1
-# kept the engine's result; every other label is version 1's. evaluate takes its outcome from
-# this label, so the label and the counted outcome cannot disagree.
-BENCHMARK_OUTCOME_VERSION = 2
-
-
+# One label per episode from its evidence, with errors and missing runs kept apart from losses,
+# shaped like SWE-bench's run report (swebench/harness/reporting.py, make_run_report). A trial the
+# engine ended but whose final copying was stopped is an operator stop. evaluate takes its outcome
+# from this label, so the label and the counted outcome cannot disagree.
 # Which failures end a battle rests on JUDGEMENT src/twwarhammer3/protocol.py Operator errors
 # and Forfeit split; a truncation on JUDGEMENT src/twwarhammer3/battle/play.py Wall cap.
 # JUDGEMENT: Benchmark-outcome rows — Claude, 2026-10-31: statuses map to benchmark.md's outcome

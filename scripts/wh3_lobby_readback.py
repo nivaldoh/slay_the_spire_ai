@@ -51,8 +51,8 @@ SOURCES = ("configs/twwarhammer3", "src/twwarhammer3/battle/setup.py",
 
 
 def starts_battle(step: dict) -> bool:
-    """The lobby's Start button (Ready in a hosted lobby, setup.READY_STEP) or the Ready
-    command, which starts a hosted battle once every player is ready."""
+    """The lobby's Start button (Ready in a hosted lobby) or the Ready command, which starts a
+    hosted battle once every player is ready."""
     return ("button_start_battle" in (step.get("find") or [])
             or "ToggleReady" in step.get("command", ""))
 
