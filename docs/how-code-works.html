@@ -303,8 +303,8 @@ const DIAGRAM = {
       checked: "2026-10-31",
       banner:
         "Frozen at 21f6204 (2026-10-31). Claims corrected, and four steps added, on 2026-11-06" +
-        " name a newer source in their text or read their sources at bd46129; dated numbers stay" +
-        " as records.",
+        " name a newer source in their text or read their sources at bd46129; the CI box and" +
+        " step, corrected on 2026-12-26, read theirs at 0e0e494. Dated numbers stay as records.",
       summary:
         "How a change gets made and checked, and how the WH3 experiment loop runs. One agent" +
         " session does the work; check.py, three hooks and a reviewer subagent check it; GitHub" +
@@ -747,11 +747,10 @@ const DIAGRAM = {
           w: 260,
           h: 56,
           status: FAC_CI,
-          commit: FAC_FIXED,
+          commit: "0e0e494",
           refs: [
-            ".github/workflows/check.yml:1-53",
-            "AGENTS.md:153",
-            "docs/workflow.md:190-194",
+            ".github/workflows/check.yml:1-57",
+            "AGENTS.md:99",
             "runs/factory-assessment-20261031/ci-status.json",
             FAC_NUMBERS,
           ],
@@ -1185,7 +1184,7 @@ const DIAGRAM = {
           clock: "illustrative time",
           timing: "illustrative: drawn from the code, no recorded episode",
           source:
-            "the code and docs at 21f6204, and bd46129 for the steps corrected on 2026-11-06; no recorded change is replayed",
+            "the code and docs at 21f6204, bd46129 for the steps corrected on 2026-11-06 and 0e0e494 for the CI step corrected on 2026-12-26; no recorded change is replayed",
           drawn:
             "All times are made up to show the order of events. One recorded check.py run and one" +
             " recorded CI run are in those boxes' notes.",
@@ -1398,8 +1397,8 @@ const DIAGRAM = {
               box: "fac.ci",
               caption:
                 "The check job runs uv sync --locked and check.py, without the game, keys or runs/ evidence. Two more jobs, for the torch tests, start by hand only since 2026-12-26. Their result is read later (gh run list); nothing waits for it.",
-              commit: FAC_FIXED,
-              refs: [".github/workflows/check.yml:11-53", "AGENTS.md:153", "docs/workflow.md:190-194"],
+              commit: "0e0e494",
+              refs: [".github/workflows/check.yml:5-57", "AGENTS.md:99"],
             },
             {
               at: 11900,
