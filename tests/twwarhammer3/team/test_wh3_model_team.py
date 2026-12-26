@@ -285,13 +285,16 @@ def test_a_batch_is_checked_on_its_members_source_not_the_dispatch_state(tmp_pat
         def wait_observation(self, **kwargs):
             if self.queue[0]["seq"] == 2:
                 workers.finish(0)  # decided while e1 was in sight
-            return super().wait_observation(**kwargs)
+            item = super().wait_observation(**kwargs)
+            if item["seq"] == 3:
+                item["orders"]["results"][1].update(ok=False, error="target_not_visible")
+            return item
 
     mailbox = Mailbox([state(0, 0), state(1, 1000), state(2, 2000, ack=True, enemy=False),
                        state(3, 3000, ack=True, enemy=False), state(4, 4000, result="won")])
     result = play.play_episode(tmp_path / "e", {**CONFIG, "interval_ms": 0},
                                lambda: policy, mailbox, not_battle=None)
-    assert result["status"] == "won", result
+    assert result["status"] == "won" and result["invalid"] == 1, result
     assert [request[2] for request in mailbox.requests if request[2]] == [orders]
     assert infantry.feedback[0][1]["source"] == "engine"
 

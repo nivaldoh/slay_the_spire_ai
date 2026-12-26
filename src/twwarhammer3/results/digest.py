@@ -93,7 +93,8 @@ def episode_digest(episode: Path, decisions: bool = True) -> str:
     delays = result.get("delays_ms") or []
     llm = result.get("llm") or {}
     policy = f"; policy {result['policy']}" if result.get("policy") else ""
-    error = f"; error: {result['error']}" if result.get("error") else ""
+    error = "".join(f"; {key.replace('_', ' ')}: {result[key]}"
+                    for key in ("error", "cleanup_error") if result.get(key))
     lines = [
         f"{episode.name}: {result['status']} at {result.get('battle_s', '?')} s battle time;"
         f" {result.get('decisions', 0)} decisions, {result.get('invalid', 0)} invalid;"

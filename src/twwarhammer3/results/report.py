@@ -132,6 +132,7 @@ def trial_metrics(directory: Path, result: dict) -> dict:
             backend_models.add(attempt["backend_model"])
     own, enemy = active_left(result, "friendly"), active_left(result, "enemy")
     duration = (result.get("battle_ms", 0) - result.get("start_time_ms", 0)) / 1000
+    count = result.get("decisions", 0)  # None when a failed cleanup lost a team's counts
     return {
         "margin": own - enemy if own != "" and enemy != "" else None,
         "order_age_s": distribution(ages), "plan_age_s": distribution(plan_ages),
@@ -142,7 +143,7 @@ def trial_metrics(directory: Path, result: dict) -> dict:
         "reply_validation": {"attempts": replies, "failed": sum(reply_errors.values()),
                              "errors": dict(reply_errors), "failed_responses": failed_responses},
         "transport_failures": transport_failures,
-        "decisions_per_battle_s": result.get("decisions", 0) / duration if duration > 0 else None,
+        "decisions_per_battle_s": count / duration if duration > 0 and count is not None else None,
         "trace": dict(kinds),
     }
 

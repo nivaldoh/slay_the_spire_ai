@@ -390,11 +390,15 @@ def _run_episode(directory, config, make_policy, mailbox, trace, log_offset, res
         result["monotonic_seconds"] = round(time.monotonic() - monotonic_started, 3)
         result["llm"] = dict(getattr(policy, "totals", {}))
         result["finished_at"] = datetime.now(UTC).isoformat()
-        record_exchanges(policy, event)
-        if hasattr(policy, "records"):  # a team: member batches, not dispatcher polls
-            records = policy.records()
+        team = hasattr(policy, "records")
+        if team:  # member batches, not dispatcher polls; blank if a step fails before they are in
             result["polls"] = {key: result[key] for key in ("decisions", "delays_ms", "think_s")}
-            result["invalid"] += records.pop("local_refusals")
+            refused = result["invalid"]
+            result.update(decisions=None, invalid=None, delays_ms=[], think_s=[])
+        record_exchanges(policy, event)
+        if team:
+            records = policy.records()
+            result["invalid"] = refused + records.pop("local_refusals")
             result.update(records)
         # Optional evidence failures become metadata; still save the engine's result. A Ctrl-C
         # here still writes the record (interrupt_copy).

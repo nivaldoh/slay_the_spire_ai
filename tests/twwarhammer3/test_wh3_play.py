@@ -1058,8 +1058,8 @@ def test_a_failed_cleanup_step_still_records_the_engine_ending_and_spend(tmp_pat
                 raise error
             return super().log_since(offset, name)
 
-    harness.append(Unreadable([bridge_observation(0, 0),
-                               bridge_observation(1, 1000, result="won")]))
+    harness.append(Unreadable([bridge_observation(0, 0), bridge_observation(1, 1000),
+                               bridge_observation(2, 2000, result="won")]))
     job, register = tmp_path / "job", tmp_path / "results.csv"
     with pytest.raises(type(error)):  # the job still stops
         play.play(job, {**CONFIG, "results": str(register)}, makers={"attack_nearest": Costly})
@@ -1071,6 +1071,13 @@ def test_a_failed_cleanup_step_still_records_the_engine_ending_and_spend(tmp_pat
     assert json.loads((job / "manifest.json").read_text())["episodes"] == [result]
     row = next(csv.DictReader(register.open()))
     assert (row["outcome"], row["usd"]) == (result["status"], "0.25")
+    text = digest.digest(job / "episode-0000")
+    assert ("; cleanup error: OSError: unreadable" in text) is not interrupted
+    if step == "team_records":  # the dispatcher's one poll must not read as the members' count
+        assert result["polls"]["decisions"] == 1
+        assert (row["decisions"], row["invalid"], row["delay_s"]) == ("", "", "")
+        metrics = report.trial_metrics(job / "episode-0000", result)
+        assert metrics["decisions_per_battle_s"] is None
 
 
 def test_only_accepted_purchases_count_and_each_reinforcement_counts_by_type(tmp_path):
