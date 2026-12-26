@@ -183,6 +183,11 @@ Earlier evidence and retained failures: `runs/twwarhammer3/checkpoint-siege-2026
 Moved word for word from [agreed-checks.md](../agreed-checks.md) on 2026-12-26; only the test
 paths and one link changed. A pass holds only at its recorded revision and build.
 
+An edit to these entries, the files they name or `tests/wh3_checkpoint/plants.toml` still needs
+the owner's yes, but `scripts/check.py` no longer asks for it: it reads only
+`docs/agreed-checks.md` and `tests/plants.toml`. It still lists changed asserts, added skips and
+edited JUDGEMENT lines in `tests/wh3_checkpoint/`.
+
 - WH3 battle checkpoints restore exactly: a source battle (tick-1 battle script, orders
   before and after a checkpoint at tick 1200), two restores with the same later orders and
   one with a changed order; per-tick native checksums and Lua readings:
