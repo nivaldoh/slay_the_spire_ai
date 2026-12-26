@@ -185,7 +185,7 @@ funds 14,000). Another difficulty, timer or funds changes how hard the battle is
 | Toggles | `behaviour_defaults: true` |
 | Deployment | Authored for both sides, the whole roster placed by type, read back within 25 m (`setup.DEPLOYMENT_TOLERANCE_M`) |
 | Content | `wh_main`, `wh_dlc08`, `wh3_main` |
-| Scripted elements | None: no `reserve`, `custom`, `scoring` or `benchmark` key |
+| Scripted elements | None: no `reserve`, `scoring` or `benchmark` key |
 | Evaluator-only record | `private_record: true` in both cases: once per engine second the mod writes every unit of both sides, hidden enemies included, to a file no controller reads ([measurements](#measurements)) |
 | Status | `candidate` (`prototype_not_admitted` until the status words changed on 2026-11-15), split `development`; no reserved set and no agreed check |
 
@@ -607,7 +607,7 @@ power), and at 80% 0.069 of the time, so a restage is likely.
 | 9 | Shortcuts | Stage 3a, one launch per control, cases alternated, rerun at each ladder step | Reported only; a win is kept and narrows the label. One launch catches a shortcut that wins 30% of the time 0.30 of the time | Nothing; reported only |
 | 10 | Witness at a named timing | Frozen gate: W at 5 s / 5 s, fresh launches in a pre-drawn alternating case order | At least 4 of 5 won, stopping at the 4th win or the 2nd loss. Exact error rates (`exact_stats.gate_pass`): it passes a 50% witness 0.1875 of the time and fails an 80% one 0.263 | A witness win credited at a cell it did not play |
 | 11 | The side choice matters for this witness (primary) | Confirmation round, fresh launches, only after check 10 passes and the owner names this contrast | W against M, 16 per arm (8 per case); pooled two-sided Fisher p < 0.05; Newcombe interval (`exact_stats.newcombe`) reported; per-case counts descriptive | Offline, built (`test_wh3_exact_stats.py`): Fisher's tea table (3 of 4 against 1 of 4) gives 0.486 two-sided, and a one-sided version (0.243) fails |
-| 12 | Human win | `manual_demo record --scenario ksl-nor-lines-a-v1`, then b; neither has `reserve` or `custom`, so the observer session accepts them | One engine win per case; every attempt kept; pauses labelled from video. The recorder's handover is itself unverified | A recorder run whose setup readback fails must stop |
+| 12 | Human win | `manual_demo record --scenario ksl-nor-lines-a-v1`, then b; neither has `reserve`, so the observer session accepts them | One engine win per case; every attempt kept; pauses labelled from video. The recorder's handover is itself unverified | A recorder run whose setup readback fails must stop |
 
 JUDGEMENT?: Lines check 2b — Claude, 2026-11-09 (second look A1): proposed, owner decides. The
 rout order under `hold`, 3 of 3 per case; a failure goes to the owner and restages nothing.

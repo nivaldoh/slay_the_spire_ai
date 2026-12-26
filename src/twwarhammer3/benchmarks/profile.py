@@ -168,8 +168,8 @@ def benchmark_outcome(result: dict | None) -> str:
         return status
     if status == "interrupted":
         return "operator_stop"
-    # A protocol refusal names its cause (a failed setup check, a paused or slowed battle, a
-    # failed custom ending); so does a team's partition or dispatcher fault (TeamHarnessError).
+    # A protocol refusal names its cause (a failed setup check, a paused or slowed battle); so
+    # does a team's partition or dispatcher fault (TeamHarnessError).
     if status == "unsupported_or_invalid":
         return "setup_or_game_failure"
     if status == "policy_failure" and error.startswith("controller construction:"):

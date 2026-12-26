@@ -97,6 +97,9 @@ uv run --locked python scripts/wh3_queue.py runs/benchmark-initial-20261102/pilo
 uv run --locked python -m twwarhammer3 benchmark report runs/benchmark-initial-20261102/pilot.json
 ```
 
+The saved `pilot.json`, `pilot-r2.json` and `pilot-r3.json` in that directory froze no
+scenario: report them from `201e06b`, and give a new plan a new file name.
+
 The pilot plans hold, walk-nearest and run-nearest once each, three fresh launches, $0.
 Stop and inspect any setup or measurement fault; a revised pilot gets a new plan/version
 and retains the first evidence. After checking pilot measurements, create the model plan:
