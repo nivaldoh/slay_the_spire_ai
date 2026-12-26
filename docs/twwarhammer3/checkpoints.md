@@ -1,13 +1,33 @@
 # Battle checkpoints
 
+Legacy since 2026-12-26 (owner: "We can drop the checkpoint restoration feature until further
+notice. Let's leave it as legacy for now to make the next build updates easier."). The code is
+kept and nobody maintains it. The native hooks work only on 9.0.5 / Steam build 26403568,
+whatever the runtime [pin](integration.md#pins) says: `checkpoint.py` refuses any other
+executable by its hash, including the one Steam has installed since. Its tests are outside the
+gate and CI; one command runs them all:
+
+```bash
+uv run --locked pytest -ra tests/wh3_checkpoint
+uv run --locked python scripts/check.py --plants tests/wh3_checkpoint/plants.toml  # their plants
+```
+
+On 2026-12-26 the tests gave 262 passed and 27 skipped in the main checkout (about 25 seconds),
+250 and 39 in a linked worktree, which has no saved evidence. The 27 need torch: add
+`--extra llm`.
+
+To bring checkpoints back on another build, port the agent's addresses (the last port's scripts
+and the old executable are in `runs/wh3-checkpoint-905/`), then pass the
+[agreed checks](#agreed-checks) there.
+
+## What it does
+
 Save a running battle at a tick and later continue it from exactly that tick, as often as
 needed: for benchmarks and training that start several attempts from one battle state.
-The native hooks target 9.0.5 / Steam build 26403568, matching the normal
-runtime [pin](integration.md#pins). The agent checks the game's code bytes and refuses
-other builds. The agreed Land live-value check and all four declared siege states passed
-on this build at `210e356`; historical passes below cover build 25961564.
-Create new checkpoints on the updated build; compatibility with old-build replay files is
-unverified, and checkpoint-RL library records retain their original executable/agent hashes.
+The agent also checks the game's code bytes. The agreed Land live-value check and all four
+declared siege states passed at `210e356` on build 26403568; historical passes below cover
+build 25961564. Compatibility with old-build replay files is unverified, and checkpoint-RL
+library records retain their original executable/agent hashes.
 The public release of the same tool for players and modders is
 [github.com/nivaldoh/wh3-battle-checkpoints](https://github.com/nivaldoh/wh3-battle-checkpoints)
 (v0.1.0, owner-approved 2026-10-25).
@@ -44,7 +64,7 @@ check then moves its own checkpoint replay into its output folder. Frida runs un
 
 ## The check
 
-`tests/twwarhammer3/check_wh3_checkpoint.py` (agreed by the owner, 2026-10-25): a source
+`tests/wh3_checkpoint/check_wh3_checkpoint.py` (agreed by the owner, 2026-10-25): a source
 battle with a tick-1 battle script and orders before and after a checkpoint at tick 1200;
 two restores with the same later orders; one restore with a changed order at tick 1300.
 It passes when both restores match the source on every tick's checksum and every reading
@@ -103,7 +123,7 @@ owner's decision each time.
 
 ## Siege check
 
-`tests/twwarhammer3/check_wh3_checkpoint_siege.py` runs three declared cases: Helmgart
+`tests/wh3_checkpoint/check_wh3_checkpoint_siege.py` runs three declared cases: Helmgart
 defender with one ram/one siege tower, capital attacker with two rams/no towers, and
 Helmgart defender with one ram/two siege towers plus field construction and ownership
 changes. Each saved state receives two identical restores and one changed-order control.
@@ -135,8 +155,8 @@ remain recorded separately. Standalone recount and independent evidence review a
 The battles were configured unpaused at 1x. Capital post-handover native-message receipt
 windows measure about 0.981–0.984 simulation seconds per Windows second; these are receipt
 timings, not continuous speed instrumentation. This establishes the declared cases only
-and rests on JUDGEMENT `tests/twwarhammer3/check_wh3_checkpoint_siege.py` `CASES` and
-`tests/twwarhammer3/checkpoint_siege/ground_fire.lua` ground aim. The separate source-only
+and rests on JUDGEMENT `tests/wh3_checkpoint/check_wh3_checkpoint_siege.py` `CASES` and
+`tests/wh3_checkpoint/checkpoint_siege/ground_fire.lua` ground aim. The separate source-only
 manual-tower supplement below has not been rerun on 9.0.5.
 
 Passed at `2e2acbe`: `runs/twwarhammer3/siege-final-20261025b/`, 15 distinct completed
@@ -144,8 +164,8 @@ logs (11 fresh launches plus four reused logs with identical runtime, agent and 
 bytes). Eight identical restores match all 2,400 planned native ticks each and all 194 live
 readings; four changed-order controls diverge after their orders. The standalone
 `--recount` command also passes. Coverage rests on JUDGEMENT
-`tests/twwarhammer3/check_wh3_checkpoint_siege.py` `CASES` and
-`tests/twwarhammer3/checkpoint_siege/ground_fire.lua` ground aim; this establishes these
+`tests/wh3_checkpoint/check_wh3_checkpoint_siege.py` `CASES` and
+`tests/wh3_checkpoint/checkpoint_siege/ground_fire.lua` ground aim; this establishes these
 declared cases only.
 
 The owner's manually selected tower options were recreated as source-only inputs and
@@ -157,3 +177,74 @@ recreated choices, balances and construction timers match its recorded samples.
 
 Earlier evidence and retained failures: `runs/twwarhammer3/checkpoint-siege-20261025/`,
 `siege-check-20261025*/`; [log](log.md). No paid model calls were used.
+
+## Agreed checks
+
+Moved word for word from [agreed-checks.md](../agreed-checks.md) on 2026-12-26; only the test
+paths and one link changed. A pass holds only at its recorded revision and build.
+
+- WH3 battle checkpoints restore exactly: a source battle (tick-1 battle script, orders
+  before and after a checkpoint at tick 1200), two restores with the same later orders and
+  one with a changed order; per-tick native checksums and Lua readings:
+  `uv run --locked python tests/wh3_checkpoint/check_wh3_checkpoint.py --output
+  runs/twwarhammer3/checkpoint-check-<new-name>` (pass rule offline:
+  `uv run --locked pytest -ra tests/wh3_checkpoint/test_wh3_checkpoint.py
+  tests/wh3_checkpoint/test_wh3_land_live_values.py`); agreed
+  2026-10-25; passed at `7b1e2ed` (`checkpoint-check-20261025b/`) and at `6fdb271` on main
+  (`runs/twwarhammer3/checkpoint-check-20261025c/`, 4 launches: 0 mismatches over 2,001
+  ticks and 9/9 readings per restore, the changed one diverged at 1303; a bystander replay
+  was set aside and returned unchanged), and at `dcb8b5a` on main with the script as of
+  `6cd5fbe`, which adds completeness checks (`runs/twwarhammer3/checkpoint-check-20261028/`,
+  same counts; changed diverged at 1303; recorded 2026-10-28 under the owner's "use common
+  sense for now, I'll review later"), and at `d3ba6aa` on the checkpoint-RL branch, merged
+  into main on 2026-10-28, with the same script bytes as main on 2026-10-30
+  (`runs/twwarhammer3/checkpoint-check-20261026-rl/`, 4 launches: 0 mismatches and 9/9
+  readings per restore, changed diverged at 1303; recorded 2026-10-30 at the owner's yes,
+  "About the quick items, yes to all"). Custom land battle, build 25961564; no claim for
+  real-time script timers, our bridge mod's state, the loading screen, other battle types
+  or builds.
+  Owner extension 2026-11-03: use the siege live-value rule in Land too. Living units
+  require finite numeric `morale_percent`, `slow_speed` and `fast_speed`; only
+  `units[*].stats` is excluded from exact reading comparison. All other fields,
+  every planned native checksum and the changed-order control remain exact. Raw strict
+  comparisons and cached-panel differences are retained. Speed getters describe movement
+  capability, not witnessed fatigue-adjusted effective speed. Earlier passes above use
+  the original raw-reading rule; logs without the new getters do not pass this method.
+  Extended method passed at `210e356`, build 26403568:
+  `runs/twwarhammer3/checkpoint-check-905-live-values-20261103/` (four completed/closed
+  launches; both identical restores match 2,000 planned native ticks and all nine live
+  readings each; required numeric getters present; changed control first differs at 1303).
+  Independent recount/review agrees. The preceding strict attempt remains failed at
+  `runs/twwarhammer3/checkpoint-check-905-20261103/`; it is not reclassified.
+  Original-rule historical recounts use `--recount OLD_OUTPUT --legacy-raw-recount`
+  and are labelled `raw-v1`; this cannot run a live job or give a new-method pass.
+- WH3 siege checkpoints: a source, two restores with identical later orders and one with a
+  changed order; require every planned native checksum and live reading, witnessed tested
+  unit states and a spell taking effect and expiring. Agreed 2026-10-25; owner then chose
+  "Use live engine values (Recommended)": numeric morale/speed readings, armour and spell
+  witnesses, with cached infocard-stat differences reported separately. Command:
+  `uv run --locked python tests/wh3_checkpoint/check_wh3_checkpoint_siege.py --output
+  runs/twwarhammer3/siege-<new-name>` (15 launches, three declared cases/four saved states).
+  Passed at `2e2acbe` (`runs/twwarhammer3/siege-final-20261025b/`): 15 completed logs
+  (11 new, four reused with identical runtime/agent/input bytes), eight identical restores
+  with zero mismatches over 2,400 planned ticks each and 194 live readings total; all four
+  changed controls diverged after their orders. Three declared cases, two maps, build
+  25961564 only. Source-only manual-tower supplement passed at `fbdba3b`: seven launches,
+  construction/completed checkpoints, four exact restores (3,300 ticks each/66 readings).
+  Passed on build 26403568 at `210e356`: `runs/twwarhammer3/siege-905-20261103/`,
+  15 fresh completed/closed launches; eight identical restores match 2,400 planned native
+  ticks each and 194 live readings total; four changed controls diverge after their orders.
+  Siege/field/ownership/spell witnesses pass; saved-evidence recount and independent review
+  agree. Configured unpaused at 1x; capital receipt-timing ratios are about 0.981–0.984.
+  The separate manual-tower supplement has not been rerun on this build.
+  [Scope and limits](#siege-check); other cases unverified.
+- WH3 checkpoint-RL step run (restore to the engine ending, exact-tick injection, attribution,
+  identical attempts): `uv run --locked python tests/wh3_checkpoint/check_wh3_restored_episode.py
+  --output runs/twwarhammer3/rl/stage1-<new-name>` (7 launches; `--recount`); agreed 2026-10-26.
+  Ran at `9c11bc6`, passed on recount at `d3ba6aa` after the result-collapse gap rule was
+  added on seeing the run (`runs/twwarhammer3/rl/stage1-20261026/`). Land scenario only.
+  Recorded on the branch; moved here with its merge to main (2026-10-28).
+- WH3 checkpoint-RL closed loop (overfit check, then the trained choice executed and compared
+  with its audit attempt, with a deranged control): `twwarhammer3 rl confirm PLAN`; agreed
+  2026-10-26. Passed at `b07ad3b` on one rung (`runs/twwarhammer3/rl/confirms/hard-late*`);
+  the first-order pre-launch gate came later (`c1f7894`), and the control would have failed it.

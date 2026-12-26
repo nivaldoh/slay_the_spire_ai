@@ -1,5 +1,8 @@
 # WH3 checkpoint RL research and minimal implementation
 
+*Legacy since 2026-12-26 (owner), with the checkpoints it rests on: no work is planned; see
+[checkpoints.md](checkpoints.md).*
+
 Current status, 2026-10-28: the local Qwen3-0.6B LoRA experiment is implemented and merged,
 but stays paused at the owner's request ([results and deferred choices](#open-owner-choices-decision-11)).
 The broader [RL environment and possible multi-agent thesis](../thesis/directions.md#6-wh3-as-an-rl-environment-for-high-level-decisions)
@@ -263,7 +266,7 @@ Reuse relevant examples in [`test_language_policy.py`](../../tests/language/test
 [`test_language_sampling.py`](../../tests/language/test_language_sampling.py),
 [`test_language_rl.py`](../../tests/language/test_language_rl.py),
 [`test_wh3_play.py`](../../tests/twwarhammer3/test_wh3_play.py) and
-[`test_wh3_checkpoint.py`](../../tests/twwarhammer3/test_wh3_checkpoint.py).
+[`test_wh3_checkpoint.py`](../../tests/wh3_checkpoint/test_wh3_checkpoint.py).
 The current RL tests cover positive/zero advantage and behavior mismatch; they do not
 already provide the negative-advantage, reward-reversal or WH3 execution checks above.
 Preserve the frozen Spire protocol/policies and unique test filenames. Keep scratch data

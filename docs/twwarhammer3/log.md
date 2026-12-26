@@ -3819,7 +3819,7 @@ runs. This is a lead to reproduce, not a verified cause or proof of continuous 1
 
 The owner selected this diagnostic method on 2026-10-28:
 
-- Run the unchanged [Land checkpoint check](../../tests/twwarhammer3/check_wh3_checkpoint.py)
+- Run the unchanged [Land checkpoint check](../../tests/wh3_checkpoint/check_wh3_checkpoint.py)
   on main: source battle, two identical restores and one changed-order control. Its existing
   restoration verdict stays separate from the timing diagnostic; no RL branch is needed.
 - Alongside it, a passive sidecar in the evidence directory samples Windows

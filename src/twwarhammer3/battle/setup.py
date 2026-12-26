@@ -419,7 +419,7 @@ def siege_equipment_steps(scenario: dict) -> list[dict]:
     They remove every piece the slot holds, whatever its key (a lobby keeps the last battle's
     equipment), read back none, add each declared piece after a CanAddSiegeEquipment read,
     then read back the total and each declared key's count. Reads and adds follow
-    tests/twwarhammer3/checkpoint_siege/lobby.py; a removal takes the slot's first entry of any
+    tests/wh3_checkpoint/checkpoint_siege/lobby.py; a removal takes the slot's first entry of any
     key, as the panel's remove button takes its own entry (custom_battle.twui.xml). No recorded
     lobby has run a removal yet: the 2026-11-03 lobbies held no equipment. Equipment the battle
     adds by itself is not read here.

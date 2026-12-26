@@ -449,7 +449,7 @@ record in scored battles and Private record fields).
 
 The CA calls behind the two orders, `besiege_building` and `attack_building`, have live readings
 from the 2026-11-03 checkpoint battles, sent through
-`tests/twwarhammer3/checkpoint_siege/assault.lua`: on AI-side units on Helmgart
+`tests/wh3_checkpoint/checkpoint_siege/assault.lua`: on AI-side units on Helmgart
 (`helmgart-defender`) and on the player's own units on Altdorf (`capital-attacker`)
 ([map and starts](#map-and-starts)). Stage 1 read `is_on_top_of_wall` on visible defenders.
 The mod's siege order effects through `apply_siege` and a player climb against an active
@@ -690,7 +690,7 @@ change that. `EscaladeReplay` still drops a g1 order only when g1's own entry re
 Version 2 sends the halt because the engine keeps an order on the building in force after the door
 falls. In `runs/twwarhammer3/siege-905-20261103/helmgart-defender/source/native/native.jsonl` (48
 readings) the attacking army's Great Cannon, under script control, got one `attack_building` on the
-gate at 10 s (`tests/twwarhammer3/checkpoint_siege/assault.lua`) and no later order. Its ammunition
+gate at 10 s (`tests/wh3_checkpoint/checkpoint_siege/assault.lua`) and no later order. Its ammunition
 went from 55 to 52 between the reading at 120 s, the first with the door at 0, and the one at 150 s,
 the first with the building at 0 and `destroyed` true, and stayed at 52 until 240 s. In version 1
 the gun job sends nothing once g1 reads 0%, which matches that stop; in version 2, without the halt,

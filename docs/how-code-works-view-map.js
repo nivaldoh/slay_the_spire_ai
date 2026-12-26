@@ -361,10 +361,10 @@ DIAGRAM.tabs.push({
       "y": 130,
       "w": 230,
       "h": 64,
-      "state": "runs today",
+      "state": "paused",
       "note":
-        "Saves a running battle at a tick, then replays its inputs to that tick before returning live control. The checkpoint-RL experiment built on it is paused.",
-      "command": "uv run --locked python tests/twwarhammer3/check_wh3_checkpoint.py --output DIR",
+        "Saves a running battle at a tick, then replays its inputs to that tick before returning live control. Legacy since 2026-12-26 with the checkpoint-RL experiment built on it: kept, not maintained, and it refuses any game build but 26403568.",
+      "command": "uv run --locked python tests/wh3_checkpoint/check_wh3_checkpoint.py --output DIR",
       "files": ["src/twwarhammer3/checkpoint/", "src/gameai/lm.py"],
       "status":
         "agreed live check: Land and siege live-value checks passed for their declared states and readings; other states remain unverified (docs/twwarhammer3/checkpoints.md)",

@@ -235,7 +235,7 @@ def build_parser() -> argparse.ArgumentParser:
                         help="keep this exact system prompt hash; repeatable")
 
     rl = commands.add_parser(
-        "rl", help="Checkpoint RL phases, one process each (twwarhammer3/checkpoint-rl-plan.md)")
+        "rl", help="Legacy: checkpoint RL phases, one process each (twwarhammer3/checkpoints.md)")
     rl.add_argument("phase", choices=["checkpoint", "audit", "tasks", "measure", "train",
                                       "evaluate", "compare", "confirm", "confirm-score",
                                       "recount"])

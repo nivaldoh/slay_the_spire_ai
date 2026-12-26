@@ -346,7 +346,8 @@ The game loads Lua from `src/twwarhammer3/mod/` and the startup clip from `src/t
 - `src/twwarhammer3/results/report_assets/`: the report's page, script, style and replay
 - `src/twwarhammer3/results/report_assets/report_notes.json`: the report's scenario, unit and highlight text
 
-`src/twwarhammer3/checkpoint/` contains capture, restore and checkpoint RL.
+`src/twwarhammer3/checkpoint/` contains capture, restore and checkpoint RL, legacy since
+2026-12-26 ([checkpoints.md](checkpoints.md)).
 
 - `src/twwarhammer3/checkpoint/checkpoint_agent.js`: the checkpoint Frida agent
 - `src/twwarhammer3/checkpoint/checkpoint_frida.py`: runs the checkpoint Frida agent in the

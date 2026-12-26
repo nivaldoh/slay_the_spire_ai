@@ -572,7 +572,7 @@ From the documentation or code reading; probe before relying on them:
   `ToggleableSlotList(ArmyList.At(i))` slots joined in one expression; and the mod's wrappers
   (`apply_siege`) of `besiege_building` and `attack_building(building, 1, run)`. The CA calls
   themselves have live readings from the 2026-11-03 checkpoint battles (`siege-905-20261103`),
-  sent through `tests/twwarhammer3/checkpoint_siege/assault.lua`: on AI-side units on Helmgart
+  sent through `tests/wh3_checkpoint/checkpoint_siege/assault.lua`: on AI-side units on Helmgart
   (`helmgart-defender`: a climb, the ram at the door, the cannon's damage) and on the player's
   units on Altdorf (`capital-attacker`: a ram pushed about 300 m by 240 s, a wall besieger that
   routed). Stage 1 read `is_on_top_of_wall` on visible Izmail defenders. In one fresh Izmail

@@ -4,7 +4,7 @@ attributed, and identical attempts are identical (docs/twwarhammer3/checkpoint-r
 stage 1). Seven launches here, about 35 minutes, no paid model calls; the plan's step 4 (the
 agreed Land check, four launches) runs separately with check_wh3_checkpoint.py.
 
-uv run --locked python tests/twwarhammer3/check_wh3_restored_episode.py \\
+uv run --locked python tests/wh3_checkpoint/check_wh3_restored_episode.py \\
     --output runs/twwarhammer3/rl/stage1-NAME
 
 1. One hold source battle of emp-handgunners-grn-savage-orcs through the `rl checkpoint`

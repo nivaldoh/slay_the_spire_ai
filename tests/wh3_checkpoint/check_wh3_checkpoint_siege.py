@@ -1,8 +1,8 @@
 """Repeatable siege checkpoint check, without paid model calls (15 game launches).
 
-uv run --locked python tests/twwarhammer3/check_wh3_checkpoint_siege.py \\
+uv run --locked python tests/wh3_checkpoint/check_wh3_checkpoint_siege.py \\
     --output runs/twwarhammer3/siege-NAME
-uv run --locked python tests/twwarhammer3/check_wh3_checkpoint_siege.py --recount EXISTING_OUTPUT
+uv run --locked python tests/wh3_checkpoint/check_wh3_checkpoint_siege.py --recount EXISTING_OUTPUT
 
 For each saved state: two restores receive the source's later inputs; a third receives an
 extra Gelt move 100 ticks after handover. Every planned tick and reading must be present;

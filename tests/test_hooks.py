@@ -568,9 +568,9 @@ def test_the_git_hook_logs_each_refusal_in_the_main_checkout(tmp_path):
 
 LIVE_CHECKER_SCRIPTS = [
     "tests/twwarhammer3/check_wh3_army_setup.py",
-    "tests/twwarhammer3/check_wh3_checkpoint.py",
-    "tests/twwarhammer3/check_wh3_checkpoint_siege.py",
-    "tests/twwarhammer3/check_wh3_restored_episode.py",
+    "tests/wh3_checkpoint/check_wh3_checkpoint.py",
+    "tests/wh3_checkpoint/check_wh3_checkpoint_siege.py",
+    "tests/wh3_checkpoint/check_wh3_restored_episode.py",
     "tests/twwarhammer3/team/check_wh3_team.py",
     "tests/twwarhammer3/graph/check_wh3_graph.py",
 ]
@@ -604,21 +604,21 @@ def test_every_live_check_script_is_a_game_job():
 def test_direct_live_checkers_allow_ordinary_python_flags(tmp_path, flags):
     (tmp_path / "32").mkdir()
     arguments = ["/repo/.venv/bin/python3", *flags,
-                 "tests/twwarhammer3/check_wh3_checkpoint.py", "--output", "runs/live-check", ""]
+                 "tests/wh3_checkpoint/check_wh3_checkpoint.py", "--output", "runs/live-check", ""]
     (tmp_path / "32/cmdline").write_bytes("\0".join(arguments).encode())
     assert stop_check.game_job_running(tmp_path)
 
 
 @pytest.mark.parametrize("arguments", [
-    ["reader.py", "tests/twwarhammer3/check_wh3_checkpoint.py"],
-    ["-c", "print('tests/twwarhammer3/check_wh3_checkpoint.py')"],
-    ["-c", "pass", "tests/twwarhammer3/check_wh3_checkpoint.py"],
-    ["-cpass", "tests/twwarhammer3/check_wh3_checkpoint.py"],
-    ["-m", "json.tool", "tests/twwarhammer3/check_wh3_checkpoint.py"],
-    ["-mjson.tool", "tests/twwarhammer3/check_wh3_checkpoint.py"],
-    ["-W", "tests/twwarhammer3/check_wh3_checkpoint.py", "reader.py"],
-    ["-h", "tests/twwarhammer3/check_wh3_checkpoint.py"],
-    ["--help", "tests/twwarhammer3/check_wh3_checkpoint.py"],
+    ["reader.py", "tests/wh3_checkpoint/check_wh3_checkpoint.py"],
+    ["-c", "print('tests/wh3_checkpoint/check_wh3_checkpoint.py')"],
+    ["-c", "pass", "tests/wh3_checkpoint/check_wh3_checkpoint.py"],
+    ["-cpass", "tests/wh3_checkpoint/check_wh3_checkpoint.py"],
+    ["-m", "json.tool", "tests/wh3_checkpoint/check_wh3_checkpoint.py"],
+    ["-mjson.tool", "tests/wh3_checkpoint/check_wh3_checkpoint.py"],
+    ["-W", "tests/wh3_checkpoint/check_wh3_checkpoint.py", "reader.py"],
+    ["-h", "tests/wh3_checkpoint/check_wh3_checkpoint.py"],
+    ["--help", "tests/wh3_checkpoint/check_wh3_checkpoint.py"],
 ])
 def test_a_checker_path_in_python_reader_arguments_is_not_a_game_job(tmp_path, arguments):
     (tmp_path / "33").mkdir()
@@ -643,7 +643,7 @@ def test_a_checker_path_in_python_reader_arguments_is_not_a_game_job(tmp_path, a
 def test_live_checkers_follow_python_grouped_options_and_exits(tmp_path, flags, running):
     (tmp_path / "34").mkdir()
     arguments = ["/repo/.venv/bin/python", *flags,
-                 "tests/twwarhammer3/check_wh3_checkpoint.py", "--output", "runs/live-check", ""]
+                 "tests/wh3_checkpoint/check_wh3_checkpoint.py", "--output", "runs/live-check", ""]
     (tmp_path / "34/cmdline").write_bytes("\0".join(arguments).encode())
     assert stop_check.game_job_running(tmp_path) is running
 
@@ -659,7 +659,7 @@ def test_live_checkers_follow_python_grouped_options_and_exits(tmp_path, flags, 
 ])
 def test_live_checker_argparse_prefixes_keep_resume_live(tmp_path, options, running):
     (tmp_path / "35").mkdir()
-    arguments = ["/repo/.venv/bin/python", "tests/twwarhammer3/check_wh3_restored_episode.py",
+    arguments = ["/repo/.venv/bin/python", "tests/wh3_checkpoint/check_wh3_restored_episode.py",
                  *options, ""]
     (tmp_path / "35/cmdline").write_bytes("\0".join(arguments).encode())
     assert stop_check.game_job_running(tmp_path) is running

@@ -2,7 +2,7 @@
 
 Four game launches (about 15 minutes), no paid model calls:
 
-uv run --locked python tests/twwarhammer3/check_wh3_checkpoint.py \
+uv run --locked python tests/wh3_checkpoint/check_wh3_checkpoint.py \
     --output runs/twwarhammer3/checkpoint-check-NAME
 
 1. Source: a small custom battle with a battle script installed at tick 1 (timers, Lua random
