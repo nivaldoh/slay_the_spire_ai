@@ -579,6 +579,23 @@ async function main() {
       await page.waitForTimeout(500);
       const at = await page.evaluate(() => Viewer.time);
       assert.ok(at >= highlight.time_ms - highlight.lead_in_s * 1000);
+      // Playback redraws the markers several times a second, also between a press and its
+      // release: the unit pressed is the one selected.
+      await page.locator("#map").scrollIntoViewIfNeeded();
+      const spot = page.locator('#map-layer .unit:not([opacity="0.25"]) .frame').first();
+      const box = await spot.boundingBox(),
+        middle = [box.x + box.width / 2, box.y + box.height / 2];
+      await page.mouse.move(...middle);
+      const under = await page.evaluate(
+        ([x, y]) => document.elementFromPoint(x, y).closest("[data-unit]").dataset.unit,
+        middle,
+      );
+      await page.mouse.down();
+      await page.waitForTimeout(700);
+      await page.mouse.up();
+      const { display } = replay.roster.find((u) => u.id === under);
+      assert.equal((await text("#moment .unit-card h3")).toLowerCase(), display.toLowerCase());
+      await page.locator("#moment .unit-card button").click();
       await page.locator("#play").click();
       // The watched note dims the other units only until the time is moved by hand.
       if (highlight.units?.length) assert.ok((await dimmed()) > 0, "the watched note's emphasis");

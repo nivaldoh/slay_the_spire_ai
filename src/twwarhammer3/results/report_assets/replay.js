@@ -332,6 +332,7 @@ const Viewer = (() => {
     pinned = null;
     for (const id of [
       "map-ground",
+      "map-messages",
       "map-lag-layer",
       "map-layer",
       "map-furniture",
@@ -1081,8 +1082,12 @@ const Viewer = (() => {
     );
   }
 
-  // Each captain's last delivered message, as a fading line from its units to the receiver's.
-  function drawMessages(layer, frame) {
+  // Each captain's last delivered message, as a fading line from its units to the receiver's. It
+  // has its own layer: the fade must not redraw the markers under the pointer.
+  function renderMessages(frame) {
+    const layer = $("map-messages");
+    layer.replaceChildren();
+    if (!captains.size || pinned != null) return;
     const centre = (name) => {
       const own = (captains.get(name)?.units || [])
         .map((id) => unitIn(frame, id))
@@ -1125,7 +1130,6 @@ const Viewer = (() => {
       watched(),
       lagKey,
       rings.map((ring) => `${ring.id}:${ring.age}`).join(","),
-      captains.size && pinned == null ? Math.round(time / 200) : "",
     ].join("|");
     if (key === keys.map) return;
     keys.map = key;
@@ -1143,7 +1147,6 @@ const Viewer = (() => {
     ).length;
     quiet = [...frame.friendly, ...frame.enemy].filter(inFrame).length + unseen > FEW_UNITS;
     drawTrails(layer, frame.time_ms, focus);
-    if (captains.size) drawMessages(layer, frame);
     // Routes issued in the last 20 s, faint; the selected unit's standing orders, strong.
     if (!selected)
       for (const entry of r.roster.filter((item) => item.side === "friendly")) {
@@ -1891,6 +1894,7 @@ const Viewer = (() => {
     const to = pinned ?? (close ? fightBox(fi) : null);
     if (framed !== to) reframe(to);
     renderMap(fi, now);
+    renderMessages(r.frames[fi]);
     renderCaptains();
     renderPanel(fi, now);
     updateRoster(fi);
@@ -2054,9 +2058,22 @@ const Viewer = (() => {
     $("zoom-toggle").addEventListener("click", () => setZoom(!close));
     $("lag-toggle").addEventListener("click", () => setLag(!lag));
     $("scrubber").addEventListener("input", (e) => seek(Number(e.target.value) * 1000));
+    // Playback redraws the markers, also between a press and its release, and the browser then
+    // sends no click. So the unit pressed counts, unless the pointer was dragged.
+    const unitAt = (e) => e.target.closest?.("[data-unit]")?.dataset.unit ?? null;
+    const choose = (id) => {
+      if (id && pinned == null) select(id === selected ? null : id);
+    };
+    let press = {};
+    $("map").addEventListener("pointerdown", (e) => {
+      press = { id: e.button ? null : unitAt(e), x: e.clientX, y: e.clientY };
+    });
+    $("map").addEventListener("pointerup", (e) => {
+      if (Math.hypot(e.clientX - press.x, e.clientY - press.y) < 10) choose(press.id);
+      press = {};
+    });
     $("map").addEventListener("click", (e) => {
-      const node = e.target.closest?.("[data-unit]");
-      if (node && pinned == null) select(node.dataset.unit === selected ? null : node.dataset.unit);
+      if (!e.detail) choose(unitAt(e)); // a click no pointer made
     });
     // Hovering a marker names it on a crowded map.
     const hover = (id) => {
@@ -2065,9 +2082,7 @@ const Viewer = (() => {
       keys.map = null;
       if (r) render();
     };
-    $("map").addEventListener("pointerover", (e) =>
-      hover(e.target.closest?.("[data-unit]")?.dataset.unit ?? null),
-    );
+    $("map").addEventListener("pointerover", (e) => hover(unitAt(e)));
     $("map").addEventListener("pointerleave", () => hover(null));
     const node = $("strip");
     node.addEventListener("pointerdown", (e) => {
