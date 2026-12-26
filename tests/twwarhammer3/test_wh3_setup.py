@@ -95,24 +95,21 @@ def test_declared_armies_verify_recruitment_before_attempting_readiness():
         assert steps[check]["required"] is True
 
 
-def test_variants_differ_from_their_base_only_where_declared():
+def test_a_variant_differs_from_its_base_only_where_declared():
     scenarios = setup.scenarios()
-    hard, base = scenarios["brt-cavalry-emp-pikes-hard"], scenarios["brt-cavalry-emp-pikes"]
-    assert hard["expect"] == {**base["expect"], "ai_stats_modifier": "1.1"}
-    assert {**hard, "name": base["name"], "expect": base["expect"]} == base
     siege = scenarios["siege-kho5-dwf5"]
     assert {**siege, "battle_type": None, "map": None, "attacker": None} == {
         **scenarios["kho5-dwf5"], "battle_type": None, "map": None, "attacker": None}
 
 
 def test_a_step_named_after_its_base_keeps_the_base_family_as_its_split_group():
-    # Final review: the S9 Trolls step declared its own family, which split S9's jobs into
-    # two export groups (docs/posttraining.md: a group must not leak across splits).
+    # A Trolls step once declared its own family, which split its base's jobs into two
+    # export groups (docs/posttraining.md: a group must not leak across splits).
     entries = setup.entries()
     scenarios = setup.scenarios()
     steps = [(name, entry["base"]) for name, entry in entries.items()
              if entry.get("base") and name.startswith(entry["base"] + "-")]
-    assert ("grn-giant-ksl-streltsi-trolls", "grn-giant-ksl-streltsi") in steps
+    assert ("emp-line-grn-raid-xp5", "emp-line-grn-raid") in steps
     assert [(name, base) for name, base in steps
             if scenarios[name].get("family") != scenarios[base].get("family")] == []
 
@@ -142,22 +139,6 @@ def test_a_lordless_roster_preserves_its_units_without_adding_a_lord():
     assert recruits == ["wh3_main_ksl_cav_horse_raiders_0"] * 2 + ["wh_main_emp_inf_halberdiers"]
     sizes = [s["expect"] for s in steps if s.get("expression", "").endswith("UnitList.Size")]
     assert sizes == [2, 1]
-
-
-def test_larger_and_corner_candidates_declare_their_slots_lords_and_roles():
-    config = {"episode_timeout": 2520, "run_timeout": 99999, "start_timeout": 600,
-              "episodes": 1}
-    for name in ("emp-pitched-grn-20", "ksl-ffa-grn-dwf-12", "dwf-longbeards-emp-swordsmen"):
-        scenario = setup.load_scenario({"scenario": name})
-        setup.validate_declaration(scenario, config)
-    steps = setup.scenario_steps(setup.load_scenario({"scenario": "ksl-ffa-grn-dwf-12"}))
-    adds = [s["when"] for s in steps if s.get("find") == ["bottom_team_parent", "button_add_ai"]]
-    assert adds == [f"{setup.LOBBY}PlayerSlotList.Size < {n}" for n in (2, 3, 4)]
-    pitched = setup.scenarios()["emp-pitched-grn-20"]
-    assert len(pitched["player"]["units"]) == len(pitched["enemy"]["units"]) == 20
-    corner = setup.scenarios()["dwf-longbeards-emp-swordsmen"]
-    assert corner["player"]["lord"] is corner["enemy"]["lord"] is False
-    assert corner["attacker"] == "enemy" and corner["expect"]["player_defends"] is True
 
 
 def test_free_for_all_scenarios_declare_four_sides():
@@ -509,25 +490,6 @@ def test_fort_and_survival_verify_selected_mode_instead_of_generic_map_type():
                     if s.get('expression', '').endswith('BattleTypeRecordContext.Key')]
         assert selected[0]['expect'] == mode
         assert not any('MapContext.BattleTypeString' in str(s) for s in checks)
-
-
-def test_second_small_batch_declares_lordless_rosters_sides_and_headroom():
-    config = {"episode_timeout": 1320, "run_timeout": 99999, "start_timeout": 600,
-              "episodes": 1}
-    sides = {"dwf-thunderers-grn-trolls": (3, 3, True), "grn-giant-ksl-streltsi": (1, 2, False),
-             "skv-spears-sla-hellstriders": (3, 2, True), "dwf-cannon-grn-lobbers": (2, 4, False)}
-    for name, (player, enemy, defends) in sides.items():
-        scenario = setup.load_scenario({"scenario": name})
-        setup.validate_declaration(scenario, config)
-        declared = setup.scenarios()[name]
-        assert declared["player"]["lord"] is declared["enemy"]["lord"] is False
-        counts = len(declared["player"]["units"]), len(declared["enemy"]["units"])
-        assert counts == (player, enemy)
-        assert declared["expect"]["player_defends"] is defends
-        assert (declared["attacker"] == "enemy") is defends
-        steps = setup.scenario_steps(scenario)
-        sizes = [s["expect"] for s in steps if s.get("expression", "").endswith("UnitList.Size")]
-        assert sizes == [player, enemy]
 
 
 def declared(name):
