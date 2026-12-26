@@ -101,6 +101,7 @@
             <span><svg viewBox="-18 -14 36 28" aria-hidden="true"><path d="M-17 0-12-9H12L17 0 12 9H-12Z" class="key-enemy"/></svg>Enemy (game AI)</span>
             <span><svg viewBox="-18 -14 36 28" aria-hidden="true"><path d="M-13-9H13V9H-13Z" class="key-friendly key-fighting"/></svg>Filled while it fights in melee</span>
             <span><svg viewBox="-18 -14 36 28" aria-hidden="true"><path d="M-17 3H17M-3.5 1 0-4 3.5 1Z" class="key-front"/></svg>Front line: as long as the unit's ordered width, which its men may not fill. Enemy units show the pointer alone, because their width is not recorded.</span>
+            <span class="captain-key"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M3 8H21" class="key-message"/></svg>A captain's delivered message, from its units to the receiver's (6 s)</span>
             <span id="sign-key" class="sign-key friendly"></span>
             <span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" class="key-ability"/></svg>Ability or spell ordered (5 s)</span>
             <span><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M2 12C8 12 12 4 22 4" class="key-path"/></svg>Observed path</span>
@@ -120,6 +121,7 @@
         <div class="run-card">
           <p id="run-line" class="run-line"></p>
         </div>
+        <div id="captains" class="captains" aria-label="The captains and what each last sent" hidden></div>
         <div id="moment" class="moment" aria-label="This moment in the battle"></div>
       </aside>
     </div>

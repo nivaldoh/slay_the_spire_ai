@@ -48,6 +48,9 @@ function markedAt(moments, t) {
 }
 // The two armies' colours: they mean the armies everywhere and nothing else.
 const TEAM = { friendly: "#56b4e9", enemy: "#e69f00" };
+// A team's captains, in the order of their units: told apart from each other and from the
+// enemy's orange under the common colour-vision deficiencies. Each also has a number.
+const CAPTAINS = ["#4aa3e8", "#00c2a8", "#7a5cf0", "#c8f08f", "#e6dcff"];
 // One scale wherever a view's age is drawn (the replay strip, the real-time rows).
 const AGE_SCALE_S = 15;
 // The impassable terrain cells as one SVG path, through a projection's x and y.
@@ -143,6 +146,7 @@ const Viewer = (() => {
   const ABILITY_MS = 5000; // how long its ring stays, fading
   const FEW_UNITS = 12; // up to this many markers in the frame every unit keeps its label
   const FIGHT_MS = 15000; // the closer frame holds the fighting from now to this much later
+  const MESSAGE_MS = 6000; // how long a captain's message stays on the map, fading
   const TRAIL_MS = 20000; // observed movement shown behind each unit
   // JUDGEMENT?: Recent routes — 20 s in 57a074b (Claude co-author, 2026-10-15).
   // Chooser/owner direction is unconfirmed; other windows change which faint routes appear.
@@ -193,8 +197,34 @@ const Viewer = (() => {
   // A page may colour and name each friendly unit's controller; other reports keep army colours.
   let unitHue = null,
     unitOwner = null;
+  let captains = new Map(); // of a team: name to {tag, name, hue, units}
+  const captainOf = (id) => captains.get(r.owners?.[id]);
   const hueOf = (id, side = "friendly") =>
-    (side === "friendly" && unitHue?.(id)) || TEAM[side];
+    (side === "friendly" && (unitHue?.(id) || captainOf(id)?.hue)) || TEAM[side];
+  // A page that names its controllers (the suite) names the captains too.
+  function readCaptains() {
+    const units = {};
+    for (const [id, name] of Object.entries(r.owners || {})) (units[name] ??= []).push(id);
+    const names = Object.keys(units);
+    for (const { from } of r.messages || []) if (!names.includes(from)) names.push(from);
+    captains = new Map(
+      names.map((name, i) => {
+        const own = units[name] || [],
+          given = own.length ? unitOwner?.(own[0]) : null;
+        return [
+          name,
+          {
+            tag: given?.tag ?? (own.length ? String(i + 1) : ""),
+            name: given?.name ?? capital(name.replaceAll("_", " ")),
+            hue: (own.length && unitHue?.(own[0])) || (own.length && CAPTAINS[i]) || "#cfdbe1",
+            units: own,
+          },
+        ];
+      }),
+    );
+    if (captains.size < 2 || new Set([...captains.values()].map((c) => c.name)).size < 2)
+      captains = new Map();
+  }
 
   const placed = (u) => u && Number.isFinite(u.x) && Number.isFinite(u.z);
   const requested = (d) => d.decision_time_ms ?? d.time_ms;
@@ -247,6 +277,7 @@ const Viewer = (() => {
     extent = null;
     fight = null;
     roster = new Map(r.roster.map((entry) => [entry.id, entry]));
+    readCaptains();
     times = r.frames.map((frame) => frame.time_ms);
     gapMs = 1.5 * (r.sample_interval_ms || 1000);
     tracks = new Map();
@@ -722,6 +753,8 @@ const Viewer = (() => {
       transform: `translate(${proj.x(u.x).toFixed(1)} ${proj.y(u.z).toFixed(1)}) scale(${proj.k})`,
       opacity: dim ? 0.25 : seen != null ? 0.6 : ghost ? 0.75 : down ? 0.45 : 1,
     });
+    // Clicks count from the recorded place back to the marker.
+    g.append(svg("path", { d: `M0 0L${dx.toFixed(1)} ${dy.toFixed(1)}`, class: "hit" }));
     if (u.bearing != null && !down) g.append(front(u, side, colour, hollow));
     const body = marker(entry, side, colour);
     body.setAttribute("transform", `translate(${dx.toFixed(1)} ${dy.toFixed(1)})`);
@@ -729,10 +762,23 @@ const Viewer = (() => {
     else if (fleeing(u)) body.classList.add("broken");
     // Filled while it fights in melee.
     else if (has(u, "melee") && !down) body.classList.add("fighting");
-    body.prepend(svg("circle", { r: 18, class: "hit" }));
     if (u.id === selected && !ghost)
       body.prepend(svg("circle", { r: 21, fill: "none", stroke: "#fff", "stroke-width": 2 }));
     g.append(body);
+    const captain = side === "friendly" && captainOf(u.id);
+    if (captain)
+      body.append(
+        svg(
+          "text",
+          {
+            ...(dx > 0 ? { x: 17 } : { x: -17, "text-anchor": "end" }), // away from the front
+            y: 3.5,
+            class: "captain-number",
+            fill: colour,
+          },
+          captain.tag,
+        ),
+      );
     if (!hollow) {
       // The strength bar, on the marker's side away from the front.
       const y = dy < 0 ? -15 : 12;
@@ -755,7 +801,7 @@ const Viewer = (() => {
         text:
           ghost || !named
             ? null
-            : `${side === "friendly" && unitOwner ? `${unitOwner(u.id).tag} · ` : ""}${entry.short || u.id}${seen != null ? `, seen ${clock(seen)}` : ""}`,
+            : `${side === "friendly" && unitOwner && !captain ? `${unitOwner(u.id).tag} · ` : ""}${entry.short || u.id}${seen != null ? `, seen ${clock(seen)}` : ""}`,
         note: [fleeing(u) && !down && "fleeing", note].filter(Boolean).join(" ") || null,
         colour,
         rank: u.id === selected ? 0 : dim || hollow ? 2 : 1,
@@ -937,6 +983,111 @@ const Viewer = (() => {
     return rings;
   }
 
+  // Each captain's newest messages by now, one moment's together; `at` says when one counts.
+  function lastFrom(at) {
+    const said = new Map();
+    for (const message of r.messages || []) {
+      if (!(at(message) <= time)) continue;
+      const group = said.get(message.from);
+      if (group?.[0].time_ms === message.time_ms) group.push(message);
+      else said.set(message.from, [message]);
+    }
+    return said;
+  }
+  const captainName = (name) => captains.get(name)?.name ?? capital(String(name));
+  const REFUSED = {
+    anchor: "refused: it had no unit left to send from",
+    size: "refused: longer than the limit",
+    link: "refused: no link to that captain",
+    slots: "refused: too many messages still waiting",
+  };
+  const LOST = { muted: "not delivered: this test mutes every message" };
+  const list = (names) =>
+    names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+
+  // The captains beside the map: number and colour, units, and the last thing each one sent.
+  // Messages come faster than they can be read, so playback changes the words at most every 2 s.
+  function renderCaptains() {
+    const box = $("captains"),
+      said = lastFrom((message) => message.time_ms);
+    box.hidden = !captains.size;
+    const missed = (m) => m.lost && m.arrived_ms <= time;
+    const key = [...said.values()]
+      .map((group) => [group[0].time_ms, ...group.map(missed)].join())
+      .join("|");
+    const wall = performance.now();
+    if (box.hidden || key === keys.captains || (playing && wall - keys.captainsAt < 2000)) return;
+    keys.captains = key;
+    keys.captainsAt = wall;
+    box.replaceChildren(
+      ...[...captains].map(([id, captain]) => {
+        const row = el("div", null, "captain"),
+          head = el("p", null, "captain-name"),
+          units = captain.units.map((unit) => roster.get(unit)?.short || unit);
+        row.dataset.captain = id;
+        row.style.setProperty("--captain-hue", captain.hue);
+        head.append(
+          el("b", captain.tag),
+          el("strong", captain.name),
+          el("span", units.join(" ") || "no units of its own"),
+        );
+        row.append(head);
+        const groups = new Map();
+        for (const message of said.get(id) || []) {
+          const same = groups.get(message.text);
+          if (same) same.push(message);
+          else groups.set(message.text, [message]);
+        }
+        for (const [text, group] of groups) {
+          const [first] = group,
+            named = (some) => list(some.filter((m) => m.to).map((m) => captainName(m.to))),
+            short = group.filter(missed);
+          const line = el("p", `${clock(first.time_ms)} to ${named(group) || "captains nearby"}: `);
+          line.append(el("q", text));
+          if (first.refused) line.append(` (${REFUSED[first.refused] ?? "refused"})`);
+          else if (LOST[short[0]?.lost]) line.append(` (${LOST[short[0].lost]})`);
+          else if (short.length)
+            line.append(
+              ` (did not ${short.length < group.length ? `reach ${named(short)}` : "arrive"})`,
+            );
+          row.append(line);
+        }
+        if (!groups.size && r.messages?.length) row.append(el("p", "Nothing sent yet.", "muted"));
+        return row;
+      }),
+    );
+  }
+
+  // Each captain's last delivered message, as a fading line from its units to the receiver's.
+  function drawMessages(layer, frame) {
+    const centre = (name) => {
+      const own = (captains.get(name)?.units || [])
+        .map((id) => unitIn(frame, id))
+        .filter((u) => standing(u));
+      if (!own.length) return null;
+      const mean = (axis) => own.reduce((sum, u) => sum + u[axis], 0) / own.length;
+      return { x: mean("x"), z: mean("z") };
+    };
+    const arrivals = lastFrom((message) => (message.arrived.length ? message.arrived_ms : NaN));
+    for (const [name, group] of arrivals) {
+      const age = time - group[0].arrived_ms,
+        from = centre(name);
+      if (age > MESSAGE_MS || !from) continue;
+      for (const to of new Set(group.flatMap((message) => message.arrived))) {
+        const end = centre(to);
+        if (!end) continue;
+        const line = polyline([from, end], captains.get(name).hue, {
+          class: "message",
+          "stroke-width": 2,
+          "stroke-dasharray": "1 6",
+          "stroke-linecap": "round",
+          opacity: (0.9 * (1 - age / MESSAGE_MS)).toFixed(2),
+        });
+        layer.append(line);
+      }
+    }
+  }
+
   function renderMap(fi, now) {
     const lagKey = lag && pinned == null ? now.current : "";
     const rings = pinned == null ? abilityRings() : [];
@@ -951,6 +1102,7 @@ const Viewer = (() => {
       watched(),
       lagKey,
       rings.map((ring) => `${ring.id}:${ring.age}`).join(","),
+      captains.size && pinned == null ? Math.round(time / 200) : "",
     ].join("|");
     if (key === keys.map) return;
     keys.map = key;
@@ -968,6 +1120,7 @@ const Viewer = (() => {
     ).length;
     quiet = [...frame.friendly, ...frame.enemy].filter(inFrame).length + unseen > FEW_UNITS;
     drawTrails(layer, frame.time_ms, focus);
+    if (captains.size) drawMessages(layer, frame);
     // Routes issued in the last 20 s, faint; the selected unit's standing orders, strong.
     if (!selected)
       for (const entry of r.roster.filter((item) => item.side === "friendly")) {
@@ -1417,6 +1570,13 @@ const Viewer = (() => {
     // What it ordered and why first; how old its information was after. A commander's unit
     // skill ticks carry no reasons of their own.
     const parts = [head];
+    if (captains.has(d.member)) {
+      const captain = captains.get(d.member),
+        line = el("p", null, "captain-name");
+      line.style.setProperty("--captain-hue", captain.hue);
+      line.append(el("b", captain.tag), el("strong", captain.name));
+      parts.unshift(line);
+    }
     if (!(planned() && d.plan_age_s == null && !d.reason)) parts.push(explanation(d));
     if (d.invalid || d.summary.length) parts.push(ordersSection(d));
     if (d.next?.length) parts.push(nextSection(d));
@@ -1472,9 +1632,10 @@ const Viewer = (() => {
     if (entry.side === "friendly" && unitOwner) {
       const owner = unitOwner(id);
       title.append(el("p", `Controller: ${owner.tag} · ${owner.name}`, "unit-owner"));
-    }
+    } else if (entry.side === "friendly" && captainOf(id))
+      title.append(el("p", `Captain: ${captainOf(id).tag}, ${captainOf(id).name}`, "unit-owner"));
     const icon = glyph(entry);
-    if (unitHue) icon.style.color = hueOf(id, entry.side);
+    if (unitHue || captains.size) icon.style.color = hueOf(id, entry.side);
     head.append(
       icon,
       title,
@@ -1707,6 +1868,7 @@ const Viewer = (() => {
     const to = pinned ?? (close ? fightBox(fi) : null);
     if (framed !== to) reframe(to);
     renderMap(fi, now);
+    renderCaptains();
     renderPanel(fi, now);
     updateRoster(fi);
     $("scrubber").value = time / 1000;
@@ -1745,8 +1907,9 @@ const Viewer = (() => {
     updatePlay();
   }
   function toggle() {
-    if (playing) pause();
-    else play();
+    if (!playing) return play();
+    pause();
+    render(); // the captains' words wait during playback
   }
   // Every move of the time by hand (scrubber, timeline strip, buttons, keys, lists) ends a watch.
   function seek(t) {
@@ -1935,6 +2098,7 @@ const Viewer = (() => {
     setUnitHue: (choose, describe = null) => {
       unitHue = choose;
       unitOwner = describe;
+      if (r) readCaptains();
       keys = {};
     },
     get time() {

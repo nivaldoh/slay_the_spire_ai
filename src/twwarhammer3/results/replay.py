@@ -530,12 +530,38 @@ def next_facts(index: int, decisions: list[dict], frames: list[dict], labels: di
     return rejections + sorted(facts, key=lambda fact: fact["time_ms"])
 
 
+def read_message(event: dict, messages: list[dict], sent: dict) -> None:
+    """One recorded send, or whether it arrived. A refused message never left its captain; one
+    not delivered (its receiver had no unit left, or the test mutes the link) reached nobody."""
+    if event.get("event") == "send":
+        message, ack = event.get("message"), event.get("ack") or {}
+        if not isinstance(message, dict) or ack.get("time_ms") is None:
+            return
+        row = {"time_ms": ack["time_ms"], "from": event.get("sender"), "to": message.get("to"),
+               "text": message.get("text") or message.get("code"), "arrived": []}
+        if not ack.get("accepted"):
+            row["refused"] = ack.get("reason") or "refused"
+        messages.append(row)
+        sent[event.get("sender"), ack.get("send")] = row
+    elif event.get("event") == "arrival":
+        record = event.get("record") or {}
+        row = sent.get((record.get("sender"), record.get("send")))
+        if row:
+            row["arrived_ms"] = record.get("arrived_ms")
+            if event.get("delivered"):
+                row["arrived"].append(event.get("recipient"))
+            else:
+                row["lost"] = event.get("reason") or "lost"
+
+
 def read_trace(episode: Path) -> tuple[dict, list[dict], list[dict], dict]:
     """The trace's observation frames by (time, seq), its decisions with their
     acknowledgements, unreadable-line warnings, and the battle, job, terrain and armies the
-    observations name."""
+    observations name. For a team, also each unit's captain and what the captains sent."""
     frames, decisions, warnings, by_request = {}, [], [], {}
-    seen = {"battle": None, "job": None, "terrain": None, "armies": None}
+    seen = {"battle": None, "job": None, "terrain": None, "armies": None, "owners": {},
+            "messages": []}
+    sent = {}
     notes_text, pending_invalid = None, None
     for line, record in records(episode / "trace.jsonl"):
         source = {"file": "trace.jsonl", "line": line}
@@ -547,6 +573,11 @@ def read_trace(episode: Path) -> tuple[dict, list[dict], list[dict], dict]:
             seen["terrain"] = obs.get("terrain") or seen["terrain"]
             seen["armies"] = obs.get("armies") or seen["armies"]
             frames[(obs["time_ms"], obs.get("seq"))] = public_frame(obs, source)
+        if kind == "team" and record.get("event") == "partition":
+            seen["owners"] = {unit: name for name, units in (record.get("ownership") or {}).items()
+                              for unit in units}
+        elif kind == "team" and record.get("event") == "communication":
+            read_message(record.get("record") or {}, seen["messages"], sent)
         if kind == "unreadable":
             warnings.append({**source, "error": record["error"]})
         elif kind == "invalid":
@@ -724,7 +755,7 @@ def build(episode: Path, manifest: dict | None = None, notes: dict | None = None
         "created_at": manifest.get("created_at", ""), "finished_at": result.get("finished_at"),
         "frames": ordered, "decisions": decisions, "events": events,
         "roster": roster, "terrain": seen["terrain"], "armies": seen["armies"],
-        "warnings": warnings,
+        "owners": seen["owners"], "messages": seen["messages"], "warnings": warnings,
         "frame_source": ("1 Hz recorder plus decision-basis observations; no interpolation"
                          if recorded else
                          "Decision-basis observations from trace.jsonl; no interpolation"),

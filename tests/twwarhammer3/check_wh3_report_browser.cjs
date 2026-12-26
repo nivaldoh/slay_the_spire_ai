@@ -460,6 +460,43 @@ async function main() {
       await page.locator("#zoom-toggle").click();
     }
 
+    // A team battle: each captain's units carry its number in one colour that no other captain
+    // has, and beside the map stand the words it last sent, exactly, with their fate.
+    const captains = [...new Set(Object.values(replay.owners || {}))];
+    if (captains.length > 1) {
+      for (const share of [0.1, 0.3, 0.6, 0.95]) {
+        const at = Math.round(share * replay.frames.at(-1).time_ms);
+        await seek(at);
+        const { rows, marks } = await page.evaluate(() => ({
+          rows: [...document.querySelectorAll("#captains .captain")].map((row) => ({
+            id: row.dataset.captain,
+            tag: row.querySelector("b").textContent,
+            quotes: [...row.querySelectorAll("q")].map((quote) => quote.textContent),
+            text: row.textContent,
+          })),
+          marks: [...document.querySelectorAll('#map-layer .unit[data-unit^="f"]')].map((unit) => ({
+            id: unit.dataset.unit,
+            tag: unit.querySelector(".captain-number").textContent,
+            hue: unit.querySelector(".marker").getAttribute("stroke"),
+          })),
+        }));
+        const tags = new Map(rows.map((row) => [row.id, row.tag]));
+        for (const mark of marks) assert.equal(mark.tag, tags.get(replay.owners[mark.id]), mark.id);
+        const hues = new Map(marks.map((mark) => [mark.tag, mark.hue]));
+        assert.ok(marks.every((mark) => hues.get(mark.tag) === mark.hue));
+        assert.equal(new Set(hues.values()).size, hues.size, "one colour per captain");
+        for (const row of rows) {
+          const sent = replay.messages.filter((m) => m.from === row.id && m.time_ms <= at),
+            last = sent.filter((m) => m.time_ms === sent.at(-1).time_ms);
+          assert.deepEqual(row.quotes, [...new Set(last.map((m) => m.text))], `${row.id} at ${at}`);
+          const kept = last.some((m) => m.refused || (m.lost && m.arrived_ms <= at));
+          assert.equal(/\((refused|not delivered|did not)/.test(row.text), kept, row.text);
+        }
+      }
+      await page.locator("#viewer").scrollIntoViewIfNeeded();
+      await page.screenshot({ path: path.join(output, "captains.png") });
+    } else assert.ok(await page.locator("#captains").isHidden());
+
     // JUDGEMENT?: Route example — Codex, 2026-10-31: use the existing demo for this check.
     // Recorded coverage would need a pending waypoint; only command display is checked.
 
@@ -547,8 +584,10 @@ async function main() {
       assert.equal(await pressed("#lag-toggle"), "false");
       await playing.close();
     }
-    // The model's view: outlines of the observation behind the model's current work.
-    await seek(second.applied_ms + 500);
+    // The model's view: outlines of the observation behind the model's current work. In a team
+    // only a member's reply has one.
+    const answered = replay.decisions.filter((d) => d.view_reply && d.applied_ms != null);
+    await seek((answered[1] ?? second).applied_ms + 500);
     await page.locator("#lag-toggle").click();
     assert.equal(await page.locator("#lag-toggle").getAttribute("aria-pressed"), "true");
     assert.match(await text("#map-lag"), /Outlines: where units stood \d+\.\d s ago/);

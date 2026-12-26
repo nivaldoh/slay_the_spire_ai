@@ -264,6 +264,51 @@ def test_roster_names_numbers_describes_and_reads_base_stats(tmp_path):
         "a": {"ammo": 22, "range_m": 145}}
 
 
+def test_a_team_replay_keeps_owners_and_every_message_with_its_recorded_fate(tmp_path):
+    """The bridge records a send with its acknowledgement and each arrival; a refusal, a muted
+    link and a receiver without units left must not read as a delivered message."""
+    def send(n, sender, message, accepted=True, reason=None):
+        return {"kind": "team", "event": "communication", "record": {
+            "event": "send", "sender": sender, "message": message,
+            "ack": {"send": n, "accepted": accepted, "reason": reason, "time_ms": 1000 * n}}}
+
+    def arrival(n, sender, recipient, **fate):
+        return {"kind": "team", "event": "communication", "record": {
+            "event": "arrival", "recipient": recipient, **fate,
+            "record": {"send": n, "sender": sender, "arrived_ms": 1000 * n + 300}}}
+
+    def text(to, words):
+        return {"channel": "text", "to": to, "text": words}
+    episode = tmp_path / "episode-0000"
+    episode.mkdir()
+    (episode / "trace.jsonl").write_text("\n".join(map(json.dumps, [
+        {"kind": "team", "event": "partition", "ownership": {"left": ["f1", "f3"],
+                                                             "right": ["f2"]}},
+        send(1, "left", text("right", "Hold f2.")),
+        send(1, "right", text("left", "Coming.")),  # each captain counts its own sends
+        arrival(1, "left", "right", delivered=True),
+        arrival(1, "right", "left", delivered=False),
+        send(2, "left", text("right", "Go."), accepted=False, reason="anchor"),
+        send(3, "left", {"channel": "signal", "code": "READY"}),
+        arrival(3, "left", "right", delivered=True),
+        arrival(3, "left", "commander", delivered=True),
+        send(4, "right", text("left", "f2 broken.")),
+        arrival(4, "right", "left", delivered=False, reason="muted")])))
+    data = replay.build(episode, {"config": {}, "scenario": {}})
+    assert data["owners"] == {"f1": "left", "f3": "left", "f2": "right"}
+    assert data["messages"] == [
+        {"time_ms": 1000, "from": "left", "to": "right", "text": "Hold f2.",
+         "arrived": ["right"], "arrived_ms": 1300},
+        {"time_ms": 1000, "from": "right", "to": "left", "text": "Coming.", "arrived": [],
+         "arrived_ms": 1300, "lost": "lost"},
+        {"time_ms": 2000, "from": "left", "to": "right", "text": "Go.", "arrived": [],
+         "refused": "anchor"},
+        {"time_ms": 3000, "from": "left", "to": None, "text": "READY",
+         "arrived": ["right", "commander"], "arrived_ms": 3300},
+        {"time_ms": 4000, "from": "right", "to": "left", "text": "f2 broken.", "arrived": [],
+         "arrived_ms": 4300, "lost": "muted"}]
+
+
 def test_a_mirror_battle_says_which_side_a_unit_is_on(tmp_path):
     """Wrong version (until 2026-12-26): "Empire Knights 1: attack Empire Knights 1"."""
     knights = {"type": "wh_main_emp_cav_empire_knights", "men": 45, "men0": 45, "state": []}

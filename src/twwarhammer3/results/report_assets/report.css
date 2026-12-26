@@ -367,8 +367,9 @@ button.inline {
   cursor: pointer;
 }
 .map .hit {
-  fill: transparent;
-  stroke: none;
+  stroke: transparent;
+  stroke-width: 36;
+  stroke-linecap: round;
 }
 /* A unit's marker: the battle editor's sign in a frame, filled while it fights in melee. */
 .marker {
@@ -771,12 +772,55 @@ button.inline {
   .side {
     height: 0;
     min-height: 100%;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
   }
   .moment {
     overflow: auto;
     scrollbar-color: var(--stage-line) transparent;
   }
+}
+/* A team's captains: their colour and number on the map, and what each last sent. */
+.captains {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--stage-line);
+  font-size: var(--t-s);
+  color: var(--stage-ink-2);
+}
+.captain p:not(.captain-name) {
+  margin-top: 2px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.captain q {
+  color: var(--stage-ink);
+}
+.captain-name {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+.captain-name b {
+  color: var(--captain-hue);
+  font-variant-numeric: tabular-nums;
+}
+.captain-name strong {
+  color: var(--stage-ink);
+}
+.captain-number {
+  font-size: 11px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--map);
+  stroke-width: 3px;
+}
+.key-message {
+  fill: none;
+  stroke: var(--stage-ink-2);
+  stroke-width: 2;
+  stroke-dasharray: 1 5;
+  stroke-linecap: round;
 }
 .run-card {
   gap: 12px;

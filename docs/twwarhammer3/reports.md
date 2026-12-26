@@ -506,6 +506,17 @@ small pointer ahead. The ordered width is not the frontage the men take up (rest
 `battle/setup.py` Formation readback). No enemy width is recorded, so an enemy has the pointer
 alone. In a mirror battle the enemy's units are called "enemy Empire Knights 1".
 
+In a team battle each captain (a member that commands its own units) has a number and a colour,
+on its units and in the list beside the map. The colours differ from each other and from the
+enemy's orange also when red-green colour blindness is simulated (smallest difference 13 in
+OKLab x100). The list gives each captain's units and quotes the
+messages it last sent, word for word, with their receivers and time. It says when a message was
+refused, was muted by the test or did not arrive, and it never says that a message was read or
+followed. During playback the words change at most every 2 s. A dotted line from the sender's
+units to the receiver's marks a delivered message for 6 s from its arrival; a commander without
+units has no line. The decision panel names the captain whose reply it shows. The coordination
+suite's pages use their own tags and colours for the same members.
+
 The map also draws hollow last sightings of unseen enemies, 20 s trails and, faintly, the
 waypoints a unit was ordered to and has not yet come within 30 m of, drawn from where it is.
 Objectives are
@@ -695,6 +706,7 @@ NODE_PATH=~/.cache/wh3-playwright/node_modules node tests/twwarhammer3/check_wh3
   OUTPUT_DIR runs/twwarhammer3/battle/JOB [JOB ...]
 ```
 
+A team battle's job adds the captains' numbers, colours and quoted messages to what it checks.
 With the three jobs of `visual-report` it builds `recorded.{html,json,txt}`, `demo.html`
 and `pair.html` in OUTPUT_DIR (outside the evidence directories), checks all three offline
 in headless Chromium against the collector's JSON and the generator's invented values, and
