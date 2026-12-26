@@ -210,8 +210,8 @@ database values on this page were read on 2026-11-08 and 2026-11-09, after Steam
 update; the reads did not record the build. Two older-build facts carry weight here. Check 5
 re-reads the first, the ticket onset, in every stage 1-5 battle on the pinned build, stages 1a-1c
 first. The second, the gate at hp 0 with `destroyed` false, was expected to need the optional
-stage 1e's ram, because no version 1 attacker reads `can_siege`; the [first launch](#first-construction-battle-2026-11-14) read it on the pinned
-build anyway, with the gate's hit points falling to 0 while D1's Spearmen stood at it. Whether
+stage 1e's ram, because no version 1 attacker reads `can_siege`; the [first launch](#first-construction-battle-2026-11-14) read it on 9.0.5
+anyway, with the gate's hit points falling to 0 while D1's Spearmen stood at it. Whether
 units then pass the gate is still unread.
 
 The other modes fit worse. The unfortified settlement has no tickets, and its objective text, as

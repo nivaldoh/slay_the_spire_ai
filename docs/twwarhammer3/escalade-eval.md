@@ -1730,7 +1730,7 @@ The offline CLI reached manifest creation for `hold` at `494396b` and
 `212180b` and for both staged witnesses at `212180b`. Each invocation
 planned one trial, generated the same 152 lobby actions, and reproduced
 all 14 recorded settings, including the reserve wave. The locally built pack
-matched the recorded hash. Offline diagnostics used the pinned build ID.
+matched the recorded hash. Offline diagnostics used build ID 26403568.
 Both drafts refused attachment and undersized episode and process caps before
 writing output or taking runtime ownership. The rehearsal set
 `--start-timeout` to 360 s, `--episode-timeout` to 1,320 s and
