@@ -436,6 +436,27 @@ async function main() {
       assert.ok(lines.enemy.size <= 1, "every enemy mark has one length");
       return { metre, lines: lines.friendly };
     }
+    // The installed game's hills lie where the recorded edge puts them, north up.
+    if (replay.hills) {
+      const { image, edge } = await page.evaluate(() => {
+        const box = (node) =>
+          Object.fromEntries(["x", "y", "width", "height"].map((k) => [k, node[k].baseVal.value]));
+        return {
+          image: box(document.querySelector("#map-ground .hills")),
+          edge: box(document.querySelector("#map-edge rect")),
+        };
+      });
+      const hills = data.hills[replay.hills],
+        bounds = replay.terrain.bounds,
+        metre = edge.width / (bounds.max_x - bounds.min_x);
+      for (const [drawn, metres] of [
+        [image.x - edge.x, hills.x - bounds.min_x],
+        [image.y - edge.y, bounds.max_z - hills.z - hills.height],
+        [image.width, hills.width],
+        [image.height, hills.height],
+      ])
+        assert.ok(Math.abs(drawn / metre - metres) < 0.5, `${metres} m, drawn ${drawn / metre}`);
+    } else assert.equal(await count("#map-ground .hills"), 0);
     // "Zoom to the fight" is a closer frame that holds every unit in melee.
     const melee = replay.frames.find((f) =>
       f.friendly.some((u) => (u.state || []).includes("melee") && u.men !== 0),

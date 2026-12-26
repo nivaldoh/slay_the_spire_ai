@@ -754,7 +754,8 @@ def build(episode: Path, manifest: dict | None = None, notes: dict | None = None
         "schema": SCHEMA, "evidence_kind": "recorded", "episode": episode.name,
         "created_at": manifest.get("created_at", ""), "finished_at": result.get("finished_at"),
         "frames": ordered, "decisions": decisions, "events": events,
-        "roster": roster, "terrain": seen["terrain"], "armies": seen["armies"],
+        "roster": roster, "terrain": seen["terrain"], "map": scenario.get("map"),
+        "armies": seen["armies"],
         "owners": seen["owners"], "messages": seen["messages"], "warnings": warnings,
         "frame_source": ("1 Hz recorder plus decision-basis observations; no interpolation"
                          if recorded else

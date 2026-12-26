@@ -26,8 +26,9 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
+from twwarhammer3.battle.catalogue import usable
 from twwarhammer3.policy_names import MODEL_POLICIES, policy_parts
-from twwarhammer3.results import replay
+from twwarhammer3.results import hills, replay
 
 ASSETS = Path(__file__).with_name("report_assets")
 # The page's one script. Its unit signs are the battle editor's own file.
@@ -696,7 +697,8 @@ def start(payload: dict) -> dict:
             for side in ("friendly", "enemy")}
 
 
-def render(report: dict, notes: dict | None = None) -> str:
+def render(report: dict, notes: dict | None = None, *, hills_behind=None) -> str:
+    """The page. ``hills_behind`` (hills.behind) finds the installed game's hills for the maps."""
     data = display_data(report, notes)
     runs = (notes or {}).get("runs") or {}
     trials, chronology = _chronology(data["report"])
@@ -728,6 +730,12 @@ def render(report: dict, notes: dict | None = None) -> str:
                                                 route=route(payloads[key]),
                                                 development=development(payloads[key]))
 
+    data["hills"], fitting = hills_behind({
+        key: (payload["map"], terrain) for key, payload in payloads.items()
+        if payload.get("map") and (terrain := usable(payload.get("terrain") or {}))
+    }) if hills_behind and data["evidence_kind"] == "recorded" else ({}, set())
+    for key in fitting:
+        payloads[key]["hills"] = payloads[key]["map"]
     # One map outline per scenario for the index and the route maps: the featured battle's,
     # else any; the armies' starting positions from the featured battle.
     for scenario in data["scenarios"]:
@@ -768,6 +776,6 @@ def render(report: dict, notes: dict | None = None) -> str:
 
 
 def write(path: Path, report: dict) -> None:
-    html = render(report, json.loads(NOTES_PATH.read_text()))
+    html = render(report, json.loads(NOTES_PATH.read_text()), hills_behind=hills.behind)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(html, encoding="utf-8")

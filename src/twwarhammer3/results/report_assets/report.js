@@ -1114,7 +1114,8 @@
     }
     if (openKey !== key) return;
     payload = decoded;
-    if (payload?.frames?.length) Viewer.show(payload, context(entry));
+    if (payload?.frames?.length)
+      Viewer.show(payload, { ...context(entry), hills: data.hills?.[payload.hills] });
     else Viewer.clear(problem || "No replay was recorded for this battle.");
     $("map-army").textContent = `${owner(who(entry).name)} army`;
     const highlights = payload?.highlights || [];

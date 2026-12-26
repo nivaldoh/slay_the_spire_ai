@@ -25,6 +25,7 @@ SCHEMA_REVISION = "42290ba010661ce3ac426a307fd8d6b3ea0f2c5b"
 SCHEMA_SHA256 = "3766315e79dee4f1997dbe001fbb5a523f70cc250f8df4841ebd8a1d14ec132e"
 SCHEMA_URL = ("https://raw.githubusercontent.com/Frodo45127/rpfm-schemas/"
               f"{SCHEMA_REVISION}/schema_wh3.ron")
+SCHEMA_FILE = f"schema_wh3-{SCHEMA_REVISION[:12]}.ron"
 FIXED = {"Boolean": "<?", "F32": "<f", "F64": "<d", "I16": "<h", "I32": "<i", "I64": "<q",
          "ColourRGB": "<i"}
 
@@ -101,7 +102,7 @@ def texts(data: bytes) -> dict[str, str]:
 
 def schema(cache: Path = CACHE) -> str:
     """RPFM's table descriptions, downloaded once and checked against the pinned hash."""
-    path = cache / f"schema_wh3-{SCHEMA_REVISION[:12]}.ron"
+    path = cache / SCHEMA_FILE
     if not path.is_file():
         with urllib.request.urlopen(SCHEMA_URL, timeout=60) as reply:
             data = reply.read()

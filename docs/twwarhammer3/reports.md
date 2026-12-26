@@ -199,9 +199,10 @@ produce them.
 
 The captures use a 1200 × 620 browser viewport. To refresh them, rebuild the
 [suite report](#suite-report) from its saved jobs, capture `#index`, `#plans` and
-`#viewer`, and update the date and provenance here. The full report, raw traces and
-intermediate capture frames stay under ignored `runs/`; only the small README previews
-are committed.
+`#viewer`, and update the date and provenance here. Hide the map's hills first
+(`.map .hills { display: none }`): pictures derived from game files stay out of git. The full
+report, raw traces and intermediate capture frames stay under ignored `runs/`; only the small
+README previews are committed.
 
 ## Pending report notes
 
@@ -486,7 +487,7 @@ named by policy) and offers the report JSON and this replay JSON.
 
 Map and moment panel stack below 1080 px; at 390 px nothing scrolls sideways and the map
 starts within two screens, after the three-column index. The map draws the passability
-grid (north up) in a fixed frame where the fighting happened: the 5th to 95th percentile of
+grid (north up), over the hills when the game is installed, in a fixed frame where the fighting happened: the 5th to 95th percentile of
 every recorded position of a unit neither fleeing nor destroyed and the units' starting
 positions (those seen in the first 30 s), with a 50 m margin, so a unit straying far off does
 not shrink the rest; "Show the whole map" frames the terrain. **Zoom to the fight** frames the
@@ -494,6 +495,15 @@ units in melee now and over the next 15 s, with a playing note's units that stil
 least 160 m across; it moves only when one of them leaves the frame or the frame is 1.8 times
 wider than needed. "Play key moment" and the opening playback turn it on, "Play full battle"
 turns it off.
+
+The **hills** are the battle editor's shaded picture of the installed game's height data
+(`engine/relief.py`), darkened so that the units stand out. `results/hills.py` places it by the
+battlefield edge the battle recorded and leaves it out when that edge or the steep ground
+differs from the battle's own terrain. The page holds one WebP picture per map (7 to 25 KB) and
+draws the recorded blocked cells over it. The heights are the installed build's, which can be
+newer than the battle's. Without the game, or before `scenario edit` has fetched the table
+layout once, the report says so on stderr and draws the grid alone; it downloads nothing
+itself. The pictures are derived from game files, so a report that has them stays out of git.
 
 A unit's marker is the battle editor's sign for what it is (`battle/editor_assets/units.js`,
 built into the page), at one size at every zoom: in a box for the model's army, in a pointed
@@ -714,7 +724,8 @@ leaves screenshots there.
 
 ## Known limits
 
-- Stills are not registered to world coordinates; the map is the passability grid.
+- Stills are not registered to world coordinates. The map's hills are a picture: slopes,
+  water and buildings that stop units show only as the recorded blocked cells.
 - Routes and target rings show submissions and acknowledgements, not execution.
 - Without the recorder (the G1 jobs) positions update only at the controller's
   observations (about every 5 s in the G1 Sol battle), so "what happened next" rests on

@@ -493,8 +493,31 @@ const Viewer = (() => {
           fill: MAP,
         }),
       );
+      // The hills reach past the battle's edge: keep to it, as nothing is fought beyond.
+      const hills = run.hills;
+      if (hills) {
+        const clip = svg("clipPath", { id: "map-edge" });
+        clip.append(ground.lastChild.cloneNode());
+        ground.append(
+          clip,
+          svg("image", {
+            href: hills.image,
+            x: proj.x(hills.x),
+            y: proj.y(hills.z + hills.height),
+            width: hills.width * proj.scale,
+            height: hills.height * proj.scale,
+            preserveAspectRatio: "none",
+            class: "hills",
+            "clip-path": "url(#map-edge)",
+          }),
+        );
+      }
       ground.append(
-        svg("path", { d: blockedPath(terrain, proj.x, proj.y, proj.scale), fill: "#33454f" }),
+        svg("path", {
+          d: blockedPath(terrain, proj.x, proj.y, proj.scale),
+          fill: "#33454f",
+          "fill-opacity": hills ? 0.62 : 1,
+        }),
       );
     } else ground.append(svg("rect", { width: proj.w, height: proj.h, fill: MAP }));
     // A faint 100 m grid helps judge distances without competing with the units.
