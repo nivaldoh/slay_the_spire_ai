@@ -334,15 +334,16 @@ old snapshot-voting shares are not relabelled as time. Evaluator and controller 
 are in Run settings alongside the source revision, test-setup (harness) version and game build.
 Evaluation data stays in the report, outside policy inputs and replay exports.
 
-The HTML embeds its assets and compressed replays and opens directly from disk without a
-server. Share or copy that file; the JSON/text companions retain the full collector output.
-Each prompt and reply is stored once: the page and its downloaded replay JSON leave out the raw
-request and raw output of every attempt, which repeat them, and the job's `trace.jsonl` keeps
-both. On 2026-12-26 this and the smaller stills took the main page from 137 to 56 MB, the suite
-page from 25 to 8 MB and a page of three team battles from 25 to 6 MB.
-The browser check also opens a copied file offline, switches every scenario from the
-index, checks the page's battle selection, figures, measures, replays and ability rings,
-and checks desktop and phone layouts:
+The HTML embeds its assets and compressed replays and opens directly from disk without a server.
+Share or copy that file; the JSON/text companions retain the full collector output. Each prompt
+and reply is stored once: the page and its downloaded replay JSON leave out the raw request of
+every attempt (the prompt again, the system prompt and the call's settings) and its raw output
+(the reply again). Any reasoning text the provider returned in that output stays in the data as
+the attempt's `reasoning`; the page does not show it. The job's `trace.jsonl` keeps both in full.
+On 2026-12-26 this and the smaller stills took the main page from 137 to 56 MB, the suite page
+from 25 to 8 MB and a page of three team battles from 25 to 6 MB. The browser check also opens a
+copied file offline, switches every scenario from the index, checks the page's battle selection,
+figures, measures, replays and ability rings, and checks desktop and phone layouts:
 
 ```bash
 NODE_PATH=~/.cache/wh3-playwright/node_modules node tests/twwarhammer3/check_wh3_report_browser.cjs \

@@ -197,11 +197,14 @@ def test_compact_timing_and_route_keep_only_what_the_page_draws():
     frames[-1]["friendly"][0].update(men=0)
     move = {"unit": "f1", "side": "friendly", "from": [0.04, 0.0], "to": [20.0, 0.0],
             "metres": 20.0004}
+    output = [{"type": "reasoning", "summary": [{"text": "a thought"}, {"text": "another"}]},
+              {"type": "reasoning", "content": [{"text": "a third"}]},
+              {"type": "message", "content": [{"text": "the reply"}]}]
     decisions = [
         {"orders": [{"unit": "f1"}], "age_s": 4.25, "plan_age_s": None, "after_frame": 3,
          "time_ms": 1000, "applied_ms": 5250, "displacements": [move], "prompt": "a long prompt",
          "notes_before": None, "attempts": [{"text": "the reply", "request": {"input": "a long "
-                                             "prompt"}, "output": [{"text": "the reply"}],
+                                             "prompt"}, "output": output,
                                              "usd": 0.1, "seconds": 2}]},
         # Kept orders; a commander's plan is older than the executor's observation.
         {"orders": [], "age_s": 3.0, "after_frame": 3, "time_ms": 6000, "applied_ms": 9000,
@@ -219,10 +222,12 @@ def test_compact_timing_and_route_keep_only_what_the_page_draws():
         "id": "f1", "x": 0.0, "z": 0.1, "men": 10, "men0": 10, "hp": 1.0, "state": ["idle"]}
     assert compacted["frames"][0]["mode"] == {"role": "attacker"}
     assert "magic" not in compacted["frames"][0]
-    # The prompt and the reply are stored once; the page works out movement and earlier notes.
+    # The prompt and the reply are stored once, the reasoning a provider returned stays, and the
+    # page works out movement and earlier notes.
     first = compacted["decisions"][0]
     assert first["prompt"] == "a long prompt"
-    assert first["attempts"] == [{"text": "the reply", "seconds": 2, "usd": 0.1}]
+    assert first["attempts"] == [{"text": "the reply", "seconds": 2, "usd": 0.1,
+                                  "reasoning": ["a thought", "another", "a third"]}]
     assert not {"displacements", "notes_before"} & set(first)
     # Ages of acknowledged batches with orders; a commander's plans keep their own age.
     assert report_html.timing(compacted) == {"ages": [4.2], "plans": [2.0]}

@@ -113,7 +113,8 @@ SCRIPTED = {**LOCAL_CONTROLS,
 UNIT_KEEP = ("id", "x", "z", "bearing", "width", "men", "men0", "hp", "state", "target", "ammo",
              "ammo0")
 MODE_KEEP = ("role", "capture_points", "supplies", "tickets", "tickets_goal")
-# Of a reply's attempts: `request` and `output` repeat the prompt and the reply in full.
+# Of a reply's attempts. `request` repeats the prompt and the system prompt with the call's
+# settings; `output` repeats the reply, and any reasoning text in it is kept (reasoning below).
 ATTEMPT_KEEP = ("text", "error", "seconds", "usage", "usd", "actual_model",
                 "provider_processing_ms")
 TRACK_STEP_MS = 5000  # an army track keeps one centroid per this much battle time
@@ -599,6 +600,11 @@ def compact(payload: dict) -> dict:
             kept["hp"] = _round(kept["hp"], 3)
         return kept
 
+    def attempt(raw):
+        kept = {key: raw[key] for key in ATTEMPT_KEEP if key in raw}
+        thought = reasoning(raw.get("output"))
+        return {**kept, "reasoning": thought} if thought else kept
+
     frames = []
     for frame in payload["frames"]:
         kept = {key: frame[key] for key in ("time_ms", "seq", "enemy_roster", "source")
@@ -610,10 +616,16 @@ def compact(payload: dict) -> dict:
         frames.append(kept)
     decisions = [{**{key: value for key, value in decision.items()
                      if key not in ("displacements", "notes_before")},
-                  "attempts": [{key: attempt[key] for key in ATTEMPT_KEEP if key in attempt}
-                               for attempt in decision.get("attempts", [])]}
+                  "attempts": [attempt(raw) for raw in decision.get("attempts", [])]}
                  for decision in payload["decisions"]]
     return {**payload, "frames": frames, "decisions": decisions}
+
+
+def reasoning(output: list | None) -> list[str]:
+    """The reasoning text a provider returned beside the reply; the page's downloads keep it."""
+    return [part["text"] for item in output or [] if item.get("type") == "reasoning"
+            for part in (item.get("summary") or []) + (item.get("content") or [])
+            if part.get("text")]
 
 
 def timing(payload: dict) -> dict:
