@@ -1,5 +1,9 @@
 # Native multiplayer tools
 
+**Parked.** These tools last ran live on 2026-11-03 and 2026-11-04. Their native addresses are
+for Steam build 26403568 only, and a build update leaves them as they are: the probe and the
+adapter refuse any other executable.
+
 Usage reference for the built tools. For current live evidence and outstanding checks, read
 [foundation status](multiplayer-control-foundation.md#implementation-status); for future
 architecture, read that page's proposed stages. These tools remain unverified under the

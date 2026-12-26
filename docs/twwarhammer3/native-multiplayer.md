@@ -1,5 +1,8 @@
 # Native multiplayer: investigation and implementation plan
 
+**Parked.** The tools last ran live on 2026-11-03 and 2026-11-04, and their native addresses are
+for Steam build 26403568 only ([tools](multiplayer-tools.md)).
+
 Updated 2026-10-30. **Recommended route: ordinary Windows game clients, one client per
 native player slot, a small Windows worker on each machine, and one Python coordinator.**
 First prove ordinary multiplayer, then passive observation, then a Lua order sent by one

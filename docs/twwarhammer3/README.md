@@ -368,7 +368,8 @@ The game loads Lua from `src/twwarhammer3/mod/` and the startup clip from `src/t
 - `src/twwarhammer3/checkpoint/confirm.py`: checkpoint RL: the closed loop
 - `src/twwarhammer3/checkpoint/command.py`: dispatches the checkpoint RL command and sequences its game and model phases
 
-`src/twwarhammer3/multiplayer/` contains native multiplayer coordination and peer comparison.
+`src/twwarhammer3/multiplayer/` contains native multiplayer coordination and peer comparison;
+parked ([multiplayer-tools.md](multiplayer-tools.md)).
 
 - `src/twwarhammer3/multiplayer/link.py`: native multiplayer: the coordinator's link
 - `src/twwarhammer3/multiplayer/worker.py`: native multiplayer: per-client worker, typed lobby
