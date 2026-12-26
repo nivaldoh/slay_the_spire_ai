@@ -981,6 +981,18 @@ def test_a_needs_your_yes_item_is_printed_once_and_logged_every_run(repo, monkey
     assert "  - 2 skip or xfail added" in out and "  - and" not in out
 
 
+def test_the_full_list_names_every_removed_assertion(repo):
+    path = repo / "tests/other/test_b.py"
+    kept = path.read_text()
+    path.write_text(kept + "".join(f"    assert {n} == {n}\n" for n in range(100, 105)))
+    git(repo, "commit", "-qam", "five more")
+    path.write_text(kept)
+    [short] = check.warnings(repo, "HEAD")
+    [full] = check.warnings(repo, "HEAD", every=True)
+    assert short.endswith(" (+2 more)") and "104" not in short
+    assert [int(line.split()[-1]) for line in full.splitlines()[1:]] == [*range(100, 105)]
+
+
 def test_a_run_removes_the_scratch_of_ended_runs_and_keeps_a_running_ones(repo, monkeypatch):
     (repo / "pytest.ini").write_text("[pytest]\n")
     (repo / "ruff.toml").write_text('[lint]\nselect = ["F"]\n')

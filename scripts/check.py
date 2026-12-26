@@ -501,13 +501,16 @@ def lock_versions(text: str) -> dict[str, str]:
     return {name: "/".join(sorted(v)) for name, v in versions.items()}
 
 
-def where(pairs: list[tuple[str, str]], limit: int = 3) -> str:
-    shown = "; ".join(f"{path}: {line.strip()[:60]}" for path, line in pairs[:limit])
-    return shown + (f" (+{len(pairs) - limit} more)" if len(pairs) > limit else "")
+def where(pairs: list[tuple[str, str]], every: bool) -> str:
+    if every:
+        return "".join(f"\n    {path}: {line.strip()}" for path, line in pairs)
+    shown = "; ".join(f"{path}: {line.strip()[:60]}" for path, line in pairs[:3])
+    return shown + (f" (+{len(pairs) - 3} more)" if len(pairs) > 3 else "")
 
 
-def warnings(root: Path, base: str) -> list[str]:
-    """The "needs your yes" lines for the changes since base."""
+def warnings(root: Path, base: str, every: bool = False) -> list[str]:
+    """The "needs your yes" lines for the changes since base; three examples of the long
+    kinds, or every line."""
     found, deleted = changes(root, base)
     out = []
 
@@ -531,18 +534,18 @@ def warnings(root: Path, base: str) -> list[str]:
     marked = net(lines(0, lambda p, line: "JUDGEMENT" in line),
                  lines(1, lambda p, line: "JUDGEMENT" in line), marks=True)
     if marked:
-        out.append(f"JUDGEMENT line removed or edited: {where(marked)}")
+        out.append(f"JUDGEMENT line removed or edited: {where(marked, every)}")
 
     def is_test(path: str, _line: str = "") -> bool:
         return path.startswith("tests/") and path.endswith(".py")
     asserts = net(lines(0, lambda p, line: is_test(p) and ASSERT.match(line)),
                   lines(1, lambda p, line: is_test(p) and ASSERT.match(line)))
     if asserts:
-        out.append(f"{len(asserts)} assertion line(s) removed or changed: {where(asserts)}")
+        out.append(f"{len(asserts)} assertion line(s) removed or changed: {where(asserts, every)}")
     skips = net(lines(1, lambda p, line: is_test(p) and SKIP.search(line)),
                 lines(0, lambda p, line: is_test(p) and SKIP.search(line)))
     if skips:
-        out.append(f"{len(skips)} skip or xfail added: {where(skips)}")
+        out.append(f"{len(skips)} skip or xfail added: {where(skips, every)}")
     snapshots = sorted(p for p, (r, a) in found.items() if fnmatch(p, SNAPSHOTS) and (r or a))
     snapshots += sorted(p for p in deleted if fnmatch(p, SNAPSHOTS) and p not in snapshots)
     if snapshots:
@@ -865,6 +868,7 @@ def normal_main(args: argparse.Namespace) -> int:
                  "agreed-check pytest commands passed"
                  f"{'' if own else ' (not at HEAD: tree changed)'}; {PASSES}")
     yes = warnings(ROOT, base)
+    full = warnings(ROOT, base, every=True) if yes else []
     if yes:
         new, before = first_showing(ROOT, base, yes)
         shown.append(f"needs your yes (changes since {base[:9]}):")
@@ -904,6 +908,7 @@ def normal_main(args: argparse.Namespace) -> int:
             "changed": changed, "untracked": untracked, "log": log_name(log),
             "checks": agreed}) + "\n")
     log.write_text("\n".join([*shown, "", "== needs your yes, every item", *yes, "",
+                              "== every line of those items", *full, "",
                               "== marker problems", *problems, "",
                               "== diagram flags", json.dumps(diagram, indent=1), "",
                               "== git status --porcelain", *status, "",

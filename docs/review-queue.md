@@ -16,9 +16,9 @@ stood on 2026-12-26 are in the [archived queue](archive/2026-11/review-queue.md)
   launches, no paid calls. Recommended before building the evaluation battles.
 - **20. Edits only you approve**, made with the clean-up: the tests of the deleted features, one
   graph-author plant pointed at new code, 44 checkpoint plants and four agreed checkpoint checks moved by
-  path, the state page's limit in words. Lists: `runs/checks/` logs of that day, "needs your yes, every
-  item". Also: the comment on the two torch CI jobs (`.github/workflows/check.yml`, JUDGEMENT?
-  Optional CI) says they run on pull requests; they now start by hand.
+  path, the state page's limit in words. Every line is in `runs/cleanup-20261226/needs-your-yes.txt`.
+  Also: the comment on the two torch CI jobs (`.github/workflows/check.yml`, JUDGEMENT? Optional CI)
+  says they run on pull requests; they now start by hand.
 - **21. A battle whose recording was lost.** After a Ctrl-C before the recording is copied, the battle
   still counts by its ending; a moment later it is skipped (your 2026-11-13 answer). Recommended: skip
   both. And a battle whose deployment failed but that reached an ending counts as a win today;
