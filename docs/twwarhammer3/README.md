@@ -429,16 +429,6 @@ The game loads Lua from `src/twwarhammer3/mod/` and the startup clip from `src/t
 - `scripts/diagram_examples.py`: small excerpts of a recorded battle for the page's stories,
   and the whole GaP battle its graph replay plays
 - `scripts/sft_smoke.py`: a minimal local LoRA fine-tuning smoke test (CUDA only)
-- `scripts/inventory_scenarios.py`: Spire first combat: the development inventory
-- `scripts/audit_language_training.py`: Spire first combat: audit of saved SFT evidence
-- `scripts/audit_ppo_training.py`: Spire first combat: audit of saved PPO evidence
-- `scripts/export_relabel_datasets.py`: Spire first combat: heuristic-relabel datasets
-- `scripts/offline_agreement.py`: Spire first combat: a frozen language policy's agreement
-  with heuristic labels
-- `scripts/plot_results.py`: Spire first combat: plots of saved reports and PPO diagnostics
-- `scripts/train_language.py`: Spire first combat: one local SFT job
-- `scripts/train_language_rl.py`: Spire first combat: one outcome-based language
-  post-training job
 
 ## Commands
 

@@ -1,5 +1,8 @@
 # Slay the Spire first-combat benchmark (2026-10-11, paused)
 
+*Legacy since 2026-12-26 (owner): no work is planned; see the
+[Spire guidance](../AGENTS.md#legacy-status).*
+
 The repository's first day built and verified the Slay the Spire original-engine loop on
 fixed floor-1 combats, then compared scripted, PPO and local language-model policies there.
 All of it is paused: the owner paused PPO on 2026-10-11 to advance language-model

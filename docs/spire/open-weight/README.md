@@ -1,5 +1,8 @@
 # Planned Slay the Spire track: a remotely trained open-weight model
 
+*Legacy since 2026-12-26 (owner): no work is planned; see the
+[Spire guidance](../AGENTS.md#legacy-status).*
+
 *Owner direction, 2026-10-12. The Spire full-run track with `gpt-6-luna` continues. At some
 point the Spire work will also test an open-weight model that is served and trained remotely.
 This page records the original proposal. The [implementation](#implementation) lists the working

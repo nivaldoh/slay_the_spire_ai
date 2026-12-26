@@ -1,5 +1,8 @@
 # Restoring the game to a saved state (investigation)
 
+*Legacy since 2026-12-26 (owner): no work is planned; see the
+[Spire guidance](AGENTS.md#legacy-status).*
+
 *Proposed 2026-10-23. The owner made this the highest priority within the Slay the Spire
 work ([direction](../owner-direction.md)). Step 1 was done offline on 2026-10-29
 ([results](#step-1-results-2026-10-29-offline)); nothing live is built or run. Everything below

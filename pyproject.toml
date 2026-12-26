@@ -48,7 +48,10 @@ dev = ["pytest>=8.4,<10", "ruff>=0.14,<1", "lupa>=2.8,<3", "Pillow>=11,<13"]
 packages = ["src/gameai", "src/spire", "src/twwarhammer3"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+# Slay the Spire is legacy: its tests run by name (docs/spire/AGENTS.md), except its CLI test,
+# half of the agreed missing-ledger check. A new tests/ folder must be added here to run.
+testpaths = ["tests/test_*.py", "tests/gameai", "tests/twwarhammer3",
+             "tests/fullrun/test_spire_cli.py"]
 # Full-run tests share Spire message builders; language tests still import combat helpers.
 pythonpath = ["tests/spire", "tests/combat"]
 

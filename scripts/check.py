@@ -1,4 +1,4 @@
-"""The exit gate: Ruff, the whole offline test suite and risky-edit warnings in one command.
+"""The exit gate: Ruff, the everyday offline suite and risky-edit warnings in one command.
 
     uv run --locked python scripts/check.py [--base REV]
 
@@ -7,7 +7,8 @@ the tree is clean, the counts, the skip reasons and the log path (the whole outp
 runs/checks/, in the main checkout also for a run in a linked worktree, whose own runs/ goes with
 it). It exits 1 when Ruff or any test fails or pytest cannot establish a completed run.
 Completion needs a fresh readable JUnit report with named cases, a passing test and no failures.
-A zero exit without that evidence is incomplete. The suite runs without WH3_WRITE_PROMPTS, so it
+A zero exit without that evidence is incomplete. The suite is pyproject.toml's testpaths, which
+leaves out the legacy tests. It runs without WH3_WRITE_PROMPTS, so it
 never rewrites prompt snapshots, and its scratch
 directory (runs/test-scratch/check-<pid>) is removed after a pass; a failed run's stays for
 reading the failure until the next run starts, which removes every ended run's. The suite also

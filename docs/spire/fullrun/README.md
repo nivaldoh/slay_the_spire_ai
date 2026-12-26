@@ -1,5 +1,8 @@
 # Slay the Spire full runs with an API language model
 
+*Legacy since 2026-12-26 (owner): no work is planned; see the
+[Spire guidance](../AGENTS.md#legacy-status).*
+
 Status: development since 2026-10-12; the current version, spend and next step are in
 [state.md](../../state.md). v10 has no Luna pass on the development seeds (its job died to
 a WSL restart on 2026-10-13); since then, three Qwen3.6 smoke runs (2026-10-17), the

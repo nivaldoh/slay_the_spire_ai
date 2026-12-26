@@ -1,9 +1,29 @@
 # Slay the Spire guidance
 
-Read this before Spire work anywhere in the repository, including its legacy configs,
-tests and scripts, or shared code changes affecting Spire. It supplements the shared rules
-in [the root AGENTS.md](../../AGENTS.md). Paths and commands below are relative to the
-repository root.
+Read this before Spire work anywhere in the repository, including its configs, tests and
+scripts. It supplements the shared rules in [the root AGENTS.md](../../AGENTS.md). Paths and
+commands below are relative to the repository root.
+
+## Legacy status
+
+Legacy since 2026-12-26 (owner: "Let's leave it as legacy for now to make the next build updates
+easier. Same for Slay the Spire in general."). Code, configs, tests, docs and evidence stay where
+they are. Nobody maintains them and no work is planned.
+
+- The gate runs only `tests/fullrun/test_spire_cli.py`, half of an
+  [agreed check](../agreed-checks.md). A change to `src/gameai` need only keep that passing.
+- The other tests run by this one command, about 10 seconds:
+
+  ```bash
+  uv run --locked pytest -ra tests/spire tests/combat tests/engine tests/fullrun tests/language tests/ppo tests/openweight
+  ```
+
+  On 2026-12-26, with `201e06b`'s code: 701 passed and 13 skipped in the main checkout, 688 and
+  26 in a linked worktree, which has no saved evidence. The torch tests also need `--extra train`
+  or `--extra llm`, or a hand start of the check workflow on GitHub.
+- Before reopening the track, run that command and check the mod pins with `spire doctor`.
+- WH3 checkpoints read `WINDOWS_GAME_DIR` and `CONFLICTS` from `src/spire/engine/runtime.py` and
+  fingerprint that file, so leave it unedited.
 
 The game is Slay the Spire 1, Ironclad, Ascension 0, running from its Windows Steam install
 through WSL. Start with the [Spire state](../state.md#slay-the-spire), then the relevant
@@ -81,11 +101,17 @@ Outside `src/`:
   `tests/openweight/`: legacy Spire suites; `tests/fixtures/` holds engine transitions
 - `docs/spire/`: integration.md, approaches.md and one folder per track: fullrun/,
   first-combat/, open-weight/
+- `scripts/inventory_scenarios.py`: first combat: the development inventory
+- `scripts/audit_language_training.py`: first combat: audit of saved SFT evidence
+- `scripts/audit_ppo_training.py`: first combat: audit of saved PPO evidence
+- `scripts/export_relabel_datasets.py`: first combat: heuristic-relabel datasets
+- `scripts/offline_agreement.py`: first combat: a frozen language policy's agreement with
+  heuristic labels
+- `scripts/plot_results.py`: first combat: plots of saved reports and PPO diagnostics
+- `scripts/train_language.py`: first combat: one local SFT job
+- `scripts/train_language_rl.py`: first combat: one outcome-based language post-training job
 
 Spire evidence is under `runs/`: fullrun/, fullrun-exports/, first-combat/, research-notes/.
-
-Spire's scripts (first-combat inventory, audits, dataset export, training drivers and plots)
-are listed with the others in the [WH3 Code map](../twwarhammer3/README.md#code-map).
 
 Spire predates the per-game directory convention; keep these legacy paths.
 `src/spire/protocol.py` and `src/spire/policies.py` stay byte-stable: demonstration export
@@ -99,7 +125,7 @@ restarts by rematch. Each game has its own result fields and exceptions.
 ## Commands
 
 ```bash
-uv run --locked python scripts/check.py   # before each commit, as for WH3 (docs/workflow.md)
+uv run --locked python scripts/check.py   # before each commit; leaves out most Spire tests (above)
 uv run pytest tests/spire/test_protocol.py -k <pattern>
 uv run python -m spire doctor      # read-only runtime check
 uv run python -m spire digest runs/fullrun/<job>   # per-seed table; add /run-0000 [--picks | --floor N]
