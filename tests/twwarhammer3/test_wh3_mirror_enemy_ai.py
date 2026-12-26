@@ -27,7 +27,7 @@ def test_friendly_scope_never_acquires_or_commands_enemy_units():
                 error('enemy control must never be acquired') end}}}}
     """)
     _, _, change = load_battle(lua, "BEHAVIOURS", "get", "benchmark_behaviours")
-    measured = change(True, False, "friendly")
+    measured = change(True, "friendly")
     assert measured["friendly"]["f1"]["skirmish"] is False
     assert measured["enemy"]["e1"]["skirmish"] is True
     assert lua.globals().enemy["skirmish"] is True

@@ -496,8 +496,8 @@ local function benchmark_condition(now)
 end
 
 -- Apply initial toggles to the selected side; the active benchmark selects friendlies only.
--- Record both armies, including failures. Earlier modes remain for recorded regressions.
-local function benchmark_behaviours(apply, defer_enemy, side_filter)
+-- Record both armies, including failures. An apply of false only reads.
+local function benchmark_behaviours(apply, side_filter)
     local evidence = {}
     for _, side in ipairs({"friendly", "enemy"}) do
         evidence[side] = {}
@@ -518,21 +518,7 @@ local function benchmark_behaviours(apply, defer_enemy, side_filter)
                     values[key] = get(entry.unit, "is_behaviour_active", nil, key)
                 end
             end
-            if controller and not entry.controller then
-                if defer_enemy then
-                    state.benchmark_release_pending = (state.benchmark_release_pending or 0) + 1
-                    bm:callback(function()
-                        local ok, err = pcall(function() controller:release_control() end)
-                        if not ok then state.setup.benchmark_behaviours.error = clean_error(err) end
-                        -- A further engine tick lets the readback describe AI-owned units.
-                        bm:callback(function()
-                            state.benchmark_release_pending = state.benchmark_release_pending - 1
-                        end, session.tick_ms or 250)
-                    end, session.tick_ms or 250)
-                else
-                    controller:release_control()
-                end
-            end
+            if controller and not entry.controller then controller:release_control() end
             evidence[side][id] = values
         end
     end
@@ -2181,7 +2167,7 @@ local function start()
         if not siege_ok then log("siege assault setup failed: " .. clean_error(lists)) end
     end
     if session.benchmark then
-        local toggles_ok, toggles = pcall(benchmark_behaviours, true, false, "friendly")
+        local toggles_ok, toggles = pcall(benchmark_behaviours, true, "friendly")
         state.setup.benchmark_behaviours = toggles_ok and toggles or {error = clean_error(toggles)}
     end
     local modifiers = {}

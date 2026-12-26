@@ -872,7 +872,7 @@ def check_battle(scenario: dict, observation: dict) -> dict:
         checks["siege_assault"] = {"lists": assault.get("lists"), "fortifications": dict(kinds)}
     if scenario.get("benchmark") or scenario.get("behaviour_defaults"):
         toggles = settings.get("benchmark_behaviours") or {}
-        if toggles.get("error") or settings.get("benchmark_release_pending"):
+        if toggles.get("error"):
             raise ProtocolError("setup benchmark behaviour handover failed: "
                                 + str(toggles.get("error")))
         for side, roster in (("friendly", observation.get("friendly", [])),
