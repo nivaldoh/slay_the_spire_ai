@@ -755,7 +755,7 @@ const DIAGRAM = {
             "runs/factory-assessment-20261031/ci-status.json",
             FAC_NUMBERS,
           ],
-          note: "Three 15-minute jobs since c32d958: check, and model-tests with the train and llm extras. Each runs uv sync --locked, then check.py, with no game, key or runs/ evidence (runs/ stays out of Git). They report after the fact and gate nothing. Runs passed at da47cde and e1d141c, with one failing run between them from a racy test, since fixed (workflow.md:362 at 21f6204); one run at 356e723 took 118 s.",
+          note: "Three 15-minute jobs since c32d958: check, and model-tests with the train and llm extras. Since 2026-12-26 the two model-tests jobs start by hand only and run pytest over all of tests/. The check job runs uv sync --locked, then check.py. No job has a game, key or runs/ evidence (runs/ stays out of Git). They report after the fact and gate nothing. Runs passed at da47cde and e1d141c, with one failing run between them from a racy test, since fixed (workflow.md:362 at 21f6204); one run at 356e723 took 118 s.",
         },
       ],
       wires: [
@@ -1397,7 +1397,7 @@ const DIAGRAM = {
               until: 11900,
               box: "fac.ci",
               caption:
-                "Three 15-minute jobs (check, and model-tests with the train and llm extras) run uv sync --locked and check.py, without the game, keys or runs/ evidence. Their result is read later (gh run list); nothing waits for it.",
+                "The check job runs uv sync --locked and check.py, without the game, keys or runs/ evidence. Two more jobs, for the torch tests, start by hand only since 2026-12-26. Their result is read later (gh run list); nothing waits for it.",
               commit: FAC_FIXED,
               refs: [".github/workflows/check.yml:11-53", "AGENTS.md:153", "docs/workflow.md:190-194"],
             },

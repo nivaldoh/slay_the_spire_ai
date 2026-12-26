@@ -6,6 +6,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -24,6 +25,9 @@ jobs:
   # JUDGEMENT?: Optional CI — Codex, 2026-10-31: add train/llm CPU jobs so optional
   # tests execute on PRs; default-only CI skips them. These jobs do not test CUDA hardware.
   model-tests:
+    # By hand only since 2026-12-26: the owner made Slay the Spire and checkpoint restoration
+    # legacy, and no other test needs torch.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
@@ -50,4 +54,4 @@ jobs:
           if [ "${{ matrix.extra }}" = "llm" ]; then
             uv run --locked --extra llm python -c "import transformers, peft, accelerate, safetensors"
           fi
-      - run: uv run --locked --extra "${{ matrix.extra }}" python scripts/check.py
+      - run: uv run --locked --extra "${{ matrix.extra }}" pytest -ra tests
