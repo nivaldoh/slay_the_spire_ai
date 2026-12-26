@@ -1251,8 +1251,8 @@ const Viewer = (() => {
       label(15, "Notes"),
       label(36, "Replies"),
       label(50, "Events"),
-      label(AGE_TOP + 10, "View age"),
-      label(AGE_TOP + 22, `0–${top} s, line 5 s`),
+      label(AGE_TOP + 10, "View age, s"),
+      label(AGE_TOP + 22, `0–${top}, line 5`),
       svg("line", {
         x1: STRIP_LEFT,
         x2: w - 10,

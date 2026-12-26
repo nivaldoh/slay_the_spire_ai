@@ -262,6 +262,11 @@ button.inline {
   display: block;
   height: 100%;
 }
+.index-key {
+  margin-top: 10px;
+  font-size: var(--t-xs);
+  color: var(--muted);
+}
 .index-item[aria-current="true"] {
   border-bottom-color: var(--ink);
 }
@@ -1452,7 +1457,28 @@ blockquote {
   margin-top: 22px;
   font: 17px / 1.55 var(--serif);
 }
-.finding:empty {
+.nowrap > .swatch-hue {
+  margin-left: 4px;
+}
+/* On a wide screen the results stand beside the title, so that the map starts on the first one. */
+@media (min-width: 1081px) {
+  .masthead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 48px;
+  }
+  .index,
+  .index-key {
+    grid-column: 1 / -1;
+  }
+  .finding {
+    grid-area: 1 / 2 / 3 / 3;
+    margin-top: 4px;
+  }
+}
+.finding:empty,
+.index-key:empty {
   display: none;
 }
 .figcap,
@@ -1730,7 +1756,7 @@ sup {
   margin-top: 8px;
 }
 .matrix-axis .scale {
-  margin-left: 150px;
+  margin-left: 172px;
   margin-right: 194px;
 }
 .scenario-row {
@@ -1767,7 +1793,7 @@ sup {
 }
 .bar-row {
   display: grid;
-  grid-template-columns: 150px minmax(0, 1fr) 58px 136px;
+  grid-template-columns: 172px minmax(0, 1fr) 58px 136px;
   align-items: center;
   font-size: var(--t-s);
 }
@@ -1793,6 +1819,11 @@ sup {
 }
 .bar-row small {
   padding-left: 10px;
+  font-size: var(--t-xs);
+  color: var(--muted);
+}
+.not-played {
+  margin-top: 4px;
   font-size: var(--t-xs);
   color: var(--muted);
 }
@@ -2022,15 +2053,17 @@ sup {
   }
   /* Figure 3: the name above narrower bars. */
   .bar-row {
-    grid-template-columns: 112px minmax(0, 1fr) 46px;
+    grid-template-columns: 134px minmax(0, 1fr) 46px;
   }
   .bar-row small {
-    grid-column: 3 / -1;
+    grid-column: 2 / -1;
     padding: 0;
-    text-align: right;
+  }
+  .bar-row .who {
+    white-space: normal;
   }
   .matrix-axis .scale {
-    margin-left: 112px;
+    margin-left: 134px;
     margin-right: 46px;
   }
 }
@@ -2040,6 +2073,7 @@ sup {
    controlling model in the pictures and the replay; the enemy stays orange. */
 .is-suite .masthead { padding-bottom: 8px; }
 .is-suite #index,
+.is-suite #index-key,
 .is-suite #finding,
 .is-suite .picks,
 .is-suite .scenario-head,

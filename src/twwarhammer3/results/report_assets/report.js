@@ -22,18 +22,17 @@
     ["reinforce", "Reinforce"],
     ["other", "Other"],
   ];
-  // Each model keeps one hue across the page (light paper, dark map), in name order; scripted
-  // rules are neutral. The first two pass the colour-vision checks against each other; names
-  // always sit beside the marks.
-  const HUES = [
-    ["#5b45c9", "#9085e9"],
-    ["#0e8a5f", "#199e70"],
-    ["#b64a86", "#d55181"],
-    ["#8a6a12", "#c09a3a"],
-    ["#176aa6", "#64b5ed"],
-    ["#986044", "#d9a27a"],
-    ["#157f87", "#52c6ca"],
-  ];
+  // Each model has one hue on every page (light paper, dark map); scripted rules are neutral.
+  // Not every pair passes the colour-vision checks, so a name sits beside every mark.
+  const HUES = {
+    "gpt-6-luna": ["#5b45c9", "#9085e9"],
+    "gpt-6-sol": ["#0e8a5f", "#199e70"],
+    "gpt-6.1-sol": ["#b64a86", "#d55181"],
+    "z-ai/glm-5.3": ["#8a6a12", "#c09a3a"],
+    "claude-haiku-5-5": ["#2583c7", "#64b5ed"],
+    "moonshotai/kimi-k3": ["#986044", "#d9a27a"],
+    "stepfun/step-5-preview": ["#157f87", "#52c6ca"],
+  };
   const NEUTRAL = ["#7f898f", "#a3afb5"];
   const ENEMY_INK = "#b86f00"; // the enemy's orange, a step darker for the paper
   const entries = new Map();
@@ -77,19 +76,18 @@
         })
       : null;
   }
-  const models = [
-    ...new Set(
-      [...shown]
-        .map((key) => entries.get(key))
-        .filter(isModel)
-        .map((entry) => who(entry).family),
-    ),
-  ].sort();
+  const familiesOf = (items) =>
+    [...new Set(items.filter(isModel).map((entry) => who(entry).family))].sort();
+  const models = familiesOf([...shown].map((key) => entries.get(key)));
+  // A model without a hue of its own borrows one that no other model in the report has.
+  const spare = Object.keys(HUES).filter(
+    (name) => !familiesOf([...entries.values()]).includes(name),
+  );
+  for (const family of new Set([...models, ...familiesOf([...entries.values()])]))
+    HUES[family] ??= HUES[spare.shift()];
   // A commander's hue: its model's, or neutral for a scripted rule; `dark` for the map stage.
-  const hue = (row, dark = false) => {
-    const k = row.kind === "model" ? models.indexOf(row.family) : -1;
-    return (HUES[k] || NEUTRAL)[dark ? 1 : 0];
-  };
+  const hue = (row, dark = false) =>
+    ((row.kind === "model" && HUES[row.family]) || NEUTRAL)[dark ? 1 : 0];
   // The prompt file a model trial's job saved; before c916e6c a single-policy job saved its
   // one prompt as system_prompt.md.
   const promptOf = (trial) => {
@@ -328,6 +326,19 @@
     const nav = $("index");
     nav.replaceChildren();
     if (data.scenarios.length < 2) return;
+    const names = models.map((family) => ({ kind: "model", family, name: family }));
+    if (anyRule) names.push({ kind: "scripted", name: "the best scripted rule" });
+    if (names.length && data.scenarios.some((item) => !item.benchmark))
+      $("index-key").replaceChildren(
+        names.length > 1 ? "Bars, top to bottom: mean score of " : "Bar: mean score of ",
+        ...names.flatMap((row, i) => {
+          const name = el("span", null, "nowrap");
+          name.append(swatch(row), row.name);
+          return [i === 0 ? "" : i === names.length - 1 ? " and " : ", ", name];
+        }),
+        ". Empty: no battles, or a score of 0.",
+        data.scenarios.some((item) => item.benchmark) ? " No bars: see Benchmark scores." : "",
+      );
     data.scenarios.forEach((item, index) => {
       const w = 180,
         h = 112,
@@ -702,7 +713,6 @@
   // The score, defined for the kinds of battle on the page only.
   function scoreNote() {
     const legacy = [...shown].filter((key) => !isBenchmark(entries.get(key)));
-    if (!legacy.length) return BENCHMARK_RULE;
     const bases = new Set(legacy.map((key) => data.battles[key].progress_basis ?? "strength"));
     const modes = new Set(data.scenarios.map((s) => s.mode));
     // The modes scored by the enemy broken: land battles and siege defences.
@@ -726,13 +736,14 @@
         `of the time the objectives were held (${list([modes.has("siege_attack") && "siege attacks", modes.has("settlement") && "settlements"].filter(Boolean)) || "sieges"})`,
       bases.has("tickets") && "of the ticket goal reached (conquest and domination)",
     ].filter(Boolean);
-    return `Score: 100 for a win${parts.length ? `; otherwise the percentage ${parts.join(" or ")}` : ""}.${bases.has("duration") ? " Survival battles score seconds survived." : ""} Bars are means over completed battles; lines span the worst to the best.${legacy.length < shown.size ? ` Mirror benchmark: ${BENCHMARK_RULE}` : ""}`;
+    return `Score: 100 for a win${parts.length ? `; otherwise the percentage ${parts.join(" or ")}` : ""}.${bases.has("duration") ? " Survival battles score seconds survived." : ""} Bars are means over completed battles; lines span the worst to the best.${legacy.length < shown.size ? " The mirror benchmark has its own rule, in Method." : ""}`;
   }
 
   const SUITE_RULE =
     "Engine outcome first: win > draw > loss. Within the same outcome, own is the mean of every original unit's health fraction after its strongest state penalty, times 100, and taken is the percentage of the ending enemy roster's initial headcount outside its active-men total. State factors: normal 1, wavering 0.8, routing 0.5; shattered, dead or departed 0. An unread original unit leaves own unavailable. No aggregate ranking.";
 
-  const winRateRange = (bounds) => bounds?.map((rate) => `${(rate * 100).toFixed(1)}%`).join(" to ");
+  const winRateRange = (bounds) =>
+    bounds?.map((rate) => `${(rate * 100).toFixed(1)}%`).join(" to ");
 
   function attemptCounts(data) {
     const starts = `${data.planned} planned, ${data.started} recorded starts, ${data.never_started} never started in the records.`;
@@ -806,7 +817,11 @@
       ["Failed calls", "", (arm) => arm.call_failures],
       ["Spread", "from first contact until the median fighter joined, s", (arm) => arm.spread_s],
       ["Local", "friendly men over all men near each fight", (arm) => arm.local_share],
-      ["Idle", "", (arm) => arm.idle_share],
+      [
+        "Idle",
+        "share of the time after first contact that units without missiles stood idle outside a fight",
+        (arm) => arm.idle_share,
+      ],
     ];
     $("benchmark-results").hidden = false;
     $("suite-summary").replaceChildren(
@@ -1225,6 +1240,7 @@
     const box = $("commanders");
     box.replaceChildren();
     plansWidth = box.clientWidth;
+    $("plans").hidden = !models.length;
     const items = commanders(scenario).filter((item) => item.kind === "model");
     const devs = items.flatMap((item) =>
       item.battles.map((key) => entries.get(key).battle.development).filter(Boolean),
@@ -1491,15 +1507,7 @@
     const value = cell.s?.[cell.metric];
     if (value == null) {
       line.append(
-        el(
-          "span",
-          cell.rows.length
-            ? "not measured"
-            : cell.kind === "model"
-              ? "no battles yet"
-              : "no scripted baseline yet",
-          "none",
-        ),
+        el("span", cell.rows.length ? "not measured" : "no scripted baseline yet", "none"),
       );
       return line;
     }
@@ -1532,7 +1540,7 @@
       const top = topOf(items);
       const axis = el("div", null, "matrix-axis");
       axis.append(el("span"), scale(top, mode.key === "survival" ? "s survived" : ""));
-      section.append(axis);
+      if (items.some((item) => !item.benchmark)) section.append(axis);
       for (const item of items) {
         // The whole row opens the scenario; its name is the button for the keyboard.
         const block = el("div", null, "scenario-row");
@@ -1549,6 +1557,7 @@
             const stats = rowStats(row),
               line = el("p", null, "benchmark-record");
             line.append(
+              swatch(row),
               el("b", row.name),
               `: ${record(stats)}; condition ${row.battles
                 .map((key) => conditionText(data.battles[key].benchmark?.condition))
@@ -1556,8 +1565,15 @@
             );
             bars.append(line);
           }
-        for (const cell of cells(item, !item.rows.some((row) => row.kind === "model")))
-          bars.append(scoreRow(cell, top));
+        // A model gets a bar where it played; one line names the others.
+        const scripted = !item.rows.some((row) => row.kind === "model"),
+          row = cells(item, scripted),
+          absent = row.filter((cell) => cell.kind === "model" && !cell.rows.length);
+        for (const cell of row) if (!absent.includes(cell)) bars.append(scoreRow(cell, top));
+        const names = absent.map((cell) => cell.label);
+        if (names.length) bars.append(el("p", `Not played: ${names.join(", ")}`, "not-played"));
+        else if (scripted && models.length)
+          bars.append(el("p", "No model has played this scenario.", "not-played"));
         block.append(name, bars);
         section.append(block);
       }
@@ -1568,13 +1584,21 @@
       (key) => data.battles[key].progress_basis === "killed" && !won(entries.get(key)),
     );
     const caption = el("p", null, "figcap");
-    const legacy = models.length
-      ? "Each model's mean legacy score over its completed battles and the best scripted rule's (seconds survived in endless survival). Scenarios with only scripted controllers keep every scripted row. "
-      : "Each scripted controller's mean legacy score over its completed battles (seconds survived in endless survival). Every scripted control has its own row. ";
-    caption.append(
-      el("b", "Figure 3. "),
-      `${data.scenarios.some((item) => !item.benchmark) ? `${legacy}† pools settings or test-setup versions; it is not a controlled comparison. ` : ""}Mirror profiles show every controller's outcome record and individual condition values, with different test setups kept separate. Click a scenario to watch it above.${killed.length ? ` ${killed.length} lost battles recorded casualties only; their scores count the enemy killed, not those who fled (lower bounds).` : ""}`,
-    );
+    const some = (test) => data.scenarios.some(test);
+    const parts = [
+      some((item) => !item.benchmark) &&
+        (models.length
+          ? "Each model's mean score over its completed battles and the best scripted rule's (seconds survived in endless survival). A scenario that no model has played shows every scripted controller."
+          : "Each scripted controller's mean score over its completed battles (seconds survived in endless survival)."),
+      some((item) => item.rows.some((row) => pooled([row]))) &&
+        "† pools settings or test-setup versions; it is not a controlled comparison.",
+      some((item) => item.benchmark) &&
+        "Mirror battles list every controller's record and the condition of each battle, with different test setups kept separate.",
+      "Click a scenario to watch it above.",
+      killed.length &&
+        `${killed.length} lost battles recorded casualties only; their scores count the enemy killed, not those who fled (lower bounds).`,
+    ];
+    caption.append(el("b", "Figure 3. "), parts.filter(Boolean).join(" "));
     box.append(caption);
   }
 
@@ -2008,6 +2032,7 @@
     finding();
     renderHeadline();
     renderSpend();
+    $("results").hidden = $("headline").hidden && $("spend").hidden;
     renderMatrix();
     await renderScenario(Math.max(0, data.scenarios.indexOf(headline)));
     renderInterface(entries.get(scenario.featured), payload);

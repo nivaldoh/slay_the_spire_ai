@@ -229,7 +229,8 @@ described below.
 Remaining presentation notes:
 
 - The paper page has no dark colour scheme; the model hues have a light and a dark step
-  (paper figures, dark map and run card), each pair checked for colour-vision separation.
+  (paper figures, dark map and run card). Not every pair of the seven hues separates under
+  simulated colour blindness, so a model's name stands beside its marks and the index has a key.
 - An ambush battle would show the generic flag icon until ambush battles get their own.
 - Ability rings follow accepted ability orders; the recorder's `abilities[].active` flags
   are not drawn (they stay in the job's `replay.jsonl` and feed "what happened next").
@@ -378,24 +379,25 @@ A paper page around one dark replay panel. Titles and prose use a book serif wit
 figures (Charter, Sitka or Cambria, Iowan, Noto Serif, Liberation Serif), labels and numbers
 a sans (Bahnschrift or Segoe UI, the Apple system font, Roboto, Noto Sans, Ubuntu,
 Liberation Sans); no fonts are embedded and no stack falls back to DejaVu. There are no
-all-caps labels, badges, cards or middle-dot strings, and only Play carries an icon. Each
-model keeps one hue everywhere (violet, green, then magenta and ochre, by model name; light
-and dark steps), scripted rules are grey, the armies keep their sky blue and orange, and a
-magenta ring marks an ordered ability on the map. Dek, finding and scenario text share one
-measure (68ch). Plain words replace jargon: "rules-only prompt" or "prompt with tactical
-tips", "test-setup version" (the harness fingerprint below), "endless waves"; the reasoning
-effort is defined once, under Figure 1.
+all-caps labels, badges, cards or middle-dot strings, and only Play carries an icon. Each model
+has one fixed hue on every page (`HUES` in `report.js`, a light and a dark step; a model that is
+not listed takes a hue no other model in the report uses), scripted rules are grey, the armies
+keep their sky blue and orange, and a magenta ring marks an ordered ability on the map. Dek,
+finding and scenario text share one measure (68ch). Plain words replace jargon: "rules-only
+prompt" or "prompt with tactical tips", "test-setup version" (the harness fingerprint below),
+"endless waves"; the reasoning effort is defined once, under Figure 1.
 
 - **Masthead**: the title, one short paragraph on what the benchmark is and why it is
   small (battles take minutes of real time, so every scenario asks a different question),
   then the **scenario index**: one small dark map per scenario, cropped to its featured
   battle's starting positions (the units of the first frame) over the passability grid, its
   game-mode icon (land battle, siege defence, survival; a flag for other modes), short name
-  (`short` in the notes) and a 4 px bar per model and one for the best rule on the
-  scenario's scale, so the row itself compares. A thumbnail underlines its name on hover and
-  focus; clicking opens the scenario and scrolls smoothly to the replay; the selected one
-  is underlined. On a phone the index wraps to three columns. Then the finding: dates,
-  battles and scenarios; the wins of each model, from its largest group of battles under
+  (`short` in the notes) and a 4 px bar per model and one for the best rule on the scenario's
+  scale, so the row itself compares. One line under the index names the bars. A thumbnail
+  underlines its name on hover and focus; clicking opens the scenario and scrolls smoothly to the
+  replay; the selected one is underlined. On a phone the index wraps to three columns.
+  The finding stands beside the title on a wide screen and under the index on a narrow one:
+  dates, battles and scenarios; the wins of each model, from its largest group of battles under
   one test setup, in every scenario where each model that played has at least three such
   battles ("gpt-6-sol won 1 of 6 cavalry assaults, 2 of 3 swarm assaults, …; gpt-6-luna won
   0, 0, 1 and 0", a later model's wins alone when its scenarios and battle counts match the
@@ -430,7 +432,8 @@ effort is defined once, under Figure 1.
   numbers can differ). Its footnotes are the only place the page defines the scenario's
   variant, the score (for the kinds of battle on the page only), the reasoning effort, order
   age and cost. Under it, one line gives each model's total API spend over every attempt in
-  the report's input, incomplete ones included.
+  the report's input, incomplete ones included. The section is left out when it would be empty, and
+  the next one when the report has no model battles.
 - **Same battle, different plans** (**Figure 2**), for the scenario in the replay: one
   panel per model (its settings pooled, † with what is pooled in its tooltip), two to a row,
   drawn at their width with labels of at least 12 px; scripted rules stay in Figures 1 and 3.
@@ -445,11 +448,12 @@ effort is defined once, under Figure 1.
   and the maps are left out. A panel opens the model's earliest battle here.
 - **Every scenario** (**Figure 3**): a section per game mode with scenarios on the page,
   headed by its icon; per scenario, its armies by race and role ("9 Chaos Dwarf units
-  defending against 16 Greenskin units"), a bar per model (its mean score over its completed
-  battles there, then its record; "no battles yet" when it has none) and a grey bar for the
-  best scripted rule ("no scripted baseline yet" where none ran), on one 0–100 scale per
-  section, or a seconds axis for survival. The caption explains † once. A whole row opens
-  its scenario; its name underlines on hover. On a phone the name sits above narrower bars.
+  defending against 16 Greenskin units"), a bar per model that played it (its mean score over its
+  completed battles there, then its record) and a grey bar for the best scripted rule ("no
+  scripted baseline yet" where none ran), on one 0–100 scale per section, or a seconds axis for
+  survival. One line names the models that have not played it. A mirror battle lists its records
+  and conditions instead of bars. The caption explains † once. A whole row opens
+  its scenario; its name underlines on hover. On a phone the record sits under the bar.
 - **Method**, one column: verbatim lines of one message (the first reply with orders that
   reports its previous delay, in the first scenario's featured battle), abridged by
   section, and its reply one order per line, with the size of the fixed system prompt;

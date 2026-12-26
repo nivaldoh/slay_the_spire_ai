@@ -374,8 +374,8 @@ def stills(episode: Path, entries: list[dict], *, embed: bool) -> list[dict]:
 
 
 def _title(note: dict, scenario: dict) -> str:
-    return (note.get("title") or scenario.get("family") or scenario.get("name")
-            or "No scenario recorded")
+    family = (scenario.get("family") or "").replace("_", " ").capitalize()
+    return note.get("title") or family or scenario.get("name") or "No scenario recorded"
 
 
 def _chronology(report: dict):

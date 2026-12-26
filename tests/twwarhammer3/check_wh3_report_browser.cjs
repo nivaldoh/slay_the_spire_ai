@@ -57,6 +57,13 @@ const ageOf = (data, keys) => {
   );
 };
 
+// A model has one colour on every page, whichever models the page shows.
+const HUES = {
+  "gpt-6-luna": "rgb(91, 69, 201)",
+  "gpt-6-sol": "rgb(14, 138, 95)",
+  "gpt-6.1-sol": "rgb(182, 74, 134)",
+};
+
 // The scenario the page opens on: Figure 1's, the largest controlled comparison, else the first.
 const opening = (data) =>
   data.scenarios
@@ -213,8 +220,8 @@ async function main() {
     );
     if (data.scenarios.some((s) => s.core_candidate))
       assert.ok(
-        data.scenarios.every((s) => s.core_candidate),
-        "only core scenarios",
+        data.scenarios.every((s) => s.core_candidate || s.benchmark),
+        "only core scenarios and planned mirror battles",
       );
     assert.ok(Object.keys(data.replays).every((key) => pageKeys.includes(key)));
     // A battle's score: 100 for a win, else the share of the enemy army broken, in percent.
@@ -300,9 +307,7 @@ async function main() {
       await count("#moment .facts li"),
       first.next.length + (first.next_truncated ? 1 : 0),
     );
-    const facts = first.next.length
-      ? await page.locator("#moment .facts").textContent()
-      : "";
+    const facts = first.next.length ? await page.locator("#moment .facts").textContent() : "";
     for (const fact of first.next) assert.ok(facts.includes(fact.text));
     assert.doesNotMatch(panel, /[{[]\s*"|"\w+"\s*:/, "no JSON in the default panel");
     assert.equal(await count("#moment details[open]"), 0);
@@ -542,7 +547,9 @@ async function main() {
           ),
         );
         const starts = [
-          ...document.querySelectorAll('#map-layer > g[opacity="0.3"] > polyline[stroke="#56b4e9"]'),
+          ...document.querySelectorAll(
+            '#map-layer > g[opacity="0.3"] > polyline[stroke="#56b4e9"]',
+          ),
         ].map((line) => line.getAttribute("points").split(" ")[0]);
         return { drawn: starts.length, loose: starts.filter((p) => !at.has(p)) };
       });
@@ -690,11 +697,34 @@ async function main() {
       ),
     ].sort();
     for (const item of data.scenarios) {
-      const values = await page
-        .locator(`#matrix .scenario-row[data-scenario="${item.id}"] .bar-row`)
-        .evaluateAll((rows) => rows.map((row) => row.querySelector("b")?.textContent ?? null));
-      families.forEach((family, i) => {
+      const block = page.locator(`#matrix .scenario-row[data-scenario="${item.id}"]`);
+      const bars = await block.locator(".bar-row").evaluateAll((rows) =>
+        rows.map((row) => {
+          const fill = row.querySelector(".fill");
+          return {
+            name: row.querySelector(".who").textContent.replace(/†/g, "").trim(),
+            value: row.querySelector("b")?.textContent ?? null,
+            hue: fill && getComputedStyle(fill).backgroundColor,
+          };
+        }),
+      );
+      const absent = (await block.locator(".not-played").allTextContents()).join();
+      families.forEach((family) => {
         const keys = item.rows.filter((r) => r.family === family).flatMap((r) => r.battles);
+        if (item.benchmark) return; // its record is text, checked with the plans' own check
+        const bar = bars.find((row) => row.name === family);
+        assert.equal(
+          Boolean(bar),
+          keys.length > 0,
+          `${item.title}: a bar only where ${family} played`,
+        );
+        if (!bar) {
+          assert.match(absent, /^No model has played|^Not played: /);
+          if (absent.startsWith("Not"))
+            assert.ok(absent.slice(12).split(", ").includes(family), `${item.title}: ${absent}`);
+          return;
+        }
+        if (bar.hue && HUES[family]) assert.equal(bar.hue, HUES[family], `${family}'s colour`);
         if (item.mode === "survival") {
           const seconds = keys
             .map(trialOf)
@@ -702,15 +732,15 @@ async function main() {
             .filter((v) => v != null);
           if (seconds.length)
             assert.equal(
-              values[i],
+              bar.value,
               `${Math.round(seconds.reduce((a, b) => a + b, 0) / seconds.length)} s`,
-              `${item.title}: ${family}; values ${JSON.stringify(values)}; errors ${errors}`,
+              `${item.title}: ${family}; errors ${errors}`,
             );
           return;
         }
         const expected = meanScore(keys);
         assert.equal(
-          values[i] == null ? null : Number(values[i]),
+          bar.value == null ? null : Number(bar.value),
           expected,
           `${item.title}: ${family}`,
         );
@@ -718,12 +748,9 @@ async function main() {
       if (!families.length && !item.benchmark) {
         // A scripted development screen must display every control, including its losses.
         const expected = item.rows.filter((row) => row.kind === "scripted");
-        const labels = await page
-          .locator(`#matrix .scenario-row[data-scenario="${item.id}"] .bar-row .who`)
-          .allInnerTexts();
-        assert.equal(values.length, expected.length, `${item.title}: every scripted row`);
+        assert.equal(bars.length, expected.length, `${item.title}: every scripted row`);
         assert.deepEqual(
-          labels.map((label) => label.replace(/†/g, "").replace(/\s+/g, " ").trim()),
+          bars.map((row) => row.name.replace(/\s+/g, " ")),
           expected.map((row) => row.name),
           `${item.title}: scripted row identities`,
         );
