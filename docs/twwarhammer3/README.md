@@ -211,7 +211,7 @@ lists and check.py's "missing from the Code map" flag rest on this format.
 - `src/twwarhammer3/__main__.py`: CLI: doctor, pack, launch, menu (runtime and UI probes);
   play, digest, watch, stats, report, export, spend (jobs and offline evidence);
   benchmark (mirror and suite plans, reports, authoring);
-  graph-author, graph-view (graph controllers); rl (checkpoint RL); coordinator, worker,
+  graph-author, graph-view (graph controllers); rl (legacy checkpoint RL); coordinator, worker,
   compare-peers (native multiplayer)
 - `src/twwarhammer3/protocol.py`: order types and validation, the error taxonomy and
   `policy_call`, which sorts a controller's exceptions into it;
@@ -468,13 +468,13 @@ uv run python -m twwarhammer3 menu --dump 4               # UI tree of the scree
 uv run python -m twwarhammer3 menu [--battle] --steps steps.json  # tails menu.log or mod.log
 uv run python -m twwarhammer3 pack --list PACK            # --extract PACK NAME; bare: build
 uv run --locked pytest -ra tests/twwarhammer3              # Lua and image tests; show skip reasons
-uv run --locked python tests/twwarhammer3/check_wh3_checkpoint.py --output runs/twwarhammer3/checkpoint-check-NAME  # 4 launches
+uv run --locked pytest -ra tests/wh3_checkpoint  # legacy checkpoint tests, outside the gate
 # Native multiplayer: usage/limits in multiplayer-tools.md; live evidence remains unverified
 uv run python -m twwarhammer3 coordinator --match M --attempt A1 --clients A,B  # stdin: {"client", "body"}
 python -m twwarhammer3 worker --coordinator URL --token-file F --match M --attempt A1 --client A --mode observe
 uv run python -m twwarhammer3 compare-peers runs/twwarhammer3/native-multiplayer/M/A1  # offline
 uv run python -m twwarhammer3 compare-peers --native A=runs/CAPTURE_A/native.jsonl B=runs/CAPTURE_B/native.jsonl  # offline
-uv run --locked --extra llm python -m twwarhammer3 rl PHASE PLAN --output ...  # checkpoint RL (checkpoint-rl-plan.md)
+uv run --locked --extra llm python -m twwarhammer3 rl PHASE PLAN --output ...  # legacy: checkpoint RL (checkpoint-rl-plan.md)
 ```
 
 - `--model` (default `gpt-6-luna`) and `--effort` (default `low`) pick the API model of

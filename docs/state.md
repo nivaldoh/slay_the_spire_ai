@@ -50,7 +50,7 @@ Thesis (decision 10): the research question is open; the [proposal](thesis/propo
 Benchmark [initial implementation](twwarhammer3/benchmark-initial.md) completed, version5 (decision 1): [definition](twwarhammer3/benchmark.md), [README](twwarhammer3/README.md), [results](twwarhammer3/results.csv). Controller ranking remains unverified.
 [Coordination suite](twwarhammer3/benchmark.md#the-coordination-suite-suite-v1) (`suite-v1`): 12 scenarios, 6 played, first comparison 26 of 28 battles, one per pair; exploratory, no ranking.
 
-- Runtime: `llm`/`llm_rules` v23, `commander` v8, `team_llm_rules` v23+t2, skills v1.2, harness b55 (handover fix checked offline); game [9.0.5/build 26403568](twwarhammer3/integration.md#pins).
+- Runtime: `llm`/`llm_rules` v23, `commander` v8, `team_llm_rules` v23+t2, skills v1.2, harness b55 (handover fix checked offline); game at the [current pin](twwarhammer3/integration.md#pins); Steam has installed 9.0.6, build 27229048, and re-pinning waits for the owner.
   evaluator v2 plus mirror-v1, track `obs-v4+terrain/act-v2/live-1x`. Recording/arithmetic passed at `b1136e8`; strength and winnability remain unverified.
 - [Chariot](twwarhammer3/tactic-cards.md) and Empire screens retain their historical rules/results; chariot confirmation, P5 and recovery studies are not the new benchmark's prerequisites.
 - Scripted-team agreed checks passed at recorded revisions (latest live 4/4 at `7b8b9bf`); direct model-team mechanics passed one live case at `c1ad84d`.
