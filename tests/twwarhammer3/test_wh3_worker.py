@@ -30,6 +30,11 @@ MOVE = {"unit": "f1", "type": "move", "x": 10.0, "z": 20.0}
 EVALUATION = {"enemy": {"men": 90, "men0": 90}}
 
 
+# The worker's heartbeat, which is also the time limit of its first request: 0.05 s was too short
+# on a busy CI machine (2026-12-26).
+HEARTBEAT_S = 0.4
+
+
 def wait_for(condition, timeout=5.0):
     limit = time.monotonic() + timeout
     while not (value := condition()):
@@ -129,7 +134,7 @@ def start(coordinator, bridge, *, mode="control", attach=True, ack_s=2.0, menu=F
     def run():
         result.append(worker.run(coordinator.url, TOKEN, match="m1", attempt="a1", client="A",
                                  mode=mode, attach=attach, bridge=bridge, max_s=30, ack_s=ack_s,
-                                 menu=menu, heartbeat_s=0.05, poll_s=1.0))
+                                 menu=menu, heartbeat_s=HEARTBEAT_S, poll_s=1.0))
 
     thread = threading.Thread(target=run, daemon=True)
     thread.start()
@@ -309,8 +314,8 @@ def test_an_attached_worker_writes_no_orders_into_a_session_of_another_mode(
     def attach():
         try:
             worker.run(coordinator.url, TOKEN, match="m1", attempt="a1", client="A",
-                       mode="control", attach=True, bridge=bridge, max_s=2, heartbeat_s=0.05,
-                       poll_s=1.0)
+                       mode="control", attach=True, bridge=bridge, max_s=2,
+                       heartbeat_s=HEARTBEAT_S, poll_s=1.0)
         except RuntimeError as error:
             errors.append(str(error))
 

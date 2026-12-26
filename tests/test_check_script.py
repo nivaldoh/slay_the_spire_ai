@@ -985,7 +985,7 @@ def test_the_full_list_names_every_removed_assertion(repo):
     path = repo / "tests/other/test_b.py"
     kept = path.read_text()
     path.write_text(kept + "".join(f"    assert {n} == {n}\n" for n in range(100, 105)))
-    git(repo, "commit", "-qam", "five more")
+    git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qam", "five more")
     path.write_text(kept)
     [short] = check.warnings(repo, "HEAD")
     [full] = check.warnings(repo, "HEAD", every=True)
