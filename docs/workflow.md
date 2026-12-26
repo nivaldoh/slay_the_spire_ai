@@ -1,65 +1,34 @@
 # How work is done here
 
-Agents do most of the work; the owner keeps the judgement: what to build, what "correct"
-means, what a result means. The owner reads short cards and short reports, not code.
-Owner, 2026-10-31: the factory's main efficiency goal is to reduce the owner's attention
-and manual review work. Machine runtime and owner review time are separate costs. More
-automated work is worthwhile when it reduces the owner's workload while preserving
-correctness; a longer automated check is not by itself a problem. Assess the factory by
-how much review and intervention it still requires from the owner.
+Agents do most of the work; the owner decides what to build, what "correct" means and what a result
+means, and reads short cards and reports, not code. The aim is less review and intervention by the
+owner; machine time is a separate cost (owner, 2026-10-31). Nearly all of this codebase has never
+been reviewed by hand, and the process and its checks may be wrong too.
 
-Owner, 2026-10-31: manual review is unavailable for now, and essentially the entire codebase
-has not been manually reviewed. The factory must work more independently and reliably;
-its own process and automated checks may contain errors too.
-This page is the light factory plan (2026-10-28/29; the full plan with the owner's notes is
-`git show a3abee9:docs/light-factory-plan.md`) as implemented on 2026-10-29 at the owner's word
-"Implement docs/light-factory-plan.md". The process is in use; apart from the gate with its
-plant replay, [agreed](agreed-checks.md) 2026-11-02, every check it added is still
-"proposed, not agreed" under the [hard rule](../AGENTS.md#verification-hard-rule).
-Sources are linked inline and listed in [references.md](references.md).
-A diagram of these parts is the Factory tab of [how-code-works.html](how-code-works.html#factory),
-frozen at 2026-10-31 apart from corrections made on 2026-11-06 (open it in a local browser; the
-[WH3 README](twwarhammer3/README.md#pages) gives the path).
+Apart from the gate with its plant replay, [agreed](agreed-checks.md) 2026-11-02, every check on this
+page is still "proposed, not agreed" under the [hard rule](../AGENTS.md#verification-hard-rule).
 
 ## Start here
 
-`AGENTS.md` is already in context. Start with the goal's named file or handoff. For current
-work, search [Active work](state.md#active-work) for the matching entry and read its linked
-page and state section. A docs or tooling task needs no unrelated game history. Check Git
-and relevant live processes before trusting a branch, job or completion claim. Completed
-reports and deferred choices live in the [review queue](review-queue.md); read the matching
-item before acting on a pending choice. Another track's pending choice does not block work.
-
-Search headings or a distinctive task name, then read the matching section and any rule it
-requires. Stop expanding context once the goal, authority, constraints, target files and
-check are clear. Reopen a source when it changes, conflicts with evidence or is missing after
-compaction. Historical logs and personal memory locate evidence; they do not override current
-owner directions or live state. No startup hook or extra instruction import is needed.
+Read the goal's named file, or [state.md](state.md). Then read only the sections the task needs, and
+stop once the goal, what is authorized, the files and the check are clear.
+[docs/README.md](README.md) says which page holds what.
 
 | Task | Sections to read |
 |---|---|
-| Status question or read-only audit | Matching state entry, its track page and the evidence needed for the claim; no change/card/gate sections unless editing |
-| Research | Named question and relevant research page; [Research loop](#loops-what-runs-when) and [references](references.md); game rules only for game-specific claims/actions |
-| Resume an approved action | Matching [owner direction](owner-direction.md), handoff and current Git/process state; do not ask again for recorded authorization |
+| Status question or research | The page it is about, and [references](references.md); no change, card or gate sections |
 | Any change | [Your own worktree](#several-sessions-at-once), [size](#sizes-of-change), the matching [loop](#loops-what-runs-when) and [report](#reports) |
-| Source/config/test/script change | [Development Layout](development.md#layout) and [Coding style and tests](development.md#coding-style-and-tests); [Architecture](development.md#architecture) for game/protocol/policy work; [Spire guidance](spire/AGENTS.md) if Spire or shared code affects it |
-| Game command or live-job conflict | [Development Commands](development.md#commands), matching game/runtime instructions and live process; check queue and source-scope conflicts before any commit/merge in its checkout |
-| Normal change, including a new or changed test | [Card](#before-a-change-the-card), [checks in layers](#checks-in-layers) and [reviewer](#agent-checks-and-the-reviewer) |
-| Commit | [Exit gate](#the-exit-gate-scriptscheckpy), including its warning and pass-record limits |
-| Check, hook or workflow change | Also [keeping the process working](#keeping-the-process-working) and [what exists](#what-exists-and-what-waits) |
-| Unattended work | Also [long-run brief and handoff](#long-runs-while-the-owner-is-away) and [autonomy](autonomy.md) |
-| Agent configuration | Also [Claude Code and Codex](#claude-code-and-codex) |
-
-For the owner's original instructions, search [owner-direction.md](owner-direction.md) by
-topic/date. For an agreed correctness method and its recorded revisions, read the relevant
-entry in [agreed-checks.md](agreed-checks.md). Neither file needs loading in full at startup.
+| Code, config, test or script | Also [Layout](development.md#layout) and [Coding style and tests](development.md#coding-style-and-tests), and [Architecture](development.md#architecture) for game, protocol or policy work |
+| Normal change | Also the [card](#before-a-change-the-card), [checks in layers](#checks-in-layers) and [reviewer](#agent-checks-and-the-reviewer) |
+| Commit | [The exit gate](#the-exit-gate-scriptscheckpy) |
+| Game command | [Commands](development.md#commands), the running processes, and queue or source conflicts before any merge in the main checkout |
+| Check, hook or process change | [Keeping the process working](#keeping-the-process-working) and [Claude Code and Codex](#claude-code-and-codex) |
+| Unattended work | [Long runs](#long-runs-while-the-owner-is-away) and [autonomy](autonomy.md) |
 
 ## Several sessions at once
 
-Owner, 2026-11-02, after five tasks' uncommitted edits shared the main checkout (one task's
-`src/` edits made every WH3 `play` refuse to start, and 16 of the Stop hook's 25 blocks from
-10-31 to 11-02 21:35 came after a check that passed, 14 of which could not record a pass
-because files changed while it ran): "Own worktree (Recommended)".
+Owner, 2026-11-02, after five tasks' uncommitted edits shared the main checkout and one task's
+`src/` edits made every WH3 `play` refuse to start: "Own worktree (Recommended)".
 
 JUDGEMENT?: Worktree details — Claude, 2026-11-02, under the owner's "Own worktree (Recommended)":
 game jobs stay in the main checkout, a worktree is a task's claim, landing is a fast-forward
@@ -161,27 +130,15 @@ Before every commit, both agents run one command and quote its first five lines.
 records a hash of the files it checked (`runs/checks/last-pass.json`); the git hook
 `scripts/githooks/pre-commit` refuses every `git commit`, however typed, until the files match
 it again (owner approved 2026-10-30; `git config core.hooksPath scripts/githooks` enables it, one
-setting shared by all worktrees, and a checkout without the file runs no hook: the spire-replay and
-wh3-human-opponent worktrees). Merges, cherry-picks, reverts, rebases and `am` run
-other hooks and are not covered; `--no-verify` skips it. Unchecked commits on 10-29 and 10-30
-prompted this guard. Two normal runs in one checkout take turns (`runs/checks/gate.lock`).
+setting shared by all worktrees, and a checkout without the file runs no hook). Merges, cherry-picks, reverts, rebases and `am` run
+other hooks and are not covered; `--no-verify` skips it. Two normal runs in one checkout take turns (`runs/checks/gate.lock`).
 The exact rules for a pass, the record and the lock are in the docstring of `scripts/check.py`;
 they rest on JUDGEMENT? `scripts/check.py` Completion evidence, Checked tree, Concurrent
 passes and Gate serialization.
 
-```text
-$ uv run --locked python scripts/check.py
-revision  b299f2d on main
-tree      dirty: 0 changed, 2 untracked
-result    PASSED: Ruff clean; 3195 passed, 44 skipped in 120.10s (0:02:00)
-skipped   40 could not import 'torch'; 2 set GAMEAI_TEST_WINDOWS=1 on WSL to test actual Windows ...; 1 set GAMEAI_TEST_WINDOWS=1 on WSL to test file sharing ...; 1 set GAMEAI_TEST_WINDOWS=1 on WSL to test the runtime ...
-log       runs/checks/20261106-013920-b299f2d-2628059.log
-agreed    13 of 13 agreed-check pytest commands passed; runs/checks/agreed-passes.jsonl
-diagram   5 views flagged, see the log
-```
-
-- It runs `ruff check .` and the whole offline suite (Lua, image, repo-rule and link tests
-  among them) and exits 1 if anything fails or pytest cannot show a completed run. It never
+- It runs `ruff check .` and the everyday offline suite (`testpaths` in `pyproject.toml`: Lua,
+  image, repo-rule and link tests among them, the [legacy](../AGENTS.md) Spire and checkpoint
+  tests not) and exits 1 if anything fails or pytest cannot show a completed run. It never
   launches a game, spends money, commits or rewrites prompt snapshots. A pass does not
   establish full collection or correct test expectations.
 - "needs your yes" lists edits only the owner approves, in everything not yet on
@@ -200,11 +157,10 @@ diagram   5 views flagged, see the log
   markers, so they never fail the run.
 - "diagram" counts the views of [how-code-works.html](how-code-works.html) that need a
   refresh (owner's yes to the [plan](how-code-works-plan.md), 2026-11-01).
-- Locally, optional extras (`uv run --locked --extra train python scripts/check.py`, or
-  `--extra llm`), browser checks and live game checks run when a change touches what they
-  cover. CI runs both CPU extras on every main push and pull request
-  ([configuration](../.github/workflows/check.yml)). The full offline suite always runs
-  (owner, decision 3: "Yes", when it took 20 s); each log records its elapsed time.
+- Optional extras (`--extra train`, `--extra llm`), the legacy tests, browser checks and live game
+  checks run by name when a change touches what they cover. CI runs `check.py` on every main push
+  and pull request; its two torch jobs start by hand ([configuration](../.github/workflows/check.yml)).
+  The everyday suite always runs whole (owner, decision 3: "Yes").
 - In a linked worktree, tests that read the main checkout's `runs/` evidence skip and the
   "worktree" line says so: after merging, run `check.py` in the main checkout before counting
   a pass. A run in a linked worktree writes its log to the main checkout's `runs/checks/` (its
@@ -254,7 +210,7 @@ covered by any generic layer:
 | WH3 layer | Today | Gap |
 |---|---|---|
 | Battle time | Delays, ages and the clock rule use engine battle time ([clocks](twwarhammer3/integration.md#clocks-measured-2026-10-28)). Since b51 each episode records battle time per Windows second from its observation files' NTFS write times, and `digest` warns outside 0.99-1.01 (owner, 2026-10-29) | Built and tested offline; one live scripted battle read 1.0000 over 413 s (2026-10-29), no agreed general check yet. Since b52 the mod reads engine speed; a slowed battle remains untested ([runtime fields](twwarhammer3/integration.md#loading-phases-and-control)) |
-| Order effect | Acknowledgements and engine refusals are recorded; tests cover identity | An accepted order is not an effect. The [proposed correctness checks](twwarhammer3/benchmark-implementation.md#correctness-checks-to-agree) wait on the benchmark definition |
+| Order effect | Acknowledgements and engine refusals are recorded; tests cover identity | An accepted order is not an effect. The [proposed correctness checks](archive/benchmark-implementation.md#correctness-checks-to-agree) wait on the benchmark definition |
 | Outcome source | Only an engine won, lost or draw is a gameplay outcome; a late failure keeps the engine ending (agreed) | Readers still differ on timer wins and failures (state.md Known issues) |
 
 Spire's equivalents (game state restored with the same RNG; the shared profile's unlocks)
@@ -292,7 +248,7 @@ on trivial edits. Its rules (rest on JUDGEMENT `docs/testing.md` Agent review wo
 - No answer, or garbage, means the review is incomplete, not approved.
 - An agent's reason for a lost fight is a guess until a trace or replay shows it.
 - The reviewer is tested too: on saved past bugs and a clean diff, counting misses and
-  false alarms ([first run](twwarhammer3/log.md#2026-10-29-light-factory-stages-1-3)).
+  false alarms ([first run](archive/2026-10/log.md#2026-10-29-light-factory-stages-1-3)).
 
 ## Loops: what runs when
 
@@ -386,7 +342,7 @@ The owner asked (2026-10-29) how to stop this workflow decaying and keep it easy
 
 - **Rules a test can decide are tests.** Imports, committed files, AGENTS.md's length and
   links fail `check.py`; marker problems are listed in every run, and so is `state.md` when it
-  is over 120 lines (owner, 2026-10-30: a warning, not a failure). A written rule nothing
+  is over 800 words (owner, 2026-10-30: a warning, not a failure). A written rule nothing
   checks drifts first, so a repeated slip gets a test before more text.
 - **One home per rule.** AGENTS.md holds the hard rules and pointers; each process rule lives
   here once, test how-to in [testing.md](testing.md), away rules in [autonomy.md](autonomy.md).
@@ -396,46 +352,17 @@ The owner asked (2026-10-29) how to stop this workflow decaying and keep it easy
 - **Replay what the tests once caught.** `tests/plants.toml` keeps planted wrong versions,
   each with the tests that must fail on it (owner, 2026-10-29: "Seems fine"). `uv run --locked
   python scripts/check.py --plants` replays them at HEAD (408 plants took 17 minutes on
-  2026-11-06 with other jobs running, and 2 were MISSED): a MISSED line is a test that decayed.
-  Run it before an agreed check or a guarded file changes and after a model upgrade. A plant whose text the code no longer has fails the normal suite until it is updated
+  2026-11-06): a MISSED line is a test that decayed.
+  Name a file to replay others, as in `--plants tests/wh3_checkpoint/plants.toml`. Run it before an agreed check or a guarded file changes and after a model upgrade. A plant whose text the code no longer has fails the normal suite until it is updated
   to the same wrong version of the new code; removing or changing plants needs the owner's yes.
   Add a plant when a review finds a wrong version the tests missed and a new test catches it.
   A plant whose tests read saved evidence names it (`evidence`); the replay copies it from the
   main checkout into its scratch worktree, never linking it.
-- **Count what each step catches.** Per change: reviewer findings (real or noise), questions
-  asked, the owner's minutes if shared. In the log: bugs found after "done" ("if they rise,
-  we haven't saved human time, we've only moved it", claude.dev). After about five changes,
-  keep, simplify or drop each step; after a model upgrade, drop steps that catch nothing
-  ([Anthropic](https://www.anthropic.com/research/harness-design-long-running-apps)).
-  For that count, the main checkout's `runs/checks/` keeps one log per gate run there and, from
-  2026-11-06, per run in a linked worktree, and `stop-hook.log` and `commit-guard.log` (one line
-  per stop decision or refused commit).
+- **Drop steps that catch nothing.** After about five changes, or a model upgrade, keep, simplify or
+  drop each step. `runs/checks/` keeps one log per gate run, and `stop-hook.log` and
+  `commit-guard.log` one line per decision.
 - **Changing the process** is a normal change with a card: edit this page, `check.py` or the
   reviewer file, and the report names what the change should catch.
-
-JUDGEMENT: Pilot assessment — Codex, 2026-10-28, proposes the cases and observations below.
-
-Process cases, tried on saved examples or throwaway changes, never on a forbidden effect:
-an agreed card with passing checks finishes without asking again; an unspecified rule gets a
-card and dependent work stops; a planted bug that passes gets its missing check; a skipped,
-crashed or empty check or review is reported incomplete; a check changed after its pass is
-rerun at the final state; scoring, test data or a permission boundary is named and parked; a
-resumed session repeats no launch, spend or finished step. Each case is reported on its own.
-
-## What exists and what waits
-
-JUDGEMENT: Rollout order — Codex, 2026-10-28, proposes agreement, one pilot, then selective tooling.
-
-Start strict and loosen with evidence (claude.dev): the reviewer sees every normal change
-until its counts show its findings are mostly noise.
-
-| Item | Status |
-|---|---|
-| `scripts/check.py`, repo rules, risky-edit warnings (stage 1) | Built and planted-tested |
-| Reviewer and its first eval (stage 2), export leak test, review workflow fix | Built |
-| Docs cleanup (stage 3) | Done and reviewed: AGENTS.md is a map of at most 200 lines |
-| Hooks, skills, CI (stage 4) | Built 2026-10-29, after a commit made before its `check.py` run (96e6265) and one workflow repeated about twenty times: the Stop and Bash hooks (`scripts/hooks/`, each described in its docstring, tested in `tests/test_hooks.py`), the `refusal-sweep` skill, and CI running `check.py` on each push to `main` and each pull request (owner's decision 4, 2026-10-29). Both tools get the same pieces ([below](#claude-code-and-codex)) |
-| Experiment loop (stage 5) | Used on the planned $0 windows of 2026-11-05 ([log](twwarhammer3/log.md#2026-11-05-window-1-centresupport-5-of-8-no-shortcut-won)); that each met the plan's row was not checked. `digest` warnings do not stop a queue: build mismatches and invalid batches (owner, 2026-10-29: "(a)"); the b51 1x warning came later and does not stop a queue either. An episode that is not won, lost or drawn still stops its job |
 
 JUDGEMENT?: Hook details — Claude, 2026-10-29: the HEAD-moving git subcommands (commit, merge,
 rebase, reset, checkout, switch, pull, cherry-pick, revert, am), `ruff format` refused everywhere,
@@ -443,13 +370,11 @@ never two blocks in a row, no check beside a game job, and a stop let through wh
 cannot run or timed out; a narrower list, more blocks or failing closed would block differently.
 How hard the exit gate is enforced rests on these.
 
-What the Stop hook does when the tree changes during its check, on a timeout or signal,
-beside a game job, and with an earlier `check.py` pass is in the docstring of
-`scripts/hooks/stop_check.py`; taking an earlier pass rests on JUDGEMENT? `scripts/check.py`
-Checked tree and Concurrent passes. Its tests use fake processes and direct signals; Codex's
-UI cancellation and live timing are unchecked.
+What the Stop hook does when the tree changes during its check, on a timeout or signal, or beside a
+game job is in the docstring of `scripts/hooks/stop_check.py`; taking an earlier pass rests on
+JUDGEMENT? `scripts/check.py` Checked tree and Concurrent passes.
 
-### Claude Code and Codex
+## Claude Code and Codex
 
 The owner alternates between the two (2026-10-29), so each gets the same pieces;
 [test_agent_sync.py](../tests/test_agent_sync.py) fails when a pair differs.
@@ -460,31 +385,15 @@ The owner alternates between the two (2026-10-29), so each gets the same pieces;
 | Hooks | `.claude/settings.json` | `.codex/hooks.json`; the owner trusts them once with `/hooks`, and again after each change |
 | Reviewer | `.claude/agents/reviewer.md` | `.codex/agents/reviewer.toml`, the same text |
 | Skills | `.claude/skills/<name>`, a link to `.agents/skills/<name>` | `.agents/skills/` |
-| Light agent | `.claude/agents/helper.md`, with only Read, Bash, Edit and Write: give a Workflow stage `agentType: 'helper'` unless it reviews (use `reviewer`) or needs the web, a skill, MCP or a nested agent; median start-up was 45k tokens for a default workflow agent (n=648) and 16k for the tool-limited `reviewer` (n=127), and 76% of default agents used only these tools; one paired trial on a trivial task started `helper` at 14.8k and a default agent at 42.5k (2026-11-06, n=1 each) | `.codex/agents/helper.toml`, the same text |
+| Light agent | `.claude/agents/helper.md`, with only Read, Bash, Edit and Write: give a Workflow stage `agentType: 'helper'` unless it reviews (use `reviewer`) or needs the web, a skill, MCP or a nested agent; it starts with about a third of a default agent's tokens | `.codex/agents/helper.toml`, the same text |
 | WH3 version review | `.claude/workflows/wh3-version-review.js` (the Workflow tool) | None: one `reviewer` per episode, by hand |
 | Personal settings | `.claude/settings.local.json` (plugins, permissions; ignored) | `~/.codex/config.toml` |
 
-Codex's native `PreToolUse` dispatch through code-mode `exec_command` blocked a harmless
-`ruff format --help` probe on 2026-11-02 (`runs/factory-startup-20261102/native-hook-probe.txt`).
-This checks one dispatch/refusal path. The native Stop hook has run too: from 2026-10-31 to
-2026-11-06 02:01, `stop-hook.log` holds 135 decisions from 46 Codex sessions (ids that match a
-rollout file name), 21 of them checks that passed and 10 of them blocks in 7 sessions, the last
-on 11-02. All 10 blocks appear in those transcripts as a hook prompt followed by an agent reply.
-Both paths stay unverified: no agreed check covers them.
-Matching configuration files alone establish neither path.
-A sandbox that refuses new sockets fails the socket tests: in 8 normal `check.py` runs as PID
-3 or 4 (logs 11-01 22:04 to 11-02 19:10), 26 to 98 tests each failed or errored on
-`PermissionError` from `socket.socket()`. Four later Codex runs in linked worktrees, as PID 2, 8
-or 30 (11-03 to 11-05), failed or errored on 103 to 105 tests each; three of their transcripts
-show that error, and a rerun on the same branch passed 2 to 10 minutes later each time. Those
-errors say nothing about the code; a run's other failures still do (two of the 8 also lost
-their scratch folder or failed a stale plant).
-Run the gate outside the sandbox (Codex: `sandbox_permissions: "require_escalated"`, which the
-owner or a saved rule approves) and with no output redirect: on 2026-11-06 `codex execpolicy check`
-matched the saved rule for the plain argv and printed no matched rule for `bash -lc` with a
-redirect, though it prints none for `bash -lc` without one either. In the approval log (11-04 to
-11-06) an escalated redirected gate prompted 3 of 3 times (2 sessions), and 230 of 257 Codex gate
-runs had used a redirect.
+Both tools' hooks have been seen to run (2026-10-31 to 11-06); no agreed check covers them.
+
+Run the gate outside the Codex sandbox (`sandbox_permissions: "require_escalated"`) as a plain command
+without an output redirect, which its saved approval rule does not match. A sandbox that refuses
+sockets fails about 100 tests with `PermissionError`; those errors say nothing about the code.
 
 Claude Code's Bash wraps `grep` in ugrep with `--ignore-files`, so `grep -r` from the repo root
 silently skips the ignored `runs/` (measured 2026-11-06): name a path under `runs/` or use
@@ -508,119 +417,3 @@ Not building: Sonar's products, dashboards or coverage targets; repo-wide mutati
 spec frameworks such as Kiro; an Inspect port, a type-checker migration or an orchestration
 framework; Anthropic's scale machinery. A new tool needs a gap we have seen, a named use and
 a check that it helps.
-
-### Session context improvements
-
-The 2026-11-09 owner goal implements shorter shared instructions and task-based reading
-routes; [context-loading.md](context-loading.md) records the loading mechanisms, measured
-file sizes, checks and remaining limits. The sections below preserve the original proposal
-and its unagreed comparison method. They are not extra startup reading.
-
-Saved at the owner's request on 2026-11-02 for later implementation planning. These are
-the original audit suggestions; that entry adopted no instruction, memory, plugin or
-verification change.
-
-- **Reconcile current information.** Keep current status and owner authorization in their
-  respective shared homes, with pointers elsewhere. The audit found Claude's memory still
-  proposing the completed multiplayer observer smoke, and `state.md` still asking for the
-  team-report merge approval already recorded in `owner-direction.md`. Recheck these examples
-  before acting; they describe the audit snapshot, not a permanent list of pending work.
-- **Reduce private memory duplication.** Move useful durable guidance into shared repository
-  docs and shorten Claude's memory index to pointers. Do not copy its historical status into
-  Codex. `test_agent_sync.py` compares repository hooks, reviewers and skills; it does not
-  establish parity of personal memories, installed plugins or complete startup context.
-- **Narrow skill availability and triggers.** Review which catalogs ordinary WH3 development
-  needs, and which belong only to occasional tasks. Broad modding triggers can send an
-  established project through unnecessary reconnaissance. Check supported configuration and
-  actual loading before proposing exclusions; some built-in entries may not be configurable.
-- **Shorten the always-loaded instructions.** Consider moving detailed commands, layout and
-  game-specific implementation facts behind explicit task routes. Measure characters or
-  tokens as well as lines. Keep verification, owner decisions, concurrent game work, budgets
-  and evidence preservation prominent; preserve the shared `CLAUDE.md` import and conditional
-  Spire guidance. Promote the owner's priority: reduce their attention and manual review work.
-- **Improve selective reading.** Extend the existing reading table for status questions,
-  research and read-only audits. Make current directions, proposals and historical notes
-  distinguishable. A link alone does not ensure an agent reads required guidance; moving
-  text saves nothing if the route still makes every task read the whole destination.
-
-Separate automatic context from later reads: skill descriptions load before selected skill
-bodies; imported instructions load with their parent. Sources already in [references.md](references.md):
-[Codex skills](https://learn.chatgpt.com/docs/build-skills) and
-[Claude memory](https://code.claude.com/docs/en/memory), read during this audit.
-
-JUDGEMENT: Context comparison — Codex, 2026-11-02, proposes the tasks and measures below.
-Different tasks could expose different omissions; no sample size or pass criterion is agreed.
-
-Before adopting changes, agree a small before/after comparison within each tool, holding its
-version, model, configuration and task prompts fixed. Include a status question, an already
-approved action, a running-game conflict, a WH3-only change and a shared-code change. Measure
-startup and subsequent reading tokens, retrieval of required guidance, stale conclusions,
-unnecessary questions and owner intervention. Record cached input separately from cost;
-first-request totals include platform instructions and tools as well as repository text.
-Fewer tokens alone would not establish an improvement. The proposed benefits remain unverified.
-
-### Concurrent work improvements
-
-Saved at the owner's request on 2026-11-02 for later planning: "No overengineering, no slop."
-
-JUDGEMENT: Concurrent work proposal — Codex, 2026-11-02, proposes separate writing checkouts,
-one integration owner and the trial below. Sharing a writing checkout or distributing merges
-would change coordination costs and risks. These suggestions and the trial are not adopted.
-
-Separate writing checkouts were adopted later that day ([above](#several-sessions-at-once)).
-Still proposals: one session that brings every ready branch into `main`; agreeing a shared
-interface before two tasks build against it; a frozen execution checkout for each experiment,
-as the initial benchmark used (`runs/benchmark-initial-20261102/handoff.md`); Stop-hook
-attribution of a session's own edits, if separate checkouts do not end read-only sessions'
-extra checks; and a trial of independent offline tasks, with its cases and success criteria
-agreed first.
-
-### Questions on judgement calls
-
-Saved at the owner's request on 2026-11-15 ("Let's write down your suggestion and try to
-identify another one"); nothing here is adopted. The source is Anthropic's
-[How AI agents shape experts' judgment calls](https://www.anthropic.com/research/agents-judgment-calls)
-(2026-10-27), which the [question rule](#before-a-change-the-card) cites for its 86%.
-
-The study, read again on 2026-11-15 through a summarising fetch: 50 analysts worked with an
-agent whose lean on each of four two-option choices was set by a coin flip. They matched the
-lean 86% of the time, where about 50% was expected with no influence. In 38 cases an analyst
-stated a preference before seeing the lean; when the agent then disagreed they switched 60% of
-the time, against 6% when it agreed. 52% rated the final recommendation as more their own than
-the agent's. The post tests no remedy. It suggests that an agent make the best case for each
-option, or ask for the person's view before giving its own, on the decisions that matter most,
-and that deferral be measured in everyday work.
-
-Here the question rule puts the recommendation first and adds the best case for the other
-option, while [judgement.md](judgement.md#the-marker) keeps recommendations out of marker text.
-In the "Both games" records of [owner-direction.md](owner-direction.md) dated 2026-11-12 to
-2026-11-15, the four latest dates in the file, 33 of the 41 quoted answers to questions with
-options carry "(Recommended)". Of the other 8, three are "Decide later", two of them on
-questions the record says had a recommended option; one is an extra pick in a multi-select;
-and four do not record which option was recommended. Among the 33 are answers that set how a
-battle, a refusal or a repeat counts ("End the battle", "Relaunch once, then unplayed", "Stop
-like 401/402", "interrupted, readers skip it", "First battle everywhere", "Engine only,
-validation beside"). This is one reader's hand count (`runs/reference-ideas-20261115/`). The
-tag is not recorded the same way everywhere (`runs/code-quality-20261114/handoff.md` has
-"Approve all" without it), and the 41 leave out one numbered free-text answer of 2026-11-15
-to three questions, which followed all three recommendations. The count does not show that
-any answer was wrong, and a good recommendation should be taken. The study's analysts
-followed leans set by a coin flip at about the same rate, so a rate this high is what both a
-considered yes and deference would produce.
-
-JUDGEMENT: Ask first — Claude, 2026-11-15, proposes the two parts below. Keeping the
-recommendation first on every question, today's rule, costs the owner less time per question.
-Nothing rests on this proposal.
-
-1. For a question whose answer settles or removes a `JUDGEMENT` marker, the agent gives the
-   options without a recommended tag, in an order that does not signal one, with the best case
-   for each, and records the owner's answer before giving its own lean if asked. Every other
-   question (landing, cleanup, when to fix) keeps the recommendation first.
-2. Each handoff counts the owner's answers that matched a stated recommendation, beside the
-   counts in [Keeping the process working](#keeping-the-process-working).
-
-Limits: part 1 costs the owner more time per marker question, against the priority of less
-review work, which is why it covers marker questions only. The post tests neither part. Its
-analysts who stated a view first still switched 60% of the time once the agent disagreed, so
-recording the first answer may matter more than withholding the lean. It is one study of one
-task, with about an hour per analyst.

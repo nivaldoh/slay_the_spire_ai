@@ -3,13 +3,13 @@
 Owner request, 2026-11-04: diverse scenarios whose winnability and intended measurement
 can be checked, including game mechanics, engine quirks and multi-agent control.
 **Owner stopped the timing investigation on 2026-11-05; no further scenario run is scheduled.**
-The [wrap-up](support-timing.md#stopped-comparison-and-next-steps) retains the implementation,
+The [wrap-up](../twwarhammer3/support-timing.md#stopped-comparison-and-next-steps) retains the implementation,
 seven completed comparison battles, one owner interruption and ten unstarted attempts.
 The earlier timing question remains stopped.
-The owner selected a [Cannae comparison](cannae-comparison.md): separate familiar-tactic,
-adaptation and [limited-communication team battles](cannae-communication.md). Their construction,
+The owner selected a [Cannae comparison](../twwarhammer3/cannae-comparison.md): separate familiar-tactic,
+adaptation and [limited-communication team battles](../twwarhammer3/cannae-communication.md). Their construction,
 deciding checks and place in the development sequence remain proposed; no battle is scheduled.
-The [benchmark definition](benchmark.md) still governs automated controllers: fixed armies
+The [benchmark definition](../twwarhammer3/benchmark.md) still governs automated controllers: fixed armies
 and deployment, public structured observations, permitted orders, engine wins including
 timer wins, and unpaused 1x play. The owner alone may pause a manual winnability demonstration.
 That demonstration is separate evidence, not a paused model benchmark. No agreed check,
@@ -36,7 +36,7 @@ not blanket approval of the earlier procedures.
 
 ## First two scenarios
 
-The first candidate, [infantry support and cavalry timing](support-timing.md), was implemented
+The first candidate, [infantry support and cavalry timing](../twwarhammer3/support-timing.md), was implemented
 and partly tested. The owner stopped it because timing is not interesting for now. It has
 no passing readiness revision. Revisit the intended coordination capability before another
 candidate; the sequential-development guidance below does not schedule a replacement.
@@ -62,7 +62,7 @@ disable `require_realtime` or change a live controller to obtain the owner's dem
 A useful scenario has a consequential decision, a legal winning witness and evidence
 that supports its stated interpretation. Difficulty, visual variety and a plausible story
 alone establish none of these. A scenario can run correctly and yield a real victory while
-failing to exercise its advertised skill. In the [first suite review](log.md#2026-11-04-suite-page-rebuilt-around-who-coordinates-with-whom),
+failing to exercise its advertised skill. In the [first suite review](../twwarhammer3/log.md#2026-11-04-suite-page-rebuilt-around-who-coordinates-with-whom),
 the pincer enemy split, the intended waves arrived together, and a relief victory did not
 require the column to reach the garrison's fight.
 
@@ -77,7 +77,7 @@ JUDGEMENT: Core eligibility — Codex, 2026-11-04: proposes a validated core and
 candidate pool. Keeping unwitnessed battles in the core is an alternative; release eligibility
 below depends on per-scenario winning evidence and support for the advertised measurement.
 
-The earlier core/pool proposal rests on JUDGEMENT `docs/twwarhammer3/scenario-guidelines.md`
+The earlier core/pool proposal rests on JUDGEMENT `docs/archive/scenario-guidelines.md`
 Core eligibility. For now the owner selected gradual completion of individual scenarios,
 not a batch admission exercise. The exact readiness procedure remains open. Current
 `suite-v1` and all its failed or unwitnessed attempts retain their historical status.
@@ -112,7 +112,7 @@ anchors. A hardest-only or faction-balanced suite differs; coverage claims rest 
 
 For the first two scenarios, record their selected dimensions and differences. A larger
 coverage row/family summary is a later option. The matrix below
-rests on JUDGEMENT `docs/twwarhammer3/scenario-guidelines.md` Coverage design. It is a design
+rests on JUDGEMENT `docs/archive/scenario-guidelines.md` Coverage design. It is a design
 space, not a demand to run its full Cartesian product. Select cases for distinct decisions
 and important interactions; state omissions. The detailed selection/reservation policy is
 still undecided under the owner's reply 7; do not treat this matrix as its adoption.
@@ -141,12 +141,12 @@ can reach it, that reaction is infeasible under the contract; anticipation may s
 Pair some opportunities with situations where habitual use is costly: an exposed gun
 versus a protected gun, committing a reserve early versus keeping it available, concentrated
 versus dispersed spell targets. These are hypotheses to validate, not universal tactical
-laws. The [tactics catalogue](tactics-reference.md) and
+laws. The [tactics catalogue](../twwarhammer3/tactics-reference.md) and
 [candidate comparisons](tactics-evaluation.md#candidate-experiment-cards) supply ideas.
 Faction, roster or role swaps can change several mechanisms; label them transfer cases
 unless a controlled comparison justifies a narrower interpretation.
 
-Prioritize the intended modes in [benchmark scope](benchmark.md#scope). Other modes remain
+Prioritize the intended modes in [benchmark scope](../twwarhammer3/benchmark.md#scope). Other modes remain
 candidates for owner selection. Mark unsupported information, actions, content and
 measurements as prerequisites, not losses. Diversity cannot justify a broken scenario.
 
@@ -211,7 +211,7 @@ One unrestricted human win would be cheaper; eligibility and repeatability claim
 
 This earlier proposal remains parked under the owner's tentative human-win route. It is
 not the mandatory admission gate for the first two scenarios. If selected later, it rests
-on JUDGEMENT `docs/twwarhammer3/scenario-guidelines.md` Witness contract: the witness uses
+on JUDGEMENT `docs/archive/scenario-guidelines.md` Witness contract: the witness uses
 only public inputs and permitted orders at 1x; a separate checker reproduces it; a frozen
 plan declares attempts, success threshold, uncertainty and stopping/failure rules. Private
 coordinates or event schedules must not enter its code or preparation. More repeated wins
@@ -226,7 +226,7 @@ Outcome-only labels are an alternative; specific skill claims rest on this stron
 Owner reply 4 leaves the method open and requests research on LLM judges. The
 [tactic-judge research and proposal](tactic-judges.md) considers structured evidence and
 visual sequences; no judge or detector is selected. The checks below remain candidate
-methods, resting on JUDGEMENT `docs/twwarhammer3/scenario-guidelines.md` Measurement eligibility.
+methods, resting on JUDGEMENT `docs/archive/scenario-guidelines.md` Measurement eligibility.
 Separate three questions: did a decision opportunity exist, did the controller do something,
 and did that choice help? None implies the next. A whole-system win supports an outcome
 claim; it does not identify the model's internal reasoning or prove a tactic was necessary.
@@ -272,7 +272,7 @@ execution failures. The historical rule that every naive baseline must lose is n
 
 ## Game mechanics and engine checks
 
-Use the [integration notes](integration.md), [mode contract](battle-types.md) and
+Use the [integration notes](../twwarhammer3/integration.md), [mode contract](../twwarhammer3/battle-types.md) and
 [current observation limits](tactics-evaluation.md#what-the-harness-can-observe-and-command)
 to identify checks. The rows below are requirements for relevant scenarios, not declarations
 that those checks are implemented or already passed.
@@ -298,7 +298,7 @@ that those checks are implemented or already passed.
 Do not build a terrain-reasoning claim on information the policy cannot obtain. A known-map
 track with declared prior knowledge, a richer terrain-observation track, and learning from
 failed orders are different tasks. Likewise, a restore used for an intervention must pass
-checks for its actual state, resources and mode; [checkpoint coverage](checkpoints.md#limits)
+checks for its actual state, resources and mode; [checkpoint coverage](../twwarhammer3/checkpoints.md#limits)
 does not automatically extend to new armies, equipment or spells. From handover onward,
 all continuations run at 1x. "No new orders" preserves standing orders and is not an idle
 counterfactual.
@@ -309,7 +309,7 @@ control. Combining them is an alternative; opponent realism and causal claims de
 
 Owner reply 5 permits considering easy scripting later and defers it for the initial
 scenarios. The separation proposed here remains unadopted and rests on JUDGEMENT
-`docs/twwarhammer3/scenario-guidelines.md` Opponent control. Prefer conditions native AI can
+`docs/archive/scenario-guidelines.md` Opponent control. Prefer conditions native AI can
 produce and that the evidence supports. If exact wave or
 threat behavior requires scripting, disclose the intervention, trigger, state access and
 what enemy freedom remains. Privileged script knowledge must not leak to friendly policies.
@@ -318,7 +318,7 @@ native AI. No such opponent or event system is authorized for implementation by 
 
 ## Multi-agent scenarios
 
-The owner's [third Cannae battle](cannae-communication.md) studies a single army whose
+The owner's [third Cannae battle](../twwarhammer3/cannae-communication.md) studies a single army whose
 command groups coordinate through prebattle plans, local views, signals and couriers.
 Those channels and views are proposed additions, not capabilities of the current team.
 
@@ -327,7 +327,7 @@ memory, communication, resources and executor. Geographic groups need not match 
 a class-based owner can have units on both fronts. Single-client army partitions and native
 multiplayer clients differ in resource ownership, vision, clock and synchronization and
 must be reported as separate conditions. Consult [team structures](team-structures.md) and
-[native multiplayer status](multiplayer-control-foundation.md#implementation-status).
+[native multiplayer status](../twwarhammer3/multiplayer-control-foundation.md#implementation-status).
 
 Draw the dependency before writing the scenario: who needs whose action or continuing
 support, what each can know, when help is useful, and what happens if support fails.
@@ -342,7 +342,7 @@ resource-equalized ranking differs; architectural interpretations rest on which 
 
 Owner reply 6 prioritizes health/morale and relevant cost/latency measures while leaving
 comparison design for later. The alternatives below remain proposals, not a selected arm
-or resource plan; they rest on JUDGEMENT `docs/twwarhammer3/scenario-guidelines.md` Team comparisons.
+or resource plan; they rest on JUDGEMENT `docs/archive/scenario-guidelines.md` Team comparisons.
 
 - For whole systems, freeze and disclose model, effort, prompts/advice, partition, skills,
   scheduler, memory, preparation, retries and limits. Show all calls, tokens, dollars and
@@ -368,8 +368,8 @@ or resource plan; they rest on JUDGEMENT `docs/twwarhammer3/scenario-guidelines.
 
 Treat message count, arrival spread, proximity and idle share as descriptions until checked
 against the proposed mechanism. Holding a reserve can be correct; tight formation can be
-harmful. [MultiAgentBench](benchmark-references/multiagentbench.md) motivates outcome/process
-separation, not an automatic WH3 communication score. [RoCoBench](benchmark-references/rocobench.md)
+harmful. [MultiAgentBench](../twwarhammer3/benchmark-references/multiagentbench.md) motivates outcome/process
+separation, not an automatic WH3 communication score. [RoCoBench](../twwarhammer3/benchmark-references/rocobench.md)
 motivates genuine action dependencies; its planning/execution timing is not our live clock.
 
 ## Variation and protection from tuning
@@ -381,7 +381,7 @@ model separation is an alternative; generalization claims rest on the declared e
 Owner reply 7: “Not sure yet.” The following is a retained option, not an adopted split
 or a gate on choosing the initial scenarios. Until a boundary is chosen, label evidence
 used to change a scenario or controller as development and make no held-out claim.
-This procedure rests on JUDGEMENT `docs/twwarhammer3/scenario-guidelines.md` Selection and reservation.
+This procedure rests on JUDGEMENT `docs/archive/scenario-guidelines.md` Selection and reservation.
 Author a family and constrained parameter range, then materialize and save concrete
 configurations. Record generator version/seed, resolved values and rejection reasons. Freeze
 selection and rejection rules before comparison; never redraw a difficult instance silently.
@@ -410,7 +410,7 @@ With the initial two scenarios, any aggregate describes those two cases, not gen
 The current [condition calculation](../../src/twwarhammer3/benchmarks/profile.py) combines
 unit health with categorical state penalties such as wavering and routing. It is not a
 continuous numeric leadership score. The mirror and suite also use different comparison
-rules ([current definitions](benchmark.md#outcome-and-score)); “like we already do” does
+rules ([current definitions](../twwarhammer3/benchmark.md#outcome-and-score)); “like we already do” does
 not select either unchanged as the new overall ranking. Existing scoring remains intact.
 
 Before ranking, settle scenario weighting, engine outcomes versus condition, missing/failed
@@ -424,7 +424,7 @@ requires owner-selected population/weights so prolific variants do not dominate 
 
 The earlier preference above no longer postpones work toward an overall ranking. Its
 per-family disclosure remains a useful option, resting on JUDGEMENT
-`docs/twwarhammer3/scenario-guidelines.md` Family reporting. Retain the current engine
+`docs/archive/scenario-guidelines.md` Family reporting. Retain the current engine
 outcome and versioned condition measures. Present each scenario's
 validity/witness status, attempts, outcomes, errors, uncertainty and pertinent diagnostics.
 Show unsupported, unwitnessed and unplayed cases rather than silently dropping them. Report
@@ -436,7 +436,7 @@ for repeatability, and independent authored artifacts for generation claims. Rem
 samples within a battle are correlated. Pair matching declared conditions without promising
 identical random trajectories. Predeclare ordering/interleaving, stopping, replacement and
 failure accounting; do not report only finished matched pairs. Existing
-[evaluation guidelines](evaluation-guidelines.md#4-plan-and-run-trials) give the study details.
+[evaluation guidelines](../twwarhammer3/evaluation-guidelines.md#4-plan-and-run-trials) give the study details.
 No number of repeats makes a narrowly selected suite representative of all WH3.
 
 ## Acceptance and maintenance
@@ -447,7 +447,7 @@ Permanent admission is an alternative; released claims depend on the recorded ve
 
 Owner reply 9 tentatively expects rechecks after game updates. The exact triggers and
 procedure remain open. This proposed lifecycle rests on JUDGEMENT
-`docs/twwarhammer3/scenario-guidelines.md` Validation lifecycle; it is not an implemented
+`docs/archive/scenario-guidelines.md` Validation lifecycle; it is not an implemented
 `status` enum or automated gate. For the first two scenarios, use the human-demonstration
 route and settle readiness with the owner before advancing, rather than silently applying
 the earlier mandatory public-interface witness proposal.
@@ -480,21 +480,21 @@ A new scorer or detector needs its own validation; keep raw records and old-vers
 
 ## Research basis
 
-These are WH3 adaptations of the [collected research](benchmark-references.md), not claims
+These are WH3 adaptations of the [collected research](../twwarhammer3/benchmark-references.md), not claims
 that another benchmark verifies ours. The existing profiles name pinned code entry points;
 recheck upstream before reusing code. The collection's [robot-team review](robot-team-research.md#evaluation-that-tests-the-intended-behavior)
-and [evaluation guide](evaluation-guidelines.md#sources) supply further controls, measurement
+and [evaluation guide](../twwarhammer3/evaluation-guidelines.md#sources) supply further controls, measurement
 and uncertainty references.
 
 | Reference | Design used here | Transfer limit |
 |---|---|---|
-| [BEHAVIOR](benchmark-references/behavior.md), [task definitions](https://behavior.stanford.edu/behavior_components/behavior_tasks.html) | Specify initial conditions and goals separately; sample and preserve concrete valid instances | Logical predicates and valid placements alone do not prove a WH3 battle can be won |
-| [CARLA](benchmark-references/carla.md), [ScenarioRunner](https://github.com/carla-simulator/scenario_runner) | Explicit situations, triggers and event criteria; retain outcome-relevant events | Scripted traffic and stepped execution differ from native enemy AI and persistent live orders |
-| [SMACv2](https://arxiv.org/abs/2212.07489), [code profile](benchmark-references/smacv2.md) | Challenge feedback claims with fixed schedules; constrain variation in rosters and starts | Its results concern StarCraft policies, not WH3; unseen samples from one distribution are not new-distribution transfer |
+| [BEHAVIOR](../twwarhammer3/benchmark-references/behavior.md), [task definitions](https://behavior.stanford.edu/behavior_components/behavior_tasks.html) | Specify initial conditions and goals separately; sample and preserve concrete valid instances | Logical predicates and valid placements alone do not prove a WH3 battle can be won |
+| [CARLA](../twwarhammer3/benchmark-references/carla.md), [ScenarioRunner](https://github.com/carla-simulator/scenario_runner) | Explicit situations, triggers and event criteria; retain outcome-relevant events | Scripted traffic and stepped execution differ from native enemy AI and persistent live orders |
+| [SMACv2](https://arxiv.org/abs/2212.07489), [code profile](../twwarhammer3/benchmark-references/smacv2.md) | Challenge feedback claims with fixed schedules; constrain variation in rosters and starts | Its results concern StarCraft policies, not WH3; unseen samples from one distribution are not new-distribution transfer |
 | [CheckList](https://aclanthology.org/2020.acl-main.442/) | Capability matrix, simple functional cases, invariance and directional-change checks | An NLP method; WH3 directional predictions and physical equivalences require independent evidence |
 | [Procgen](https://arxiv.org/abs/1912.01588) | Separate familiar-instance performance from evaluation on unseen generated instances | Procedural diversity alone guarantees neither feasibility nor tactical relevance |
-| [RoCoBench](benchmark-references/rocobench.md), [paper](https://arxiv.org/abs/2307.04738) | Different capabilities, action dependencies and continuing support | Robot tasks/planning do not reproduce WH3 combat, hidden opponents or inference during live execution |
-| [MultiAgentBench](benchmark-references/multiagentbench.md), [paper](https://aclanthology.org/2025.acl-long.421/) | Explicit roles and separate outcome/process evidence | Judged coordination is not causal evidence; its inspected graph loop is sequential |
+| [RoCoBench](../twwarhammer3/benchmark-references/rocobench.md), [paper](https://arxiv.org/abs/2307.04738) | Different capabilities, action dependencies and continuing support | Robot tasks/planning do not reproduce WH3 combat, hidden opponents or inference during live execution |
+| [MultiAgentBench](../twwarhammer3/benchmark-references/multiagentbench.md), [paper](https://aclanthology.org/2025.acl-long.421/) | Explicit roles and separate outcome/process evidence | Judged coordination is not causal evidence; its inspected graph loop is sequential |
 
 ## Choices for owner review
 

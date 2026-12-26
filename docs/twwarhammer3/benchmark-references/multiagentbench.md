@@ -27,11 +27,11 @@ These are connections to our existing questions, not changes to the evaluation p
 
 | Existing WH3 question | What this reference contributes |
 |---|---|
-| [One controller versus independent unit-group owners](../multi-agent-plan.md#1-questions-and-claims) | Explicit agent roles and relationships make division of control inspectable. Keep the same army, information and total resources when comparing architectures. |
-| [Which team structure to use](../team-structures.md#3-the-structures) | Named communication topologies provide concrete comparison arms. A communication graph alone does not establish independent or concurrent action authority. |
-| [Whether messages help](../multi-agent-plan.md#communication) | Logged exchanges can connect proposed coordination to subsequent actions. The existing message-removal comparison would test benefit; a judge rating fluent dialogue cannot establish it. |
+| [One controller versus independent unit-group owners](../../archive/multi-agent-plan.md#1-questions-and-claims) | Explicit agent roles and relationships make division of control inspectable. Keep the same army, information and total resources when comparing architectures. |
+| [Which team structure to use](../../archive/team-structures.md#3-the-structures) | Named communication topologies provide concrete comparison arms. A communication graph alone does not establish independent or concurrent action authority. |
+| [Whether messages help](../../archive/multi-agent-plan.md#communication) | Logged exchanges can connect proposed coordination to subsequent actions. The existing message-removal comparison would test benefit; a judge rating fluent dialogue cannot establish it. |
 | [Engine outcome and battle diagnostics](../benchmark.md#outcome-and-score) | Separate final success from intermediate coordination. For our cavalry advantage, a documented holding action followed by a cavalry attack could be a diagnostic; requiring that manoeuvre would change the benchmark. |
-| [Later cooperation and competition](../multi-agent-plan.md#3-environments-and-agent-boundaries) | Bargaining and Werewolf connect to negotiation, alliances and private information in the campaign idea. They do not establish real-time battle competence. |
+| [Later cooperation and competition](../../archive/multi-agent-plan.md#3-environments-and-agent-boundaries) | Bargaining and Werewolf connect to negotiation, alliances and private information in the campaign idea. They do not establish real-time battle competence. |
 
 ## Code to consult
 
@@ -48,7 +48,7 @@ Inspected 2026-11-02 at
 ## Limits that affect reuse
 
 The inspected `Engine.graph_coordinate` calls `agent.act` sequentially within iterations.
-That schedule is not our [live-1x contract](../multi-agent-plan.md#4-the-battle-execution-contract),
+That schedule is not our [live-1x contract](../../archive/multi-agent-plan.md#4-the-battle-execution-contract),
 where a ready teammate must act while another is still thinking. Borrowing its orchestration
 would change what latency and parallelism mean in WH3.
 

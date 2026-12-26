@@ -4,7 +4,7 @@ Inspected 2026-11-03 for the [scenario catalogue](boris-scenarios.md). Excerpts 
 supporting passages; they do not establish live recruitability, tactical effectiveness or
 current competitive rankings. The armies and experimental contrasts are original proposals.
 This research used the former patch 9.0.4/Steam build 25961564 pin; the
-[current runtime pin](integration.md#pins) is recorded separately. No game was launched for this research.
+[current runtime pin](../twwarhammer3/integration.md#pins) is recorded separately. No game was launched for this research.
 
 ## Ownership and army content
 
@@ -18,7 +18,7 @@ This research used the former patch 9.0.4/Steam build 25961564 pin; the
 | [The Hunter and the Beast](https://store.steampowered.com/app/1074320/), 2019 | “War Wagon (Mortar)” | Official product list for Archers, Huntsmen and wagons. It is not permission to recruit them with Boris alone |
 | [SEGA Thrones of Decay release](https://www.gamespress.com/THRONES-OF-DECAY-IS-OUT-NOW-FOR-TOTAL-WAR-WARHAMMER-III), 2024-04-30 | “Steam Tank Volley Gun, Nuln Ironsides, Hochland Long Rifles” | Publisher's press release hosted by Games Press. Distinguishes Elspeth's paid units from ordinary Steam Tanks and Handgunners; separately describes the free Gold Wizard |
 
-The [second-account note](gcp-client-setup.md#3-your-steam-session) is local evidence of
+The [second-account note](../twwarhammer3/gcp-client-setup.md#3-your-steam-session) is local evidence of
 Swordsmen/Spearmen recruitability, not evidence for all units in the catalogue. The older
 statement that the second account owned the full base roster was superseded by the owner's
 clarification in [owner-direction.md](../owner-direction.md). No local primary-account
@@ -54,14 +54,14 @@ Inspected at the catalogue's base revision `e449032`:
   when supplied; an optional field is not guaranteed reliable evidence in every battle.
 * [team.py](../../src/twwarhammer3/controllers/team.py), `TeamPolicy`, `project` and `ModelTeam`:
   two members, type-based ownership, limited ally state and the fixed model partition.
-  [Implementation notes](multi-agent-implementation.md) record the lack of explicit messages
+  [Implementation notes](../twwarhammer3/multi-agent-implementation.md) record the lack of explicit messages
   and the team path's injected-delay restriction.
-* [battle-types.md](battle-types.md): existing example map names/keys and the missing siege
+* [battle-types.md](../twwarhammer3/battle-types.md): existing example map names/keys and the missing siege
   entry orders. Previous mode examples do not establish these new roster recipes.
-* [benchmark-initial.md](benchmark-initial.md): engine timer versus wall-clock caps.
-  [benchmark.md](benchmark.md) and [tactics-evaluation.md](tactics-evaluation.md) govern
+* [benchmark-initial.md](../twwarhammer3/benchmark-initial.md): engine timer versus wall-clock caps.
+  [benchmark.md](../twwarhammer3/benchmark.md) and [tactics-evaluation.md](tactics-evaluation.md) govern
   information boundaries, outcomes and distinction between execution and useful tactics.
-* [SMACv2 profile](benchmark-references/smacv2.md): reuse its inspected research-repo files,
+* [SMACv2 profile](../twwarhammer3/benchmark-references/smacv2.md): reuse its inspected research-repo files,
   `distributions.py` and `wrapper.py` at `577ab5a`, for declared start/composition variation.
   This research does not rerun StarCraft experiments or import their sampling counts,
   hidden-state access, fixed-step clock or timeout semantics.

@@ -5,7 +5,7 @@ Read this index, then the relevant profile for construction details, evaluation 
 pinned GitHub entry points.
 
 For the current battle and its evaluation, see the
-[benchmark definition](benchmark.md) and [implementation plan](benchmark-implementation.md).
+[benchmark definition](benchmark.md) and [implementation plan](../archive/benchmark-implementation.md).
 
 | Benchmark | How tasks are made | What it measures | Read it for |
 |---|---|---|---|
@@ -17,7 +17,7 @@ For the current battle and its evaluation, see the
 | [Terminal-Bench](benchmark-references/terminal-bench.md) | Contributed terminal tasks, one folder each, reviewed against a rubric | Share of trials whose grader passes | How a benchmark repository organises tasks, their checks, versions and result records |
 
 Source inspection: 2026-11-01; MultiAgentBench added 2026-11-02; RoCoBench added 2026-11-04; Terminal-Bench added 2026-11-15. This is research, not a reproduction of their results or a
-verification of WH3. The [definition](benchmark.md) and [owner interview](benchmark-implementation.md#owner-interview-one-land-battle)
+verification of WH3. The [definition](benchmark.md) and [owner interview](../archive/benchmark-implementation.md#owner-interview-one-land-battle)
 still govern the choices awaiting the owner. No scenario, score or check is adopted here.
 
 Each profile names the source revision and relevant functions. Recheck upstream before
@@ -43,7 +43,7 @@ bound the analogy; game success establishes no real-world competence. The curren
 
 ## Design lessons to discuss
 
-The [scenario guidelines](scenario-guidelines.md) turn these lessons into proposed coverage,
+The [scenario guidelines](../archive/scenario-guidelines.md) turn these lessons into proposed coverage,
 witness and validity procedures, with marked decisions for review. They also draw on
 [CheckList](https://aclanthology.org/2020.acl-main.442/) and
 [Procgen](https://arxiv.org/abs/1912.01588) for behavioral tests and reserved instances.
@@ -68,7 +68,7 @@ the benchmark's pending definition, scores and verification methods remain with 
 
 ## Decisions this research helps frame
 
-The [existing interview](benchmark-implementation.md#owner-interview-one-land-battle) holds
+The [existing interview](../archive/benchmark-implementation.md#owner-interview-one-land-battle) holds
 the decisions these references help frame:
 
 - Which situations should the suite cover?
@@ -76,7 +76,7 @@ the decisions these references help frame:
 - Which variations will be reserved from tuning?
 - Are we comparing complete controllers or models inside one fixed controller?
 
-After those choices, use the existing [implementation phases](benchmark-implementation.md#phases).
+After those choices, use the existing [implementation phases](../archive/benchmark-implementation.md#phases).
 This research does not select a new paid experiment or a sample count.
 
 ## Make cooperation inspectable before scoring it

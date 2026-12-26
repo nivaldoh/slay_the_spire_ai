@@ -29,7 +29,7 @@ on 2026-11-09 as answers to owner question 1
 until the owner picks one. The owner's choices are collected in
 [decisions for owner review](#decisions-for-owner-review).
 
-The page follows the [scenario guidelines](scenario-guidelines.md), the
+The page follows the [scenario guidelines](../archive/scenario-guidelines.md), the
 [evaluation guidelines](evaluation-guidelines.md) and the [benchmark contract](benchmark.md):
 fixed armies, public structured observations, permitted orders, every engine win counts, and
 automated play runs unpaused at 1x. It applies the rules that Claude's 2026-11-08 review of the
@@ -171,7 +171,7 @@ timer or rank change the difficulty; every reading of the battle rests on it.
 The declaration is `emp-chd-camp-v1` in
 [`scenarios/camp.json`](../../configs/twwarhammer3/scenarios/camp.json), `scenario_version` 1, split
 `development`, status `candidate` (`prototype_not_admitted` until 2026-11-15). In the fields of
-[the scenario specification](scenario-guidelines.md#the-scenario-specification):
+[the scenario specification](../archive/scenario-guidelines.md#the-scenario-specification):
 
 | Field | This battle |
 |---|---|

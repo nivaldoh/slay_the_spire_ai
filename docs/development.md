@@ -2,14 +2,13 @@
 
 Read only the sections needed for the task, as routed by [AGENTS.md](../AGENTS.md).
 These are the implementation and command details moved from that file on 2026-11-09;
-the rules still apply. For Spire or shared code affecting it, also read
-[Spire guidance](spire/AGENTS.md). For cloud work, read [cloud.md](cloud.md).
+the rules still apply. For a direct Spire request, read [Spire guidance](spire/AGENTS.md). For cloud work, read [cloud.md](cloud.md).
 
 ## Layout
 
 ```
 src/gameai/        Game-neutral code both games import; it never imports a game package:
-                   transport, budgets, datasets, provenance, local models, Windows ownership
+                   transport, budgets, datasets, provenance, Windows ownership
 src/twwarhammer3/  WH3 custom battles; module map in docs/twwarhammer3/README.md (Code map)
 src/spire/         Slay the Spire; its map is in docs/spire/AGENTS.md
 configs/           Per-game prompts, scenarios and experiment declarations
@@ -34,13 +33,13 @@ namespace (no `tests/__init__.py`): every test file name is unique across `tests
 
 ```bash
 uv sync --locked
-uv run --locked python scripts/check.py   # before each commit: Ruff, whole offline suite, warnings
+uv run --locked python scripts/check.py   # before each commit: Ruff, everyday offline suite, warnings
 uv run python -m twwarhammer3 doctor   # read-only: pins, preferences, running game
 git grep -n JUDGEMENT -- ':!AGENTS.md' ':!docs/judgement.md'   # marked judgement calls awaiting the owner
 ```
 
 More: the WH3 [README](twwarhammer3/README.md#commands) (digest, stats, watch, report, export, spend,
-card, checkpoints, RL); [posttraining](posttraining.md); [tests](../tests/README.md) (extras).
+card); [posttraining](posttraining.md); [tests](../tests/README.md) (extras).
 - `twwarhammer3 play`, `launch`, `worker` without `--attach`, the `rl` phases `checkpoint`,
   `audit` and `confirm`, `python -m twwarhammer3.battle.manual_demo record`,
   `scripts/wh3_queue.py` and the six `check_wh3_*.py` checkers (except `--recount`) run a real
@@ -58,7 +57,7 @@ card, checkpoints, RL); [posttraining](posttraining.md); [tests](../tests/README
   (owner, 2026-10-25): a checkpoint restore may rebuild the battle faster than 1x before
   its handover; from the handover on, 1x.
   Owner, 2026-11-04: only the owner may pause while manually demonstrating scenario winnability
-  ([plan](twwarhammer3/scenario-guidelines.md#winnability-evidence)); never an agent or policy.
+  ([plan](archive/scenario-guidelines.md#winnability-evidence)); never an agent or policy.
 
 ## Architecture
 

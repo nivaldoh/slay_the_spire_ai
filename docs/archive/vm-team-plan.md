@@ -3,28 +3,28 @@
 Draft, 2026-11-03, Claude, from read-only research (`runs/vm-team-plan-20261103/`, seven readers,
 three drafts, four reviewers). S1 ran in a shorter form on 2026-11-03 (below) and the owner set
 decisions 5-7 and 9, while decisions 1-4 stay open; nothing here is verified, and this page starts
-no game, VM or spending. It orders the remaining [native multiplayer](native-multiplayer.md)
+no game, VM or spending. It orders the remaining [native multiplayer](../twwarhammer3/native-multiplayer.md)
 steps for your PC and one GCP VM. Labels: checked (read or run on 2026-11-03), read (from a doc), secondary (third
 party), inferred.
 
 2026-11-03 evening: S1 ran in a shorter form (identical mods first, no vanilla lobby;
-[log](log.md#2026-11-03-first-native-multiplayer-battles-pc-and-gcp-vm)). The next steps
-are planned in [mp-next-steps.md](mp-next-steps.md).
+[log](../twwarhammer3/log.md#2026-11-03-first-native-multiplayer-battles-pc-and-gcp-vm)). The next steps
+are planned in [mp-next-steps.md](../twwarhammer3/mp-next-steps.md).
 
 Owner clarification, 2026-11-05: the restricted rosters and no-lord fixtures in this plan
 apply to multiplayer battles on the VM. General local evals can consider any faction and
 lords, including model teams sharing one client. Do not carry these VM constraints into
-the [scenario guidelines](scenario-guidelines.md) or [Cannae candidate](cannae-eval.md).
+the [scenario guidelines](scenario-guidelines.md) or [Cannae candidate](../twwarhammer3/cannae-eval.md).
 
 ## End state
 
-At one frozen revision on the [pinned build](integration.md#pins), one WSL coordinator runs a
+At one frozen revision on the [pinned build](../twwarhammer3/integration.md#pins), one WSL coordinator runs a
 private native custom Land battle. Client A (your PC, main account) and client B (the VM, second
 account) each hold one player army in alliance 1 against one built-in AI army. Each army is moved by
 its own move-only script through its own worker. A's army moves left and B's moves right, and both
 screens and both workers' readings show it; holding back B's script does not stop A; the battle runs
 unpaused at 1x to the same engine ending on both clients, with no desync
-([step 9](native-multiplayer.md#9-expand-to-native-allied-armies-then-four-clients)). Then the same
+([step 9](../twwarhammer3/native-multiplayer.md#9-expand-to-native-allied-armies-then-four-clients)). Then the same
 again with host and armies swapped. Lobbies are made by hand.
 
 Not included: model agents, halt, attack, step 7's authority and visibility checks, 2v2, lobby
@@ -52,7 +52,7 @@ no step 7. A model demo, step 7 or a split army changes S2 and the session count
    choice). "Update on launch only until S2 ends" → a hotfix cannot leave A and B on different
    builds mid-plan. "Leave it" → a hotfix blocks every worker hello and lobby until the next re-pin.
 3. **Coordinator exception and PC game windows.** None is granted yet
-   ([step 1](native-multiplayer.md#1-agree-the-first-implementationcheck-slice)). Example: "In S1 and
+   ([step 1](../twwarhammer3/native-multiplayer.md#1-agree-the-first-implementationcheck-slice)). Example: "In S1 and
    S2, one session runs one owned worker per host plus coordinators that own no game, and nothing
    else runs on either host; PC windows of 45 min for O2 and 3 h each for S1 and S2" → every step
    can run. "No" → S1 can only do the vanilla lobby by hand. On the PC, only WSL controllers run
@@ -62,7 +62,7 @@ no step 7. A model demo, step 7 or a split army changes S2 and the session count
    so the startup movies play again (~131 s: `integration.md`, Packs and loading; read).
 5. **Cloud money: set.** You allowed $10 for now and asked to keep costs low (2026-11-03; read
    here as a new allowance from $0). S1 (≤2.75 h, ≤$3.75) and S2 (≤3 h, ≤$3.39) at the $1.131/h
-   quote ([costs](gcp-client-setup.md#costs)), each with $1 held back (rests on JUDGEMENT
+   quote ([costs](../twwarhammer3/gcp-client-setup.md#costs)), each with $1 held back (rests on JUDGEMENT
    `scripts/wh3_gcp.py` Reserve), total ≤$9.14. Still yours: keeping S1's disk ≤24 h for S2, as
    you directed for the retry ([owner directions](../owner-direction.md), 2026-11-03; read). Then S2 must start
    within 21 h of S1's creation, and a failed S1 deletes the disk. If that zone has no free L4 by
@@ -82,7 +82,7 @@ no step 7. A model demo, step 7 or a split army changes S2 and the session count
 7. **Lobby: friends-only, by invite.** The two Steam accounts are already friends (you, 2026-11-03).
    No public lobby (step 8; `runs/twwarhammer3/native-multiplayer/lobby-static-audit.md`; read).
    How WH3 handles the invite is unknown (`references.md`, ISteamMatchmaking).
-8. **Worker link (S2 only)** ([plan](native-multiplayer.md#proposed-worker-connection)). "Tailscale"
+8. **Worker link (S2 only)** ([plan](../twwarhammer3/native-multiplayer.md#proposed-worker-connection)). "Tailscale"
    → needs an account. "Reverse SSH forward (`-N -R` with keepalive) inside the pilot's IAP tunnel
    (`session-20261102b/remote.py`; checked)" → no account, untested; IAP closes connections idle
    for 1 h ([IAP](https://docs.cloud.google.com/iap/docs/using-tcp-forwarding); secondary).
@@ -118,7 +118,7 @@ installs the same mod pack, mod list and startup-skip movie pack on any host
 Options, best first:
 1. **Identical files on both**: same revision, mod pack, mod list, movie pack and build. The only
    route we control.
-2. **Both vanilla**: the [step 3](native-multiplayer.md#3-prove-ordinary-native-multiplayer-before-the-mod)
+2. **Both vanilla**: the [step 3](../twwarhammer3/native-multiplayer.md#3-prove-ordinary-native-multiplayer-before-the-mod)
    baseline, no team control.
 3. **Mixed** (your case): one join attempt shows the game's answer; no use for the team itself.
 4. **The game's own mod route** (CA launcher profile or a Workshop item): no source says it is
@@ -134,7 +134,7 @@ Cheapest test that decides it: O2 ($0) shows which version fields our files chan
 lobby decides admission, so S1 tries vanilla, then mixed, then identical. (A second PC with WH3
 would do the same at $0.) If identical is refused while vanilla joins: save the message, both
 version lines and the parity readback; the Lua route stops there, and the choices are option 4, the
-native order queue ([step 6](native-multiplayer.md#6-if-necessary-trace-one-bounded-alternative)) or
+native order queue ([step 6](../twwarhammer3/native-multiplayer.md#6-if-necessary-trace-one-bounded-alternative)) or
 staying with single-client teams ([§9 D](multi-agent-plan.md#d-single-client-steps)). If even
 vanilla fails: spend 10 minutes on checks, save the logs, end the session.
 
@@ -218,11 +218,11 @@ link delay from B's moves but adds a policy host; S2's timing evidence rests on 
 
 **S2. Paid: host check, link, team battles** (≤3 h). Written for a kept disk that was deleted on
 2026-11-05 with no snapshot, so this session needs a fresh install and a new estimate
-([next steps](mp-next-steps.md)). Needs S1's exits, O4, an agreed card and the
+([next steps](../twwarhammer3/mp-next-steps.md)). Needs S1's exits, O4, an agreed card and the
 kept disk. Money: ≤3 h × $1.131 = $3.39. You: about 80 min, maybe Steam Guard again (inferred); PC
 game about 1.5 h.
 1. Create the VM on the kept disk, copy O4's archive, read the build back.
-2. With A's game closed, the [agreed host check](gcp-client-setup.md#5-one-client-test) on B (25
+2. With A's game closed, the [agreed host check](../twwarhammer3/gcp-client-setup.md#5-one-client-test) on B (25
    min; you may click Start Battle). Keep RDP reconnects few: NVIDIA known issue
    [3583766](https://docs.nvidia.com/vgpu/20.0/known-issues/bug-3583766-multiple-rdp-reconnections-use-all-frame-buffer.html)
    reports GPU memory running out after repeated reconnects on Server 2022 (checked).

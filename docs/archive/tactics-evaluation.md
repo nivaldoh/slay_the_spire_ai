@@ -1,7 +1,7 @@
 # Evaluating tactics in WH3
 
-Companion to the [tactics catalogue](tactics-reference.md). These are proposed study designs,
-not implemented scenarios or agreed checks. They preserve the [benchmark definition](benchmark.md):
+Companion to the [tactics catalogue](../twwarhammer3/tactics-reference.md). These are proposed study designs,
+not implemented scenarios or agreed checks. They preserve the [benchmark definition](../twwarhammer3/benchmark.md):
 fixed armies and deployment, engine outcomes, public policy inputs and unpaused 1x play.
 The owner's [2026-11-01 plan directions](benchmark-implementation.md#owner-directions-2026-11-01)
 tentatively favour health as the main score, reduced by low morale and more strongly by
@@ -26,15 +26,15 @@ their results and avoid supplying the tactic's answer in the battle prompt.
 
 ## Lessons from the benchmark references
 
-The existing [reference index](benchmark-references.md) supplies the design foundation.
+The existing [reference index](../twwarhammer3/benchmark-references.md) supplies the design foundation.
 Its proposals remain proposals here; this page rests on JUDGEMENT
 `docs/twwarhammer3/benchmark-references.md` Transfer proposals.
 
 | Reference | Concrete use in a tactics study | Transfer limit |
 |---|---|---|
-| [BEHAVIOR](benchmark-references/behavior.md) | Describe goals independently of a preferred solution; separate a situation's specification from its realised initial state. “Preserve the guns and win” allows several tactics | Goal predicates need WH3-specific measurement; preservation is an additional diagnostic unless adopted as a task objective |
-| [CARLA](benchmark-references/carla.md) | Specify a trigger, such as an attacker approaching the rear line, and record subsequent events. Examine incentives before combining diagnostics into a score | Routing, friendly losses and time cannot inherit driving penalties or CARLA's aggregation formula |
-| [SMACv2](benchmark-references/smacv2.md) | Vary roster roles and starts within constrained families; compare feedback-driven play with fixed timed plans | WH3 uses persistent unit orders and real inference delay, not synchronised simulator steps |
+| [BEHAVIOR](../twwarhammer3/benchmark-references/behavior.md) | Describe goals independently of a preferred solution; separate a situation's specification from its realised initial state. “Preserve the guns and win” allows several tactics | Goal predicates need WH3-specific measurement; preservation is an additional diagnostic unless adopted as a task objective |
+| [CARLA](../twwarhammer3/benchmark-references/carla.md) | Specify a trigger, such as an attacker approaching the rear line, and record subsequent events. Examine incentives before combining diagnostics into a score | Routing, friendly losses and time cannot inherit driving penalties or CARLA's aggregation formula |
+| [SMACv2](../twwarhammer3/benchmark-references/smacv2.md) | Vary roster roles and starts within constrained families; compare feedback-driven play with fixed timed plans | WH3 uses persistent unit orders and real inference delay, not synchronised simulator steps |
 
 For implementation after approval, consult the pinned files in those profiles:
 BEHAVIOR task predicates and sampling, CARLA ScenarioRunner criteria and Leaderboard
@@ -173,7 +173,7 @@ claims depend on the selected families and sampling unit. The owner sets the act
 
 Identical seeds or starting screenshots do not establish identical engine randomness.
 Rematches share a launch; do not treat them as independent fresh battles. Restored starts
-can help compare nearby decisions only within the [checkpoint check's coverage](checkpoints.md#limits).
+can help compare nearby decisions only within the [checkpoint check's coverage](../twwarhammer3/checkpoints.md#limits).
 Exact equality beyond that coverage needs its own repeatable check; new modes, spells,
 summons and resources must not inherit a Land restore claim automatically.
 
@@ -186,7 +186,7 @@ effort are separate factors; changing several cannot isolate “reasoning speed�
 
 Use engine battle time for tactical durations and retain observation basis, application
 time and effect time where measurable. An acknowledgement time is not a contact time.
-Record Windows-clock speed evidence and the known [WSL clock limits](integration.md#clocks-measured-2026-10-28).
+Record Windows-clock speed evidence and the known [WSL clock limits](../twwarhammer3/integration.md#clocks-measured-2026-10-28).
 Different controllers' observation traces may have different temporal coverage; a detector
 must report gaps, and independently sampled evaluation histories require recorder work.
 

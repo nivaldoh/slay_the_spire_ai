@@ -5,8 +5,12 @@ are the proposed guidance on writing tests, with reference projects. `spire/` ho
 Spire decision and protocol tests and their shared message builders. The remaining Spire
 tests still use the older `combat/`, `engine/`, `fullrun/`, `language/`, `openweight/`, `ppo/`
 and `fixtures/` directories. `gameai/` is shared; `twwarhammer3/` belongs to **WH3**;
-the top-level `test_*.py` files cover the repo (links, rules, hooks, `check.py`, agent sync,
-the refusal sweep).
+`wh3_checkpoint/` tests battle checkpoints; the top-level `test_*.py` files cover the repo
+(links, rules, hooks, `check.py`, agent sync, the refusal sweep).
+
+Slay the Spire and battle checkpoints are legacy, so their tests are outside the ordinary suite.
+They run by name: [Spire](../docs/spire/AGENTS.md#legacy-status),
+[checkpoints](../docs/twwarhammer3/checkpoints.md).
 
 ## Running tests
 
@@ -15,7 +19,8 @@ From the repository root:
 ```bash
 mkdir -p runs/test-scratch
 
-# Ordinary suite, including Lua 5.1 and image checks; no game or paid model calls.
+# Ordinary suite, including Lua 5.1 and image checks; no game or paid model calls. Which folders
+# it covers is `testpaths` in pyproject.toml.
 uv run --locked pytest -ra --basetemp=runs/test-scratch/default
 
 # Select a feature, or inspect which tests the current environment discovers.
@@ -113,9 +118,6 @@ instructions and existing game-window permissions before running a live check.
 | [fullrun_support.py](fullrun/fullrun_support.py), [conftest.py](fullrun/conftest.py) | Shared full-run messages and a simple policy; the `harness` fixture supplies queued game messages and records sent commands. It replaces game processes and bridge I/O only when a test requests it. |
 | [check_wh3_army_setup.py](twwarhammer3/check_wh3_army_setup.py) | Launches WH3 to save, change, restart and reload armies; compares roster, ranks and settings. `--integration` adds refusal/reserve checks and restores settings. Changed lobby settings surviving shutdown is only observed. [Orchestration tests](twwarhammer3/test_wh3_army_check.py) exercise startup guards and restoration without launching a game. |
 | [check_wh3_team.py](twwarhammer3/team/check_wh3_team.py) | Launches four scripted-team diagnostics, delaying each member in turn; checks movement, timing and cleanup. `--recount EXISTING_OUTPUT` reads only; `--recount-output NEW_CHECKS.json` saves a separate verdict with checker/input hashes and refuses overwrite. [Recount tests](twwarhammer3/team/test_wh3_team_recount.py) cover file preservation, not live movement. No model-team strength claim. |
-| [check_wh3_checkpoint.py](wh3_checkpoint/check_wh3_checkpoint.py) | Launches WH3 four times: a source battle saved at tick 1200, two restores with the same later orders and one with a changed order; compares every tick's native checksum and Lua readings (the agreed check, [checkpoints.md](../docs/twwarhammer3/checkpoints.md)). `--recount EXISTING_OUTPUT` re-scores saved evidence. [Pass-rule tests](wh3_checkpoint/test_wh3_checkpoint.py) show it fails on one wrong tick, one wrong reading or a changed restore that does not diverge. Custom land battle; historical raw-reading passes cover build 25961564. Owner extended the live-value rule on 2026-11-03: numeric morale/speed must match; cached panels remain diagnostics ([regressions](wh3_checkpoint/test_wh3_land_live_values.py)). |
-| [check_wh3_checkpoint_siege.py](wh3_checkpoint/check_wh3_checkpoint_siege.py) | Fifteen launches: three siege cases, four saved states, two identical restores and a changed-order control per state. Requires actual spell effect/expiry, living mixed units, ladder climbing, gate states, equipment counts, construction, supplies and ownership. Live numeric readings compare exactly; cached infocard stats remain separate diagnostics by the owner's agreement. [Fixtures and witness regressions](wh3_checkpoint/checkpoint_siege/) support the check. Scripted ownership changes do not establish normal capturing; speed getters do not establish fatigue-adjusted effective speed. |
-| [check_wh3_restored_episode.py](wh3_checkpoint/check_wh3_restored_episode.py) | Launches WH3 seven times, about 35 minutes, no paid model calls: a restored battle runs to its engine ending, an order handed to the mod at an exact tick applies and is attributed, and identical attempts match. `--recount OUTPUT` reads saved evidence only; `--resume` continues an interrupted output and can launch. Agreed 2026-10-26 ([agreed-checks.md](../docs/agreed-checks.md)); launches and pass rules rest on JUDGEMENT `tests/wh3_checkpoint/check_wh3_restored_episode.py` stage1_check. |
 | [graph/check_wh3_graph.py](twwarhammer3/graph/check_wh3_graph.py) | Launches WH3 for the graph effect check, fresh at 1x and $0: a no-order control, a move, then contact and charge. `--recount OUTPUT` reads saved evidence without launching. Geometry and wall limits rest on JUDGEMENT `tests/twwarhammer3/graph/check_wh3_graph.py` Probe bounds. |
 | [check_wh3_report_browser.cjs](twwarhammer3/check_wh3_report_browser.cjs) | Uses Playwright/Chromium to exercise the offline benchmark report. Needs a separate browser installation and input reports or recorded jobs. It is an existing check, not part of the default suite. |
 | [check_wh3_suite_comparison_browser.cjs](twwarhammer3/check_wh3_suite_comparison_browser.cjs) | Proposed offline suite comparison check: recorded units/paths, sample times, separate battles, shared scale and layout/pair switching. Needs Playwright, report HTML/JSON and the original recordings; scope rests on JUDGEMENT? Comparison check coverage in that file. |
@@ -130,8 +132,17 @@ instructions and existing game-window permissions before running a live check.
 | [wh3_fixtures.py](twwarhammer3/wh3_fixtures.py), [wh3_lua.py](twwarhammer3/wh3_lua.py) | Reusable inputs, API/mailbox substitutes and a Lua 5.1 loader. `FakeMailbox` feeds a sequence without real file polling or sequence filtering. The loader executes selected production definitions, not the whole game environment. |
 | [team/wh3_team_fixtures.py](twwarhammer3/team/wh3_team_fixtures.py) | Scripted members, a controlled worker pool and inputs shared by the team tests. |
 
-The [CI workflow](../.github/workflows/check.yml) keeps the ordinary `check` job and adds
-separate CPU jobs for the locked `train` and `llm` extras. Each imports its dependencies
-before running the same gate, so missing packages fail instead of silently skipping tests.
+Legacy live checkers of [battle checkpoints](../docs/twwarhammer3/checkpoints.md), kept and not run:
+
+| File | Purpose |
+|---|---|
+| [check_wh3_checkpoint.py](wh3_checkpoint/check_wh3_checkpoint.py) | Launches WH3 four times: a source battle saved at tick 1200, two restores with the same later orders and one with a changed order; compares every tick's native checksum and Lua readings (the agreed check, [checkpoints.md](../docs/twwarhammer3/checkpoints.md)). `--recount EXISTING_OUTPUT` re-scores saved evidence. [Pass-rule tests](wh3_checkpoint/test_wh3_checkpoint.py) show it fails on one wrong tick, one wrong reading or a changed restore that does not diverge. Custom land battle; historical raw-reading passes cover build 25961564. Owner extended the live-value rule on 2026-11-03: numeric morale/speed must match; cached panels remain diagnostics ([regressions](wh3_checkpoint/test_wh3_land_live_values.py)). |
+| [check_wh3_checkpoint_siege.py](wh3_checkpoint/check_wh3_checkpoint_siege.py) | Fifteen launches: three siege cases, four saved states, two identical restores and a changed-order control per state. Requires actual spell effect/expiry, living mixed units, ladder climbing, gate states, equipment counts, construction, supplies and ownership. Live numeric readings compare exactly; cached infocard stats remain separate diagnostics by the owner's agreement. [Fixtures and witness regressions](wh3_checkpoint/checkpoint_siege/) support the check. Scripted ownership changes do not establish normal capturing; speed getters do not establish fatigue-adjusted effective speed. |
+| [check_wh3_restored_episode.py](wh3_checkpoint/check_wh3_restored_episode.py) | Launches WH3 seven times, about 35 minutes, no paid model calls: a restored battle runs to its engine ending, an order handed to the mod at an exact tick applies and is attributed, and identical attempts match. `--recount OUTPUT` reads saved evidence only; `--resume` continues an interrupted output and can launch. Agreed 2026-10-26 ([agreed-checks.md](../docs/agreed-checks.md)); launches and pass rules rest on JUDGEMENT `tests/wh3_checkpoint/check_wh3_restored_episode.py` stage1_check. |
+
+The [CI workflow](../.github/workflows/check.yml) runs the ordinary `check` job on pushes and pull
+requests. Two CPU jobs, for the locked `train` and `llm` extras, start by hand and run pytest over all
+of `tests/`. Each imports its dependencies first, so missing packages fail instead of silently
+skipping tests.
 These jobs hide CUDA and disable network model loading and Windows opt-ins. They test
 CPU components; GPU, Windows and live-game checks still need their own procedures.

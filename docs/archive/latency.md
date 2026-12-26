@@ -4,7 +4,7 @@ The plan for the owner's WH3 notes of 2026-10-18 (evening, [owner-direction.md](
 measure the gap between knowing a tactic and executing it in a battle that never waits, borrow
 from robotics, and find harnesses and a fine-tuning path that close the gap. Research checks
 remain proposals and gameplay findings unverified ([hard rule](../../AGENTS.md#verification-hard-rule)).
-History and counts are in the [log](log.md#2026-10-18-latency-program-plan-only); local evidence
+History and counts are in the [log](2026-10/log.md#2026-10-18-latency-program-plan-only); local evidence
 in `runs/twwarhammer3/calibration/latency-review-20261018/`.
 
 ## The question
@@ -15,7 +15,7 @@ primary score. Battles never pause (AGENTS.md), so the plan measured knowledge o
 open-loop probes, retired below) and latency tolerance with scripted references. Offline
 knowledge answers remain diagnostics;
 they do not independently identify the cause of a live loss. The
-[current benchmark definition](benchmark.md#comparison)
+[current benchmark definition](../twwarhammer3/benchmark.md#comparison)
 separates those claims.
 
 ## What the evidence shows so far
@@ -31,18 +31,18 @@ offline probes per model-mode; all post hoc:
   replies), and the register's order age omits calls that never applied.
 - The prompt already states the last delay; telling a model 12 s instead of 1 s changed nothing
   detectable offline (10 paired tests).
-- 2026-10-19 round ([log](log.md#2026-10-19-overnight-round-at-b36-c1-finished-p2-cells-p5a)):
+- 2026-10-19 round ([log](2026-10/log.md#2026-10-19-overnight-round-at-b36-c1-finished-p2-cells-p5a)):
   the witness won 4 of 4 at 2 s added age / 2 s decision interval, and 0 of 5 at 5 s / 5 s.
   GLM-5.3 low stated the tactic in 10 of 10 battles and won 1, with median order age 2.1 s.
   GLM ordered a pull-out in 37 of 43 engagements and re-attacked 12-14 of them before leaving
   melee, by whether a queued later-batch attack counts (the witness never): the 2026-10-19
-  [second pass](log.md#2026-10-19-benchmark-verifiability-second-pass-harness-b39) read 12 of
+  [second pass](2026-10/log.md#2026-10-19-benchmark-verifiability-second-pass-harness-b39) read 12 of
   those re-attacks as decided at 2-29 m centre distance while the melee flag still read on
   (it clears at a median of about 30 m), an interface gap rather than a commitment failure,
   and read the witness's own slow-cell losses as a withdrawal stall ending near the map edge,
   so the tolerance curve reads as the recipe's. Unverified (10 battles, one night, one
   backend).
-- 2026-10-19 evening ([b40 log](log.md#2026-10-19-witness-v2-and-prompt-v21-harness-b40)):
+- 2026-10-19 evening ([b40 log](2026-10/log.md#2026-10-19-witness-v2-and-prompt-v21-harness-b40)):
   witness v2 (one fixed 150 m withdrawal with the charge queued behind it) won 4 of 5 at
   5 s / 5 s and 4 of 5 at 8 s / 8 s, where v1 had won 2 of 8 and 0 of 4. This shows a
   more robust recipe at those configured settings, not a 13 s reaction deadline or a
@@ -132,7 +132,7 @@ WH3 does not establish novelty merely by running during inference.
 
 Rung 5 is the design the owner remembers: a "ChatGPT 6 Astra Pro" answer pasted on 2026-10-13
 ("a slow, thoughtful commander above fast, persistent controllers"), never committed; only
-`commander` was built ([designs not built](controllers.md#designs-not-built-yet)). Before rungs
+`commander` was built ([designs not built](../twwarhammer3/controllers.md#designs-not-built-yet)). Before rungs
 3-5 compare models, the commander prompt must drop "a withdrawal only delays defeat" and orders
 need an origin tag so the signature credits the model, not the executor.
 
@@ -153,7 +153,7 @@ inputs can measure latency without a game, but cannot establish policy performan
 | Stage | Question | n | Cost | Game h |
 |---|---|---|---|---|
 | P1 | foil and witness rates on fresh launches (`c1` plans 05-20, as evidence) | done 2026-10-19 | $0 | 3 |
-| P2 | the tactic's latency tolerance (sweeps) | done: 5 cells, 19 launches; the curve was `SnapHitAndRun`'s: witness v2 (b40, 13 launches) won 4 of 5 at both 5/5 and 8/8 ([log](log.md#2026-10-19-witness-v2-and-prompt-v21-harness-b40)) | $0 | 5.5 |
+| P2 | the tactic's latency tolerance (sweeps) | done: 5 cells, 19 launches; the curve was `SnapHitAndRun`'s: witness v2 (b40, 13 launches) won 4 of 5 at both 5/5 and 8/8 ([log](2026-10/log.md#2026-10-19-witness-v2-and-prompt-v21-harness-b40)) | $0 | 5.5 |
 | P3, P4 | pins hold; offline knowledge per mode | done | $2.19 | 0 |
 | P5 | closed-loop wins under the rule, Kimi K3 low and high, GLM-5.3 low, Qwen3.6 none | P5a done (GLM, Qwen: 15); Kimi left | $1.78 so far | 2 |
 

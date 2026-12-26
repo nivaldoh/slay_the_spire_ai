@@ -29,7 +29,7 @@ every robot's action; a central motion planner then produces their trajectories 
 
 ## Similarities to WH3
 
-These are our analogies, using the existing [agent boundaries](../multi-agent-plan.md#3-environments-and-agent-boundaries).
+These are our analogies, using the existing [agent boundaries](../../archive/multi-agent-plan.md#3-environments-and-agent-boundaries).
 
 | Coordination problem | Single-army team | Multi-army team |
 |---|---|---|
@@ -50,7 +50,7 @@ information, so that comparison does not isolate the benefit of communication.
 These measures distinguish task completion from planning effort; they do not measure
 WH3 battle-time responsiveness ([paper §5.1](https://arxiv.org/pdf/2307.04738v1)).
 
-The simulator plans before advancing execution. WH3 runs [unpaused at 1x](../multi-agent-plan.md#4-the-battle-execution-contract):
+The simulator plans before advancing execution. WH3 runs [unpaused at 1x](../../archive/multi-agent-plan.md#4-the-battle-execution-contract):
 orders persist, observations age, and one agent must act while another thinks. RoCo's
 simulation uses accurate state descriptions and cooperative tasks; WH3 adds hidden
 enemies, opponents, casualties and morale. The paper's physical demonstration pairs a

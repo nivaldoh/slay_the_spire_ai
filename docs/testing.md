@@ -6,7 +6,7 @@ mistake would make the check fail. This guide covers the software around both ga
 whether a controller or benchmark supports a research claim.
 
 **Draft for owner review, 2026-10-23.** The review's findings and cleanup evidence are in the
-[WH3 log](twwarhammer3/log.md#2026-10-23-testing-review-findings-moved-from-testingmd-on-2026-10-29).
+[WH3 log](archive/2026-10/log.md#2026-10-23-testing-review-findings-moved-from-testingmd-on-2026-10-29).
 The recommendations below do not add agreed
 verification methods or change benchmark rules. The existing
 [verification rule](../AGENTS.md#verification-hard-rule) still decides what may be called

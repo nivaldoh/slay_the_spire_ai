@@ -19,7 +19,7 @@ The Cannae entries below retain the selectors used at their recorded revisions. 
 checkout, use `twwarhammer3.scenarios.cannae` for the Cannae policies and
 `twwarhammer3.controllers.evade:Evade` for Evade. Army, graph and team checkers now import
 their source scope from `twwarhammer3.scope`. The earlier checker digests and passes refer to
-the earlier revisions. The [implementation notes](restructure-plan.md#implementation-notes)
+the earlier revisions. The [implementation notes](archive/restructure-plan.md#implementation-notes)
 record the replacement checks for owner review.
 
 - WH3 Cannae fixed rule on harder B (agreed 2026-11-05, owner: "Accept rows 3 and 4, win stands (Recommended)"):

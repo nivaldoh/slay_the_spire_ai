@@ -9,7 +9,7 @@ usage.cost. Reasoning efforts are per model, each accepted by one live schema ca
 from the catalogue's supported_efforts. A model whose catalogue entry lists none is on/off:
 "none" and "medium" (OpenRouter's level for reasoning enabled). Anthropic's prices and
 efforts are from its pricing and effort pages, read 2026-10-31; each effort was accepted by
-one live schema call that day (docs/twwarhammer3/log.md, Anthropic provider added).
+one live schema call that day (docs/archive/2026-10/log.md, Anthropic provider added).
 """
 
 from dataclasses import dataclass
@@ -66,7 +66,7 @@ ANTHROPIC_WORKSPACE_ENV = "GAMEAI_ANTHROPIC_WORKSPACE_ID"
 # Per-model request fields, sent and recorded with every request. Qwen3.6-35B-A3B is the
 # open-weight model to fine-tune: its baseline runs at fp8 or better (its cheapest endpoint
 # is fp4) with the catalogue's default sampling made explicit.
-# Failure rates differ by backend (docs/twwarhammer3/log.md, queue C), so each compared
+# Failure rates differ by backend (docs/archive/2026-10/log.md, queue C), so each compared
 # model is served by one backend with no fallback: the endpoints checked live on 2026-10-18
 # (latency.md P3). Step 5 preview is unpinned.
 # JUDGEMENT: Backend pins — assistant under delegation, b36 (2026-10-19; flagged by Claude,

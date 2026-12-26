@@ -1,6 +1,6 @@
 # WH3 team structures: who commands which units
 
-Status 2026-10-27: the [starting-set screen](log.md#2026-10-22-the-starting-set-screen)
+Status 2026-10-27: the [starting-set screen](2026-10/log.md#2026-10-22-the-starting-set-screen)
 parked the rank-5 line this page plans on, and the owner made team work a later arm on the
 Land Battle benchmark ([direction](../owner-direction.md)). The stages wait for that
 battle's first team-vs-single result; costs and the card below refer to the parked line.
@@ -12,7 +12,7 @@ more, and find what is worth visualizing about how an LLM team behaves. This pag
 the options, what each would cost and answer, the code each needs, the views, and a staged
 sequence. Nothing here is verified or scheduled, and no spending is adopted. The [evaluation
 plan](multi-agent-plan.md) sets the rules every comparison follows; the [implementation
-page](multi-agent-implementation.md) describes the team code. Working notes, drafts and the
+page](../twwarhammer3/multi-agent-implementation.md) describes the team code. Working notes, drafts and the
 $0 prototypes behind the numbers: `runs/twwarhammer3/team-structures-20261021/`.
 
 Costs below are for GLM-5.3 low on the rank-5 line (`emp-line-grn-raid-xp5`, 7 Empire units

@@ -1,9 +1,9 @@
 # Context loading for Codex and Claude Code
 
 The shared startup instructions route each goal to its required sections. Detailed game
-commands and implementation conventions live in [development.md](development.md); current
-work stays in [state.md](state.md). This page is the audit record, not extra startup reading.
-Owner request: [2026-11-09](owner-direction.md). Baseline: `2a560d3`.
+commands and implementation conventions live in [development.md](../development.md); current
+work stays in [state.md](../state.md). This page is the audit record, not extra startup reading.
+Owner request: [2026-11-09](../owner-direction.md). Baseline: `2a560d3`.
 
 ## What loads and when
 
@@ -57,7 +57,7 @@ JUDGEMENT?: Context routing — Codex, 2026-11-09, under the owner's optimizatio
 hard constraints at root and route implementation details by task. Loading every section
 up front is the alternative; retrieval and byte comparisons rest on this choice.
 
-The [reading table](workflow.md#start-here) now covers status questions, research, approved
+The [reading table](../workflow.md#start-here) now covers status questions, research, approved
 actions, source changes and live-job conflicts. Search headings or a distinctive topic;
 read the smallest section that supplies the required rule and its dependencies. A new goal
 should not reload a whole guidance file already present in context. A resumed goal checks
@@ -79,7 +79,7 @@ Card, raw checks, preservation map, independent review and handoff:
 `runs/context-loading-20261109/`. Existing link and agent-sync checks cover file relationships,
 not whether a model obeys the routes. No agreed method establishes session efficiency yet.
 
-The existing [Context comparison proposal](workflow.md#session-context-improvements) stays
+The existing [Context comparison proposal](workflow-proposals.md#session-context-improvements) stays
 unagreed. For a future comparison, hold each tool's version, model, configuration, working
 directory and prompt fixed; use fresh sessions for both revisions. Use sibling or isolated
 checkouts for that comparison: a worktree nested inside main can inherit main's ancestor

@@ -12,9 +12,9 @@ rules about information, provenance, failures and uncertainty remain relevant pr
 `cards.battles`, `verdict()` or `card NAME` describes that code as it was at the tag, and a
 proposal that builds on it would first need it restored or rebuilt.
 
-For the owner's 2026-11-04 replies, use [scenario-guidelines.md](scenario-guidelines.md):
+For the owner's 2026-11-04 replies, use [scenario-guidelines.md](../archive/scenario-guidelines.md):
 two scenarios developed sequentially and tentative owner-manual winnability evidence with
-owner-only pause. Automated controllers remain at unpaused 1x. [Judge research](tactic-judges.md)
+owner-only pause. Automated controllers remain at unpaused 1x. [Judge research](../archive/tactic-judges.md)
 extends the proposed evidence options; it adopts no method or score. Historical card rules
 below do not become gates on the new scenarios.
 
@@ -29,11 +29,11 @@ what the records show it did. It is useful when it lets someone make a named dec
 check why. These rules cover designing, running, scoring and reporting one, for us when
 planning a study and for an outside researcher deciding whether to trust a result. The
 benchmark is defined in [benchmark.md](benchmark.md), the cards in
-[tactic-cards.md](tactic-cards.md), the commands in [benchmark-run.md](benchmark-run.md).
+[tactic-cards.md](../archive/tactic-cards.md), the commands in [benchmark-run.md](benchmark-run.md).
 
 **Status (guidance revised 2026-10-21; reader/test audit 2026-10-23).** Proposals except
 where an owner decision is explicitly dated. The audit is in
-[the testing guide](log.md#wh3-evaluations-and-tests-2026-10-23).
+[the testing guide](../archive/2026-10/log.md#wh3-evaluations-and-tests-2026-10-23).
 Proposals here add no verification method. Under the
 [hard rule](../../AGENTS.md#verification-hard-rule), a check counts only once the owner
 agrees it and it passes at a named revision; [agreed-checks.md](../agreed-checks.md) records those methods. Most rules end
@@ -75,8 +75,8 @@ controller; [README](README.md#terms) defines labels such as `v21`
 |---|---|
 | controller | Everything between an observation and an order: model and served backend, reasoning effort, reply token cap, prompt, memory, executor or skills, re-asks, salvage (keeping the valid orders of a partly invalid reply), retries and timeouts |
 | harness | The benchmark's own code around the controller (play loop, mailbox, Lua mod, scorers). `bN` labels a repository revision and can also change controllers (b40 brought witness v2 and prompt v21). The register's column named `harness` is instead the `-vN-` number from the job name, blank when the name has none (most `bench-*` jobs) |
-| card | A small frozen battle built around one tactical choice, with a success rule, a witness and foils ([fields](tactic-cards.md#a-card)) |
-| contact win | An engine-reported win before the timer ([score](tactic-cards.md#score)) |
+| card | A small frozen battle built around one tactical choice, with a success rule, a witness and foils ([fields](../archive/tactic-cards.md#a-card)) |
+| contact win | An engine-reported win before the timer ([score](../archive/tactic-cards.md#score)) |
 | witness | A disclosed controller, usually a script, showing the card can be won at a named added age and decision interval |
 | foil, floor | A simple working controller testing a shortcut; floors are naive scripts that should lose, such as `hold` and `attack_nearest` |
 | signature | A code check that the tactic was tried or happened; the chariot's, cycles v1, counts melee engagements other than the last in which a move order was applied |
@@ -163,7 +163,7 @@ Each reasoning mode is its own controller (owner, 2026-10-16). Without a told ar
 ## 2. Build cards that test one choice
 
 Historical tactic-card guidance. The new Land Battle scenario need not require a named
-tactic or defeat every simple baseline; use its [release route](benchmark-implementation.md#phases).
+tactic or defeat every simple baseline; use its [release route](../archive/benchmark-implementation.md#phases).
 
 ### 2.1 Write down the choice, and cover each tactic from both sides
 
@@ -235,7 +235,7 @@ seeing them.
 ### 2.5 Audit each card against known flaws
 
 Before admission, answer each of tactic-cards.md's [design
-rules](tactic-cards.md#design-rules-from-s1-s11) with evidence or "not checked", and check
+rules](../archive/tactic-cards.md#design-rules-from-s1-s11) with evidence or "not checked", and check
 that the start, difficulty and unit size match the declaration, that abandoning the
 protected unit cannot win, and that the prompt and scorer agree. Label each surprising
 screening result a card defect, harness fault, controller failure or unknown. When
@@ -431,7 +431,7 @@ left melee or got a charge bonus. Before a signature, milestone or "foil execute
 backs a claim, run an agreed live check following a known order to its observed effect,
 including an accepted order the game then blocks.
 
-- *Check:* manual first (benchmark.md's [correctness row](benchmark-implementation.md#correctness-checks-to-agree)).
+- *Check:* manual first (benchmark.md's [correctness row](../archive/benchmark-implementation.md#correctness-checks-to-agree)).
 
 ## 5. Score every planned trial
 
@@ -465,7 +465,7 @@ An observed engine result is stored once and never overwritten. Every trial with
 gets a single rule from a frozen table, applied alike to every arm. A slow or crashing
 controller is not an infrastructure exclusion, and an unknown cause stays unknown until
 investigated with controller names hidden. "Today" meant the code of 2026-10-23 and
-[tactic-cards.md](tactic-cards.md#score): the column describes the card rule, deleted on
+[tactic-cards.md](../archive/tactic-cards.md#score): the column describes the card rule, deleted on
 2026-11-15. What the benchmark readers count now is in
 [benchmark.md](benchmark.md#outcome-and-score).
 
@@ -823,7 +823,7 @@ disposition; every controller version run on final cards; per-card results with 
 timing and cost; how labels were made; the authorship and tuning records of
 [3.3](#33-record-who-tuned-on-what) and who reviewed outcomes; limits (a bought game,
 patches, hosted models, no seeds, few cards); and related work on the
-[five closest-work points](benchmark-implementation.md#related-research). One bundle step
+[five closest-work points](../archive/benchmark-implementation.md#related-research). One bundle step
 builds public evidence: indexed files only, no game files or credentials, no model text from
 providers the owner has not cleared, policy-visible fields marked, and a failure on
 identifying data. Check the publisher's screenshot policy before sharing stills.
@@ -836,7 +836,7 @@ identifying data. Check the publisher's screenshot policy before sharing stills.
 None exists for the first release. Recommended: no LLM-derived label in a reported score.
 
 Update, 2026-11-04: the owner asked to research tactic detection with an LLM judge. The
-[new proposal](tactic-judges.md) considers structured records and visual sequences, expanding
+[new proposal](../archive/tactic-judges.md) considers structured records and visual sequences, expanding
 the earlier text-only proposal in 10.1. It keeps occurrence, benefit and engine outcome
 separate. Sections 10.2–10.5 supply candidate safeguards, not newly approved procedures,
 sample counts or score rules; the first scenario's actual validation method remains open.
@@ -1050,4 +1050,4 @@ admission rules and engine-based scoring still apply.
 | [BALROG](https://arxiv.org/html/2411.13543), [VideoGameBench](https://arxiv.org/html/2505.18134), [TextStarCraft II](https://arxiv.org/html/2312.11865v3), [LLM-PySC2](https://arxiv.org/html/2411.05348v2), [Real-Time Reasoning Agents](https://arxiv.org/html/2511.04898v1) | How game benchmarks handle pausing, seeds and timeouts | Most pause, count tokens as time or seed; VideoGameBench's main setting runs live |
 | [tinyBenchmarks](https://arxiv.org/html/2402.14992v1), [Dataset Cartography](https://arxiv.org/html/2009.10795v2) | Why subset selection and label-noise filters do not apply | Need many models or a classifier |
 
-Project research that changed the design: [benchmark.md](benchmark-implementation.md#related-research).
+Project research that changed the design: [benchmark.md](../archive/benchmark-implementation.md#related-research).

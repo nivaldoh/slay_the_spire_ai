@@ -1,6 +1,6 @@
 # Robot team research plan
 
-Status 2026-10-27: the [starting-set screen](log.md#2026-10-22-the-starting-set-screen)
+Status 2026-10-27: the [starting-set screen](2026-10/log.md#2026-10-22-the-starting-set-screen)
 parked the Empire line this plan starts from; the page is kept for its evidence.
 
 Updated 2026-10-21. **Can a controller keep an army working when one unit can no longer
@@ -220,7 +220,7 @@ Halberdiers and Handgunners. Its proposed handover is simple: one slave unit hol
 halberds while the ogres reach the guns, then the reserve replaces the routing screen.
 It remains deferred in favor of Empire data.
 
-The [earlier pilot](log.md#2026-10-18-tactic-cards-harness-b28-to-b30-and-the-overnight-checks)
+The [earlier pilot](2026-10/log.md#2026-10-18-tactic-cards-harness-b28-to-b30-and-the-overnight-checks)
 recorded `SlaveTarpit` winning 3/4, and hold and nearest-attack each losing one.
 `SlaveTarpit` sends both slave units together; those wins do not demonstrate a useful
 reserve. The ogres might also bypass the halberds without any screen. If this candidate

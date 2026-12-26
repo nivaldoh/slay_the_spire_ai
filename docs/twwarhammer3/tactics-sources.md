@@ -1,7 +1,7 @@
 # Sources for WH3 tactics research
 
 Source inspection: 2026-11-01. [Catalogue](tactics-reference.md) ·
-[Evaluation designs](tactics-evaluation.md). Short excerpts below identify the supporting
+[Evaluation designs](../archive/tactics-evaluation.md). Short excerpts below identify the supporting
 passage, not tactical effectiveness in our game. The catalogue's recipes, matchup choices
 and experimental contrasts are hypotheses inferred from these foundations.
 
@@ -46,7 +46,7 @@ no claim that a unit-by-unit database audit or live mechanics test was performed
 - [benchmark-references.md](benchmark-references.md) and its BEHAVIOR, CARLA and SMACv2
   profiles: inspected source revisions, task construction and evaluation lessons.
   This research reuses those profiles; it does not reproduce their experiments.
-- [tactic-cards.md](tactic-cards.md): historical screens and their failure cases; especially
+- [tactic-cards.md](../archive/tactic-cards.md): historical screens and their failure cases; especially
   automated skirmishing, substitutes for the intended tactic and escort-only success.
   Those cards' admission rules do not replace the current general benchmark definition.
 - [battle-types.md](battle-types.md) and [integration.md](integration.md): recorded mode

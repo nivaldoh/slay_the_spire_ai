@@ -9,7 +9,7 @@ toward the benchmark ([benchmark.md](benchmark.md)). Each slice:
 
 Engine facts: [integration.md](integration.md#battle-types-probed-2026-10-14). History and
 the per-job results:
-[log.md](log.md#2026-10-14-battle-types-llm-v15-and-commander-v3-overnight).
+[log.md](../archive/2026-10/log.md#2026-10-14-battle-types-llm-v15-and-commander-v3-overnight).
 
 ## The scenarios
 
@@ -117,7 +117,7 @@ leave unavailable fields blank.
 
 One battle per type and controller (`attack_nearest`, `probe_abilities` on the types
 with supplies, Luna `llm` v15, Luna `commander` v3); the tables are in
-[log.md](log.md#2026-10-14-battle-types-llm-v15-and-commander-v3-overnight). One battle per
+[log.md](../archive/2026-10/log.md#2026-10-14-battle-types-llm-v15-and-commander-v3-overnight). One battle per
 cell separates no controllers, but every slice ran end to end:
 - every type set up unattended and ended on an engine result, apart from one policy
   failure (fixed in `9f08da8`) and one ambush standoff cut by the job's episode timeout;
@@ -160,7 +160,7 @@ each set up and ended on an engine result; they are in log.md.
 On 2026-10-15 the owner prioritized variety: more visibly different armies and objectives,
 with 2-3 exploratory battles total per new scenario and deeper testing later. Items 1, 2
 and 4 below were done in b11-b12 ([b11
-log](log.md#2026-10-15-harness-b11-common-measures-and-one-report),
+log](../archive/2026-10/log.md#2026-10-15-harness-b11-common-measures-and-one-report),
 [below](#distinct-scenario-tranche-2026-10-16)); the rest remain candidates. Current next
 steps are in [state.md](../state.md).
 
@@ -210,7 +210,7 @@ planned distributed-control question. The exact declarations
 are in `configs/twwarhammer3/scenarios/` (those still kept, in `retired.json`); the
 [design audit](benchmark.md#scenario-design) separates questions from map/faction variants.
 Live evidence and remaining limitations are in the
-[b12 log](log.md#2026-10-16-harness-b12-and-distinct-scenario-families).
+[b12 log](../archive/2026-10/log.md#2026-10-16-harness-b12-and-distinct-scenario-families).
 
 Declared initial survival pools are explicit and checked by multiplicity, because the lobby sorts
 them by unit class. The hidden lobby timer is ignored only when the selected mode disables

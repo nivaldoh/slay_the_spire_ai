@@ -440,5 +440,5 @@ Next settle the partition/local view and abstract communication profile, then th
 battle dependencies and deciding procedures. Implement and check transport/projection
 offline before any live construction check; demonstrate feasible action windows before a
 model comparison. No check is added to [agreed checks](../agreed-checks.md) until agreed.
-This third design preserves the [scenario guidelines](scenario-guidelines.md) and the
+This third design preserves the [scenario guidelines](../archive/scenario-guidelines.md) and the
 owner's simpler-then-complex progression; it does not restart stopped support-timing work.

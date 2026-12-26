@@ -31,7 +31,7 @@ Knowing the famous solution supplies a starting idea; executing and revising it 
 an independent opponent could still be difficult. Whether this particular WH3 adaptation
 actually requires those capabilities must be established in development.
 
-This follows the [scenario guidelines](scenario-guidelines.md) and
+This follows the [scenario guidelines](../archive/scenario-guidelines.md) and
 [benchmark contract](benchmark.md). The owner stopped the earlier
 [support-timing investigation](support-timing.md#stopped-comparison-and-next-steps);
 this is a separate proposal, not a scheduled replacement or a continuation of that test.
@@ -350,7 +350,7 @@ against (246.6, -175) on A v1. The v1 declarations stay. Nothing about difficult
 
 ### Proposed deciding checks, 2026-11-05
 
-Where each candidate stands against the [claim table](scenario-guidelines.md#claims-and-eligibility),
+Where each candidate stands against the [claim table](../archive/scenario-guidelines.md#claims-and-eligibility),
 then a proposed check for each next claim. The owner accepted rows 3 and 4 on 2026-11-05, with a win
 that lacks a committed reserve regiment standing as a win labelled an incomplete route; both are in
 [agreed checks](../agreed-checks.md). Rows 1, 2 and 5 stay proposals. Evidence and counts:
@@ -376,7 +376,7 @@ accept or change. Other rules change what each candidate may claim; every label 
 | 4 | Shortcuts | `emp-envelopment-a-v2` with Hold and Evade; B3 outside/south/2 with Evade; air with Evade; `emp-envelopment-c-silent-v2` with `cannae-local-rush.json`; one launch each | Reported only; no pass rule | A win is recorded as a win and narrows that candidate's label. A timer win by Evade means the task can be passed without fighting; a change of task needs the owner and a checked scorer. A loss by Evade shows only that this Evade failed |
 | 5 | C capture | The next C model battle; the three scripted C jobs answered every poll, so they cannot show this | No member input, send or router row without its global frame | Each member input, send and router row has its frame. It says nothing about coordination |
 
-The first decision statements, in the [specification form](scenario-guidelines.md#the-scenario-specification).
+The first decision statements, in the [specification form](../archive/scenario-guidelines.md#the-scenario-specification).
 Each is a prediction that no check above tests yet; the cue rests on saved battles in A and B, and
 has not yet occurred in C.
 
@@ -581,7 +581,7 @@ records. Additional private engine measurements for validation must remain inacc
 to policies and must declare their visibility/coverage limits.
 
 An LLM/VLM judge is an optional annotation assistant under the
-[judge proposal](tactic-judges.md), not the authority for outcome or causation. Compare its
+[judge proposal](../archive/tactic-judges.md), not the authority for outcome or causation. Compare its
 labels with independently annotated true, false and ambiguous sequences, conceal controller
 identity, and test persuasive but false action narratives. No judge model is selected.
 

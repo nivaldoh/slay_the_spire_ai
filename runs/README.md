@@ -74,6 +74,11 @@ runs/
                       pages citing them rest on
 ```
 
+Removed on 2026-12-26 by `runs/cleanup-20261226/cleanup.py` (`applied.log` beside it lists each item):
+73 clones of public repositories (`runs/restructure-plan-20261115/final/review/reference-clones.tsv`
+has the address and commit of each), one derived Slay the Spire export (`logprobs.jsonl`) and a copy of
+`game.jar`. No trace, ledger, result or manifest was touched.
+
 New tracks get their own folder: `runs/<track>/<job>` for Slay the Spire,
 `runs/<game>/<track>/<job>` for other games. A job directory holds what its runner wrote:
 `manifest.json` with the source revision, file fingerprints and configuration;

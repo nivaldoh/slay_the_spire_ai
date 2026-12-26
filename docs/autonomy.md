@@ -1,218 +1,54 @@
 # Working while the owner is away
 
-What Claude Code and Codex may do alone when the owner cannot review or decide. The
-[standing work menu](#standing-work) and small interviews were agreed on 2026-10-28.
-The other general rules below remain the 2026-10-21 proposal unless separately agreed.
-The [overnight plan](twwarhammer3/log.md#2026-10-28-overnight-the-saved-plan-moved-from-autonomymd-on-2026-10-29) ran on 2026-10-28
-(02:39-04:35; [report](twwarhammer3/log.md#2026-10-28-overnight-restore-pauses-were-wsl-clock-steps-land-check-passes-at-dcb8b5a)).
-[AGENTS.md](../AGENTS.md) still applies. The [owner's direction](owner-direction.md) is to
-reduce their bottleneck through objective, testable work, without accumulating errors or
-unused features. Success is a useful finished change or evidence that makes an existing
-decision easier. Time occupied, tests added and branches produced are not success measures.
-
-## When it applies
-
-*Proposed 2026-10-21; the term "long autonomous runs" is the owner's (2026-10-28).*
-
-- The standing menu applies to future requests for autonomous progress. Once the remaining
-  general rules are accepted, tasks within them need no further yes. Until then, use existing
-  authorization for offline work; saving a plan does not activate a run or the whole proposal.
-- **Long autonomous runs** (owner, 2026-10-28; formerly "overnight runs"): a long window of
-  autonomous work while the owner is away, by day or by night. Game time still follows
-  [game time](#game-time) and needs a free PC.
-- **Busy**, or no clear game window: offline work only; the owner may be using the PC.
-- **Away**: the owner gives a return time and frees the PC, subject to [game time](#game-time).
-  At the cutoff or an owner message, stop game work through the existing stop procedure
-  unless they explicitly keep the window open. A status question does not cancel authorized
-  offline work. New directions supersede conflicting work.
-- The [limits](#limits) are shared across agents and sessions. A new day, message or session
-  does not clear pending review. Check `git worktree list`, [Active work](state.md#active-work)
-  and live process handles before claiming a task or the game; an old status line alone
-  proves neither idle nor running. A task's claim is its worktree and branch
-  ([several sessions](workflow.md#several-sessions-at-once)), the game's is Active work; one
-  writer per task.
-
-## The test
-
-*Proposed 2026-10-21.*
-
-Classify by the action's effects, including the code it calls, not its filename.
-
-1. **Stop that action** if it exceeds authorization: spending or game time, new external
-   writes, profile changes, achievements, deleting evidence, re-pinning, changing/resetting
-   ledgers or credit, or making anything public (including pushes). An allowed game plan
-   includes the existing documented pack/mod-list/startup writes and normal ledger appends
-   within its cap; it does not authorize new side effects. Campaign access has a separate gate.
-2. **Respect harness refusals** and pending permission requests. Use the required approval
-   route; never rephrase, switch tools or edit instructions to evade a refusal. Record it
-   once and continue independent work. These guidelines do not change sandbox permissions
-   ([Codex permission controls](https://learn.chatgpt.com/docs/agent-approvals-security)).
-3. **Park adoption** if it changes benchmark meaning: scenarios, suites, scores, gates,
-   verdicts, failure rules, held-out sets, model prompts/observations, agreed check criteria,
-   benchmark definitions, historical register rows, or training/data/teacher use. The same
-   applies to a bug fix with those effects. Prepare the smallest comparison that could
-   settle the choice, with affected-row counts where relevant; preserve the original data.
-   Do not implement every alternative. Attach it to the existing inbox item, or add one.
-4. **Otherwise decide locally**, within the limits below: use the smallest implementation
-   and relevant check. Ordinary engineering choices need no ratification. Record a meaningful
-   default with its reason and undo step; put routine details in the commit message.
-
-## Choosing work
-
-*Proposed 2026-10-21.*
-
-First finish or stop running work safely ([stopping](twwarhammer3/benchmark-run.md#stopping)).
-Then prioritize work the owner named, evidence for the decision blocking the next milestone,
-and objective roadmap features useful across the unresolved choices. Inspect existing
-artifacts first. Prefer finishing or simplifying a draft over opening another line of work.
-
-Before starting, write the [brief](workflow.md#long-runs-while-the-owner-is-away), adding
-what the task unblocks and what already exists. Reuse a command or test before adding one.
-A new script or abstraction needs a named consumer in the current plan.
-If work is useful only after an owner choice, limit it to the cheapest discriminating probe.
-
-At the bound, keep the result, narrow the task, or park it with the reason. Repeat a scan,
-experiment or review only for changed inputs or a specific unanswered question. A negative
-result can finish a task. If no permitted next step will change a decision or finish useful
-work, leave one resume condition and stop; do not fill time with more audits, research,
-documentation, speculative features or a workflow framework. No new doc pages or public CI.
+The [standing menu](#standing-work) and small interviews were agreed on 2026-10-28. The other sections
+are a proposal (2026-10-21, shortened 2026-12-26). [AGENTS.md](../AGENTS.md) applies throughout.
 
 ## Standing work
 
-*Agreed 2026-10-28: the menu and small interviews.*
+Asked to make progress, pick one bounded task from this list, not all of it:
 
-Owner, 2026-10-28: consider all five areas when asked to make autonomous progress; select
-a bounded task for the window rather than trying to cover everything every night.
+- Thesis: a sourced comparison or an answered feasibility question in [directions](thesis/directions.md).
+- Decisions: accurate [JUDGEMENT markers](judgement.md); at most three questions at a time, each with
+  what happens now, the options, the recommendation and what each answer changes.
+- Correctness: a regression or a named gap ([testing](testing.md), [agreed checks](agreed-checks.md)).
+- Upkeep: simpler code, corrected references, a clean-up with its evidence kept.
+- Agent workflow: less repeated reading and fewer duplicated notes.
 
-| Area | Useful outcome and existing home |
-|---|---|
-| Thesis research | A source-backed research comparison or resolved feasibility uncertainty in the existing [directions](thesis/directions.md) and [papers](thesis/papers.md). Robotics and multi-agent work matter; the exact topic, RL/MARL, post-training and benchmark contribution remain open. |
-| Decisions | Accurate [JUDGEMENT markers](judgement.md) and small owner interviews about consequential choices, before implementation where possible. |
-| Correctness and tests | Evidence about important behavior, a meaningful regression or a stated verification gap; reuse [testing guidance](testing.md) and [agreed checks](agreed-checks.md). |
-| Code and repository upkeep | Simpler, readable code and organization; corrected stale references; justified cleanup proposals with preserved evidence. Compare how well-known research repos build benchmarks, evaluations, infrastructure, tests and workflows, and adopt the parts that fit (owner, 2026-10-28). |
-| Agent workflow | Less repeated context reading, duplicated notes, confusing handoffs and unnecessary tool work; keep only improvements whose benefit can be assessed. |
+A useful result is a finished change, or evidence that makes a waiting decision easier. When nothing
+allowed would do either, write one resume condition and stop.
 
-When the owner is available, ask at most three consequential questions at a time. Explain
-current behavior, evidence, alternatives, the recommendation and what each answer changes.
-Keep unanswered choices in the relevant page, with only the next decisions surfaced in
-[state](state.md#owner-decisions-waiting). Deferral does not settle a choice.
-
-Check old marker candidates against the code before copying them. Follow placement exceptions
-and preserve unresolved markers. Include relevant branches and untracked thesis drafts in a
-review: `git grep` alone misses the latter. The owner chose to keep thesis pages untracked.
-
-Use the existing pages, not another dashboard or decision registry. At handoff, assess useful
-work retained, corrections needed and review burden. Look for workflow improvements from
-observed friction; make small changes, and do not claim token savings without measurements.
-
-## Checks
-
-*Proposed 2026-10-21.* How checks are chosen, run and reported: the
-[hard rule](../AGENTS.md#verification-hard-rule) and [workflow.md](workflow.md#checks-in-layers).
-While away, also: feed no official score from a proposed check; let a passing component check
-permit further draft work only within the same bounded change and the behaviour it exercised;
-and stop at the first missing live readback, failed dependency or owner design choice instead
-of building on an assumed result.
-
-## Code and main
-
-*Proposed 2026-10-21.*
-
-- Runtime and experiment code stays on local, unpushed branches in worktrees outside
-  `/tmp`, with its tests. Check the actual command's source scope in AGENTS.md: first-combat
-  tools include `scripts/`. A diagnostic filename does not exempt experiment behavior.
-- `main` may receive small factual docs and independent offline checks outside the park
-  list, with whole diffs that are yours and relevant checks passing. No commits while a
-  queue runs or owns a frozen revision for an imminent start. WH3 `report` groups by full
-  source revision, so even docs commits can split later groups; prepare named batches
-  against one fixed revision. Do not rewrite historical revisions to combine them.
-- Before a launch, commit the Active work line with responsible agent, purpose and cutoff,
-  then freeze the plan at that revision. Other agents do not commit to that checkout until
-  its owner confirms the process ended. Draft elsewhere while it runs.
-- These guidelines, their AGENTS.md summary, agreed-check rows and queue stop logic are
-  not self-editable during an absence. `owner-direction.md` records owner words verbatim.
-
-## Game time
-
-*Proposed 2026-10-21.*
-
-Only while **away**, for plans the owner named for that window; agreed-check reruns; and
-`twwarhammer3 launch` + `menu` infrastructure probes with their check written first. Earlier
-stopped plans or unplayed arms need a new go-ahead. A proposal is not a named plan. Paid
-model screens and new battle questions need explicit scope and budget. Probes never use
-`play`/queues or produce benchmark register rows, scores or training inputs. Authorized play
-plans retain their normal evidence/register writes; historical corrections stay parked.
-
-Set the cutoff at least 60 minutes before return. `launch --timeout` and each play job's
-explicit `--run-timeout` must fit before it, allowing for preparation and shutdown. Queue
-`start_before` only prevents the next job: set it early enough that the longest remaining
-job plus preparation/shutdown fits. Do not launch if that bound is unknown or cannot fit;
-use the existing stop procedure if running work threatens the cutoff. Write to absolute
-paths in the main checkout's `runs/`; branch probes record their commit and pack sha256.
-For a multi-launch agreed check, budget the whole procedure including restoration. Its
-safe stop ends test phases and completes already-authorized restoration (which may launch
-again); an explicit immediate-shutdown request takes precedence, with unfinished restoration
-reported. Defer a check whose cleanup cannot fit the window or be safely interrupted.
-
-## WH3 campaign infrastructure
-
-*Proposed 2026-10-21, for the campaign infrastructure the owner suggested as safer work (2026-10-20).*
-
-The first two independent drafts are a save guard tested on synthetic files, then checks
-that mod scripts stay inert in a campaign unless the session asks. The guard compares a
-sha256 manifest of `save_games` and `preferences.script.txt` before/after: earlier files
-must be byte-identical. A newly appearing file is not proof of harness ownership. Cleanup
-requires an exact recorded harness-created path and authorization; unexpected files stay
-untouched. Do not automatically restore an owner file that changed.
-
-Before loading any campaign map (including the built-in campaign benchmark), the owner
-decides separately on harness saves and irreversible Steam achievements. Until then, stop
-at those offline drafts. Once authorized, proceed one live capability at a time: start,
-heartbeat/state readback, end turn, move, recruit, save/reload/compare, autoresolve, battle
-handoff. Each needs its own observed readback before the next depends on it.
-
-Use a faction with no owner saves, check cloud saves are off, never use "continue", change
-no campaign setting and skip no AI turn. Readbacks do not reach a policy. Campaign choice,
-policy information, turn-time rules and scoring stay owner decisions. Put measured options
-in the existing inbox and facts with evidence limits in [integration.md](twwarhammer3/integration.md).
+<a id="the-test"></a>
 
 ## Limits
 
-*Proposed 2026-10-21.*
+- **Stop and leave for the owner:** spending or game time not already authorized, new external writes,
+  publishing, profile or achievement changes, deleting evidence, re-pinning a build, changing a ledger,
+  loading a campaign map.
+- **Park, with the smallest comparison that would settle it:** anything that changes what a benchmark
+  means: scenarios, scores, gates, failure rules, held-out sets, prompts or observations a model reads,
+  agreed checks, register rows, training data.
+- **Decide yourself:** everything else. Put the default and how to undo it in the commit message.
+- At most three changes wait for the owner at once. Finish or drop one before starting a fourth.
+- Spending is $0 unless the owner names a cap. No training or heavy CPU/GPU work while a game runs or
+  the owner may be using the PC.
+- Never rephrase or switch tools to get around a refusal. Record it once and do other work.
 
-Defaults until review: **3 waiting changes**, each with one outcome the owner can accept or
-discard separately; at most 3 branches, 10 reported choices and 10 inbox items. One large
-campaign branch does not count as one change. Count carried-over drafts too; do not hide
-overflow in `runs/`, another agent or a catch-all question. At capacity, finish, correct or
-simplify existing work; do not start another change. Preserve rejected evidence and record
-why a draft was dropped. Branch capacity reopens when a change is accepted or discarded,
-not when its code is copied elsewhere. Do not exceed the remaining choice/inbox limits.
+<a id="when-it-applies"></a>
 
-Spending defaults to $0 per window unless the owner names a cap, within existing ledger
-caps and the shared allowance; count ledger/account use conservatively. No training, large
-copies or heavy CPU/GPU work while WH3 runs or the owner may be using the PC. Stop game work
-on unexpected closure, spend at a $0 cap, changed owner files, two consecutive failed
-launches, or WSL restart (no automatic resume). Report a new game build; it does not itself
-stop play and is never re-pinned alone (owner, 2026-10-18).
+## Game time
+
+Only while the owner is away and has freed the PC, and only for a plan the owner named for that window
+or a rerun of an [agreed check](agreed-checks.md). Every job's `--run-timeout`, including shutdown and
+any restore, must end at least 60 minutes before the owner returns. Stop on an unexpected close, a
+changed owner file, two failed launches in a row or a WSL restart. A message from the owner stops game
+work unless they say to go on. Say in [Active work](state.md#active-work) that the game is in use.
 
 ## On return
 
-*Proposed 2026-10-21; the handoff note's shape is in [workflow.md](workflow.md#long-runs-while-the-owner-is-away).*
+One report of at most 20 lines in the game's log: what finished, what is ready to merge, what was
+dropped and why, checks with their revision and counts, spending, and defaults with how to undo them.
+Questions go in the [review queue](review-queue.md#decisions). Silence approves nothing.
 
-- **One report**, at most 20 lines in the game's log, linking evidence instead of copying
-  it: completed outcomes, ready drafts, rejected approaches, checks with revision and n,
-  spend/game time if used, meaningful defaults with undo steps, and refusals. Separate
-  completed delegated work from proposals needing a decision; no blanket ratification.
-- **One inbox**, [Owner decisions waiting](state.md#owner-decisions-waiting), at most 10
-  items of at most 3 lines. Each gives the recommendation, relevant alternative, evidence
-  link, consequence of deferring, and exact scope of approval. Surface at most three that
-  unblock the most work. Keep the rest linked. Consolidate duplicates without losing the
-  owner's wording or unresolved choices; only their answer settles a decision.
-- For a ready code change, show its final diff, check evidence and remaining uncertainty
-  before asking to merge. For a check, agreement on its method is distinct from accepting
-  code or a benchmark conclusion. Silence approves nothing; partial answers release only
-  the relevant work.
-- Try this first on one offline batch within these limits. At review, assess useful work
-  retained, corrections/discards, remaining decisions and the owner's actual review effort.
-  Broaden delegation only by explicit agreement after that evidence; a tabletop review of
-  these rules cannot establish that the workflow reduces errors or review time in practice.
+<a id="wh3-campaign-infrastructure"></a>
+Campaign work stays offline until the owner has answered separately about harness saves and Steam
+achievements. The longer 2026-10-21 rules are in Git: `git show 201e06b:docs/autonomy.md`.

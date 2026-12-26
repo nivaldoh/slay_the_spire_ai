@@ -582,7 +582,7 @@ v10 remains untested.
 Owner goal (away): review the preparation for post-training, check data collection,
 prepare fine-tuning an open model with OpenRouter and run a minimal test in both games.
 The cross-game pipeline is on [posttraining.md](../../posttraining.md); the WH3 side is
-harness b24 ([WH3 log](../../twwarhammer3/log.md#2026-10-17-queue-e1-harness-b24-and-post-training-data-capture)).
+harness b24 ([WH3 log](../../archive/2026-10/log.md#2026-10-17-queue-e1-harness-b24-and-post-training-data-capture)).
 Prompts and scaffolding are unchanged (v10), but the trace format and the request change,
 on `main` at `87b370b`:
 - `spire play --provider openrouter` plays OpenRouter models against their own ledger,
@@ -649,7 +649,7 @@ local smoke fine-tune ran on the first.
 
 ## 2026-10-17: harness b26 data fixes and a Luna re-export (no scaffolding change)
 
-Shared with WH3 harness b26 ([WH3 log](../../twwarhammer3/log.md#2026-10-17-queue-e3-s5-and-s7-wins-harness-b26-and-wrap-up)):
+Shared with WH3 harness b26 ([WH3 log](../../archive/2026-10/log.md#2026-10-17-queue-e3-s5-and-s7-wins-harness-b26-and-wrap-up)):
 ten seeds, `HELDOUT01`-`HELDOUT10`, are reserved for evaluation and export as `held_out` in
 any spelling the game reads as the same seed (it maps O to 0 and ignores leading zeros);
 never play them in the tuning loop. A failed provider response is resent up to twice
@@ -661,7 +661,7 @@ are OpenAI outputs, which the dataset builder leaves out by default.
 
 ## 2026-10-18: runner changes for long model replies (no scaffolding change)
 
-Shared with WH3 harness b27 ([WH3 log](../../twwarhammer3/log.md#2026-10-18-harness-b27-cleanup-and-the-verification-rule)).
+Shared with WH3 harness b27 ([WH3 log](../../archive/2026-10/log.md#2026-10-18-harness-b27-cleanup-and-the-verification-rule)).
 The output cap is 16,000 tokens (was 4,000). The Windows relay keeps its timeout for the
 connection only, so a model may think longer than `--bridge-timeout` (300 s), which used to
 end the run; the supervisor still ends the relay with the game. A test now checks that the

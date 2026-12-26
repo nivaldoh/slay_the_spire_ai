@@ -159,7 +159,7 @@ NODE_PATH=~/.cache/wh3-playwright/node_modules node \
 `twwarhammer3 report` turns saved job directories into a text report, the collector's full
 JSON and an HTML page that opens offline and holds its own CSS, scripts, evidence and
 images. It runs no game and makes no API call. The page follows the owner's redesign brief
-([WH3_report_redesign_guide_for_Codex.md](WH3_report_redesign_guide_for_Codex.md)): watch
+([WH3_report_redesign_guide_for_Codex.md](../archive/WH3_report_redesign_guide_for_Codex.md)): watch
 the battle, understand the decisions, compare the results. The 2026-10-15 redesigns aim it
 at an AI researcher who knows nothing about the game and has a minute to spare: a paper
 report around one live replay, one score per commander rather than every attempt, three
@@ -167,7 +167,7 @@ numbered figures, latency on the map and beside each score, and bookkeeping in R
 and the JSON. The 2026-10-16 revision (the owner's report notes) shows only the core
 scenarios and their completed battles, opens on a visual index of them, gives each model
 one hue and replaces the plans maps with battle development. Statistics come from
-`results/report.py` ([definitions](benchmark-implementation.md#what-the-current-code-reports)), the
+`results/report.py` ([definitions](#what-the-current-code-reports)), the
 replay from `results/replay.py`, the presentation from `results/report_html.py` and
 `results/report_assets/`, curated text from `src/twwarhammer3/results/report_assets/report_notes.json`, and
 frames and stills from `battle/capture.py` during play ([integration.md](integration.md)).
@@ -763,3 +763,24 @@ All but `cavalry-assault`, `c1-cavalry-ai11` and `swarm-screens` predate the 202
 evidence and definitions, unrun placeholders), and their JSON lacks `order_age_median_s`,
 `battle_ms` and the jobs' `created_at`. Rebuilding one from the jobs listed overwrites it
 unless given another stem.
+
+## What the current code reports
+
+This is what `battle/play.py` and `results/report.py` do today, not the new score. The report and the card code (deleted on 2026-11-15) disagreed on timer wins and failed trials; the [audit](../archive/2026-10/log.md#wh3-evaluations-and-tests-2026-10-23) lists the differences. Use the definition's [outcome table](benchmark.md#outcome-and-score) only after its evaluator is built and checked.
+
+Trial statuses (`battle/play.py`):
+- `won`, `lost`, `draw`: the engine's result, the only gameplay outcomes. `ended_by` is `time_limit` when the countdown ran out (inferred from the last ticked deadline; see [integration.md](integration.md)). The report shows `time_limit` and keeps the engine result, so a defender's timer win isn't hidden.
+- `truncated` (episode wall cap), `policy_failure` (the controller failed for good, or failed to build or close), `budget_exhausted` (the job's ledger cap or its safety stop, or the account's key or credit: HTTP 401/402), `infrastructure_failure`, `unsupported_or_invalid` (a protocol or setup check failed) and `interrupted` (operator stop).
+
+Every started trial goes into `result.json`, the manifest and the register. Any ending other than an engine result stops the job, leaving unplayed controllers unpaired. Show planned, started and scored counts per controller, with the reason each missing partner is missing, and don't discard a failure to balance pairs. Comparing only complete pairs keeps the battles both controllers finished, which can favour easier ones. If that blocks the planned comparison, stop it or freeze a new set with one controller per launch, interleaved over time; don't keep replacing only the incomplete pairs.
+
+`results/report.py` groups evidence by resolved scenario, source revision, game build, track, recorder and imagery settings, observe/tick/interval, model and effort, and never pools groups. For each group it computes:
+- outcomes per controller and added age: valid trials (engine results) over started ones, with the failures listed;
+- the non-timer win rate (non-timer wins over all valid trials) with a 95% Wilson interval, withheld when a controller has repeats within one launch;
+- the active-strength margin: own men neither routing nor shattered over own starting men, minus the same for the enemy, from hidden totals. Reinforcements and summons join the denominator, and unit value isn't weighted (the register's `own_left` and `enemy_left` count routing men as alive);
+- paired differences: for each pair of controllers, the margin difference per launch (rematch repeats averaged within it), a Student-t 95% interval over launches, an approximate 80%-power detectable difference, the unpaired launches, and the result without launches whose starts were flagged;
+- per trial: order age at application (non-empty batches), snapshot age at decision, plan age, model call seconds and provider processing time, returned model names, decisions per battle second, refusals by validation or engine code, protected-unit survival, objective shares held (integrated on engine ticks), supplies left, accepted builds and reinforcements by type, tokens, USD, wall seconds and clock ratio;
+- per controller, the median of its trials' median order ages; the HTML pools order batches (adopted plans, for `commander`) to show its typical delay;
+- throughput: valid trials per job wall hour, counting setup, resets and failed jobs.
+
+The text and JSON reports end with the limitations from `report.collect`. The HTML page shows outcomes, the typical order delay and the cost per battle, and leaves the margin, paired differences and limitations to those files ([reports.md](reports.md)). The report's engine-completed rate and the old tactic-card rate use different denominators; neither is the new score. Other battle types need their own declared objectives; a point-capture objective shouldn't require destroying the enemy.

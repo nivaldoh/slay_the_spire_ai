@@ -158,7 +158,7 @@ remain separate. Existing WSL think-time values are not Windows latency measurem
 Offline challenges include swapped IDs, accepted but unexecuted orders, cavalry contact
 after infantry rout, missing frames, and events in the same interval. Synthetic cases
 establish reader/executor behavior, not an engine effect. Optional LLM/VLM tactic labels
-remain outside scoring; use the [tactic-judge proposal](tactic-judges.md) only after comparison
+remain outside scoring; use the [tactic-judge proposal](../archive/tactic-judges.md) only after comparison
 with independently labelled recordings. No paid judge or policy call is part of this work.
 
 ## First live setup attempt

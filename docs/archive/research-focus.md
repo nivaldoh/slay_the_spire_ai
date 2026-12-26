@@ -11,7 +11,7 @@ capability, failure or tradeoff under stated conditions. Building a stronger pla
 serve that question, but a win alone does not explain what the controller can do.
 
 This is a research focus proposal, not a new benchmark definition or experiment approval.
-[Current status](../state.md), the [benchmark contract](benchmark.md) and
+[Current status](../state.md), the [benchmark contract](../twwarhammer3/benchmark.md) and
 [agreed checks](../agreed-checks.md) govern existing work. The thesis question is still
 open. Older leads in the [thesis directions](../thesis/directions.md) and
 [robot-team research](robot-team-research.md) are candidates, not selected priorities.
@@ -46,7 +46,7 @@ observations and persistent orders. The engine handles pathfinding, formations a
 individual fighting. Friendly state is available; enemy state is restricted by visibility,
 plus the public roster. Hidden evaluation data stays outside policy inputs.
 Automated battles run unpaused at 1x, so inference delay affects execution. Latency remains
-a condition and measurement; the owner's stopped [support-timing study](support-timing.md)
+a condition and measurement; the owner's stopped [support-timing study](../twwarhammer3/support-timing.md)
 is not resumed by this spec.
 
 An evaluated agent owns decisions and authority over units. Several advisers feeding one
@@ -79,7 +79,7 @@ possible comparisons, not adopted checks, scores or selected scenarios.
 
 | Area | Question and a useful contrast |
 |---|---|
-| Tactical knowledge and adaptation | Does a familiar plan survive a changed situation? Contrast a fixed plan with responses to new information; changing names alone cannot prove memorization. The [Cannae candidates](cannae-comparison.md) address this distinction but remain unverified. |
+| Tactical knowledge and adaptation | Does a familiar plan survive a changed situation? Contrast a fixed plan with responses to new information; changing names alone cannot prove memorization. The [Cannae candidates](../twwarhammer3/cannae-comparison.md) address this distinction but remain unverified. |
 | Planning and hierarchical control | Can a model assign useful goals while scripts execute them? Compare the same executor with fixed versus model-selected goals; keep tactical advice visible as a possible confound. |
 | Team organisation and communication | How should agents divide units and decisions? Compare central and split control; then vary messages within the same team. Account for information, parallel calls, helper code and total resources. |
 | Partial observation, memory and uncertainty | Can agents act on incomplete reports and notice when old beliefs are wrong? Compare current observations with permitted history or scouting. Full-army shared vision does not test independent local sensing. |
@@ -99,7 +99,7 @@ their labels need independent validation before supporting a capability claim.
 WH3 provides a live game rather than a fast batch simulator. Time spent resetting,
 playing, checking failures and evaluating competes with data collection. A checkpoint
 can shorten an episode, but does not make large-scale training cheap by itself. The
-[checkpoint checks](checkpoints.md#limits) have scenario and build limits; the
+[checkpoint checks](../twwarhammer3/checkpoints.md#limits) have scenario and build limits; the
 [post-training pipeline](../posttraining.md) has no demonstrated learning gain.
 
 JUDGEMENT: Learning scope — Codex, 2026-11-06: proposes small, data-efficient learning
@@ -124,13 +124,13 @@ Offline methods reduce new collection during training; they still depend on data
 and live evaluation. [IQL](https://arxiv.org/abs/2110.06169) is one reference, not a selected
 algorithm. Large-scale end-to-end RL, training foundation models and learned world
 simulators have no resource case here yet. The existing local checkpoint-RL experiment
-[stays paused](checkpoint-rl.md#open-owner-choices-decision-11).
+[stays paused](../twwarhammer3/checkpoint-rl.md#open-owner-choices-decision-11).
 
 ## Connection to robot learning
 
 The closest connection is high-level coordination: assigning heterogeneous resources,
 maintaining dependencies, reacting to missing information and recovering when a teammate
-cannot do its job. [RoCoBench](benchmark-references/rocobench.md) provides concrete
+cannot do its job. [RoCoBench](../twwarhammer3/benchmark-references/rocobench.md) provides concrete
 robot task counterparts. A WH3 regiment is best compared to a resource controlled through
 a skill interface; individual soldiers are not independently evaluated robot agents.
 
@@ -160,7 +160,7 @@ component needs a matched comparison. Keep engine outcomes, cost, response delay
 reliability visible; report planned attempts and failures, repeated-run uncertainty and
 development exposure. Reserve evaluation cases before tuning. Replays aid diagnosis;
 one replay is not a causal test. Exact splits, counts, scores and acceptance thresholds
-remain decisions under the [evaluation guidelines](evaluation-guidelines.md).
+remain decisions under the [evaluation guidelines](../twwarhammer3/evaluation-guidelines.md).
 
 Recorded decision tasks can offer cheap probes, but do not replace live control tests.
 Live replication needs the declared game build and mod, as well as the experiment files.
@@ -176,7 +176,7 @@ Novelty, general model rankings, training feasibility and robot transfer remain 
 ## Reading map and decisions
 
 This spec draws from the [research collection](../thesis/papers.md),
-[benchmark references](benchmark-references.md) and [evaluation references](../references.md).
+[benchmark references](../twwarhammer3/benchmark-references.md) and [evaluation references](../references.md).
 The following primary sources were re-read for these narrow lessons; the WH3 applications
 are our proposals. This was a focused synthesis, not an exhaustive novelty search.
 

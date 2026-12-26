@@ -41,7 +41,7 @@ the set of five siege designs and the build records are in `runs/siege-evals-202
 (`final-haengju.md`, `portfolio.md`, `lua-batch.json`), which Git does not keep. The owner's
 choices are collected in [decisions for owner review](#decisions-for-owner-review).
 
-The plan follows the [scenario guidelines](scenario-guidelines.md), the
+The plan follows the [scenario guidelines](../archive/scenario-guidelines.md), the
 [evaluation guidelines](evaluation-guidelines.md) and the [benchmark contract](benchmark.md):
 fixed armies, public structured observations, permitted orders, every engine win counts (timer
 wins included), and automated play runs unpaused at 1x. It reuses what the
@@ -137,13 +137,13 @@ a decision made on the spot. The [overview](historical-evals.md) lists these opt
 
 Cannae A to C are Land battles about joining manoeuvres in time. The existing siege family,
 `chd-reserve-grn-siege` on the same map, sends every attacker at once; gpt-6-sol won it 3 of 3 in
-the M1a screen ([log](log.md#2026-10-16-matched-round-m1-on-the-retained-core-plan)), where
+the M1a screen ([log](../archive/2026-10/log.md#2026-10-16-matched-round-m1-on-the-retained-core-plan)), where
 gpt-6-luna lost 3 of 3, and `hold`, `attack_nearest` and `CentralDefence` each lost their one
 recorded battle there ([register](results.csv)). Its suite copy `coord-siege` was not played in
 the first comparison. This battle asks a different question: **can the controller spend a fixed
 stock of firepower across threats that arrive one after another?**
 
-| Dimension ([coverage](scenario-guidelines.md#coverage-across-dimensions)) | This battle | Cannae A |
+| Dimension ([coverage](../archive/scenario-guidelines.md#coverage-across-dimensions)) | This battle | Cannae A |
 |---|---|---|
 | Mode and role | Siege, defender, against native AI | Land, defender, against native AI |
 | Decision complexity | Sequential threats sharing one ammunition stock, one reserve and one supply pool | Concurrent dependent manoeuvres |
@@ -224,7 +224,7 @@ Helmgart, and the walls cannot be repaired.
 
 ## Battle specification
 
-In the fields of [the scenario specification](scenario-guidelines.md#the-scenario-specification):
+In the fields of [the scenario specification](../archive/scenario-guidelines.md#the-scenario-specification):
 
 | Field | This battle |
 |---|---|
@@ -461,7 +461,7 @@ version is frozen. The build used the design's 300 s for D3 in place of this pla
 240 s.
 
 The owner's reply 5 of 2026-11-04 allowed some scripting "if easy" and made it no priority for
-the initial scenarios ([owner replies](scenario-guidelines.md#current-plan-and-owner-decisions)),
+the initial scenarios ([owner replies](../archive/scenario-guidelines.md#current-plan-and-owner-decisions)),
 and the guidelines prefer conditions native AI can produce. This battle needs a script because
 native AI started its whole army together in the existing siege family's battles, and on Helmgart
 staging by distance alone separates the arrivals by at most about 50 s: the map is only about

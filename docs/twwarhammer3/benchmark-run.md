@@ -77,7 +77,7 @@ Commit the entry before playing it. Declare held-out variants (`status` and `spl
 `tests/twwarhammer3/test_wh3_scenario_status.py` Held-out tie) before
 any tuning, and never use them to choose rosters, settings or controllers. The scenario
 rules and readiness checks are in [benchmark.md](benchmark.md#scenarios). The new Land
-Battle [release route](benchmark-implementation.md#phases) replaces tactic-card
+Battle [release route](../archive/benchmark-implementation.md#phases) replaces tactic-card
 admission for this work; each card's historical rule stays with its evidence. Earlier integration,
 expansion and M1 runs are recorded in the log.
 
@@ -223,8 +223,8 @@ Exit codes: 0 completed or stopped, 1 failed or refused, 130 interrupted. Follow
 with `watch JOB --next`.
 
 The old G1 plans, completed C1/M1 plans and unstarted `swarm-sol-screens-plan.json` are
-historical. The [release route](benchmark-implementation.md#phases) and
-[card gates](benchmark-implementation.md#history) schedule no new runs.
+historical. The [release route](../archive/benchmark-implementation.md#phases) and
+[card gates](../archive/benchmark-implementation.md#history) schedule no new runs.
 For later authorized experiments, each small calibration plan should identify
 the question, scenario/variant, controller, observable evidence, battle count, runtime
 and spend allowance, decision rule and final committed revision. Start with targeted
@@ -298,7 +298,7 @@ to rebuild a coordination-suite report.
 ## Independent rerun acceptance (proposal)
 
 This procedure was proposed for the historical tactic cards. For Land Battle, use the
-new profile, engine-outcome scorer and [checks](benchmark-implementation.md#correctness-checks-to-agree);
+new profile, engine-outcome scorer and [checks](../archive/benchmark-implementation.md#correctness-checks-to-agree);
 a foil/signature gate is unnecessary. An outside-machine rerun remains deferred by the
 owner; distinguish a recount or rerun on the current installation from portability evidence.
 

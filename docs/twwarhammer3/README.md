@@ -3,9 +3,8 @@
 Custom battles played by scripted and model controllers against the game AI. The engine
 decides the winner, including timer endings (owner, 2026-10-23), and battles run unpaused at
 1x. Controller research, team recovery and training are related work with separate evidence
-requirements. Start with the [benchmark definition](benchmark.md), the
-[implementation plan](benchmark-implementation.md#phases) and the
-[initial implementation](benchmark-initial.md). What is running and the versions on `main`:
+requirements. To make a battle, start with the [battle editor](battle-editor.md); for what a result
+means, with the [benchmark definition](benchmark.md). What is running and the versions on `main`:
 [../state.md](../state.md); every version, job and finding: [log.md](log.md).
 
 The owner's initial modding guide (8 October 2026) set the first shape. This page and
@@ -14,110 +13,67 @@ The owner's initial modding guide (8 October 2026) set the first shape. This pag
 
 ## Pages
 
-Find your topic and start at its first page. The status word says what kind of page it is.
-**live** pages are still being updated, and a sentence on them can lag the code, so check it
-against the code or log.md before building on it. **ref** pages describe something built or
-researched; some say what remains unverified or tied to an older build, and silence on a page
-does not make it verified. **open** pages are proposals or plans with decisions pending;
-**parked** pages were stopped by a decision and kept; **done** pages are finished plans kept for
-their reasoning; **record** pages are history, and their entries stay as written.
+A sentence on any page can lag the code; check it before building on it. **live** pages are kept up to
+date; **ref** pages describe something built or researched; **open** pages are proposals or battles
+with decisions pending; **parked** pages were stopped by a decision; **record** pages are history;
+**legacy** pages are kept and not maintained. Finished and unadopted pages are in
+[docs/archive](../archive/README.md).
 
-### Current research
+### Use it
 
 | Page | Status | Read it for |
 |---|---|---|
-| [research-focus.md](research-focus.md) | open | proposed focus and four marked decisions |
-| [scenario-guidelines.md](scenario-guidelines.md) | open | scenario coverage, winnability, release criteria, owner replies |
+| [battle-editor.md](battle-editor.md) | live | making custom battles: the editor, hand-placed starts, checks |
+| [benchmark-run.md](benchmark-run.md) | live | running paired trials, the coordination suite and outside controllers |
+| [reports.md](reports.md) | live | the HTML report, replay and curated notes |
+| [controllers.md](controllers.md) | live | policies, versions, comparing them, designs not built |
+| [integration.md](integration.md) | live | engine facts, the pinned build and what to do when the game updates |
+| [../how-code-works.html](../how-code-works.html) | live | visual code map and stories; GitHub shows its source, so open it in a local browser by pasting `\\wsl.localhost\Ubuntu\home\niv\repos\slay_the_spire_ai\docs\how-code-works.html` |
+
+### Battles and how they are judged
+
+| Page | Status | Read it for |
+|---|---|---|
+| [benchmark.md](benchmark.md) | live | definition: scope, outcome, measurements, orders, timing, the suite |
+| [benchmark-initial.md](benchmark-initial.md) | ref | the built Empire mirror and its agreed check |
+| [evaluation-guidelines.md](evaluation-guidelines.md) | open | proposed evaluation rules: task design, failures, statistics, review |
+| [battle-types.md](battle-types.md) | ref | battle-type scenarios, the `mode` state, `build` and `reinforce` |
+| [tactics-reference.md](tactics-reference.md) | ref | tactics catalogue; [sources](tactics-sources.md) |
 | [cannae-eval.md](cannae-eval.md) | live | Cannae A/B/C: candidates, results, deciding checks; all unverified |
 | [cannae-comparison.md](cannae-comparison.md) | live | battles A and B: familiar tactic against adaptation |
 | [cannae-communication.md](cannae-communication.md) | live | battle C: one army under limited communication |
+| [communication-structure.md](communication-structure.md) | open | peer messages against a commander on battle C; stages 0-3 built and run 2026-11-08, the stage-2 gate failed (decision 14) |
 | [historical-evals.md](historical-evals.md) | open | the evaluation battles adapted from history: what each claims, the shared method rules, the live order; first `hold` launches of three of them on 2026-11-12 and 2026-11-14 |
 | [haengju-eval.md](haengju-eval.md) | open | second evaluation battle: a siege defence against divisions released in turn; built offline at `f3fec92`; one `hold` launch, 2026-11-14 (decision 15) |
 | [camp-eval.md](camp-eval.md) | open | camp attack after Belgrade 1456: a Land battle the player attacks; built offline, nothing launched |
 | [lines-eval.md](lines-eval.md) | open | two-front defence after Alesia: a Land battle the player defends; built offline; one `hold` launch, 2026-11-12 |
 | [escalade-eval.md](escalade-eval.md) | open | siege attack after Izmail 1790: a siege the player attacks; built offline; two `hold` launches, 2026-11-14 |
-| [communication-structure.md](communication-structure.md) | open | peer messages against a commander on battle C; stages 0-3 built and run 2026-11-08, the stage-2 gate failed (decision 14) |
-| [tactic-judges.md](tactic-judges.md) | open | LLM and VLM tactic annotation; nothing adopted |
-| [../thesis/](../thesis/proposal.md) | open | proposed master's thesis |
-
-### Benchmark
-
-| Page | Status | Read it for |
-|---|---|---|
-| [benchmark.md](benchmark.md) | live | definition: scope, outcome, measurements, orders, timing, the suite |
-| [benchmark-implementation.md](benchmark-implementation.md) | live | phases, owner interview, checks, gaps, later work, earlier plans |
-| [benchmark-initial.md](benchmark-initial.md) | ref | the built Empire mirror and its agreed check |
-| [benchmark-run.md](benchmark-run.md) | live | running paired trials, the coordination suite and outside controllers |
-| [evaluation-guidelines.md](evaluation-guidelines.md) | open | proposed evaluation rules: task design, failures, statistics, review |
+| [support-timing.md](support-timing.md) | parked | infantry support timing, stopped 11-05 |
 | [benchmark-references.md](benchmark-references.md) | ref | outside benchmarks, with one profile each in `benchmark-references/` |
 
-### Tactics
-
-| Page | Status | Read it for |
-|---|---|---|
-| [tactics-reference.md](tactics-reference.md) | ref | tactics catalogue; [sources](tactics-sources.md) |
-| [tactics-evaluation.md](tactics-evaluation.md) | open | proposed study designs for the catalogue |
-
-### The harness
-
-| Page | Status | Read it for |
-|---|---|---|
-| [integration.md](integration.md) | live | engine facts: packs, lobby, unit API, clocks, pins |
-| [controllers.md](controllers.md) | live | policies, versions, comparing them, designs not built |
-| [battle-editor.md](battle-editor.md) | live | making custom battles: the editor, hand-placed starts, checks |
-| [battle-types.md](battle-types.md) | ref | battle-type scenarios, the `mode` state, `build` and `reinforce` |
-| [reports.md](reports.md) | live | the HTML report, replay and curated notes |
-| [traces.md](traces.md) | ref | model-decision exports and provenance |
-| [checkpoints.md](checkpoints.md) | ref | save and restore a battle: agreed check, limits |
-| [../how-code-works.html](../how-code-works.html) | live | visual code map and stories; GitHub shows its source, so open it in a local browser by pasting `\\wsl.localhost\Ubuntu\home\niv\repos\slay_the_spire_ai\docs\how-code-works.html` |
-
-### Teams on one client
+### Teams, multiplayer and records
 
 | Page | Status | Read it for |
 |---|---|---|
 | [multi-agent-implementation.md](multi-agent-implementation.md) | live | the team as built, agreed checks, what comes next |
 | [gap-plan.md](gap-plan.md) | live | graph controllers: built version, checks, deferred research |
-| [multi-agent-plan.md](multi-agent-plan.md) | open | evaluating independent teammates, stages, campaign |
-| [team-structures.md](team-structures.md) | parked | one model per class, unit or group; costs refer to the parked line |
-
-### Multiplayer and cloud
-
-The first two pages give the current status and the tools; the plans follow them.
-
-| Page | Status | Read it for |
-|---|---|---|
-| [multiplayer-control-foundation.md](multiplayer-control-foundation.md) | live | current status and evidence, proposed stages |
-| [multiplayer-tools.md](multiplayer-tools.md) | ref | worker operations, capture, compare-peers; `wh3-multiplayer` skill |
-| [mp-next-steps.md](mp-next-steps.md) | open | three-step plan; offline parts built, paid session stopped |
-| [vm-team-plan.md](vm-team-plan.md) | open | PC and VM team battle; decisions 1-4 |
-| [native-multiplayer.md](native-multiplayer.md) | open | investigation, step plan, headless, costs, risks |
-| [boris-scenarios.md](boris-scenarios.md) | open | battles for the VM account; [sources](boris-scenarios-sources.md) |
+| [traces.md](traces.md) | ref | model-decision exports and provenance |
+| [multiplayer-control-foundation.md](multiplayer-control-foundation.md) | parked | current status and evidence, proposed stages |
+| [multiplayer-tools.md](multiplayer-tools.md) | parked | worker operations, capture, compare-peers; `wh3-multiplayer` skill |
+| [mp-next-steps.md](mp-next-steps.md) | parked | three-step plan; offline parts built, paid session stopped |
+| [native-multiplayer.md](native-multiplayer.md) | parked | investigation, step plan, headless, costs, risks |
 | [gcp-client-setup.md](gcp-client-setup.md) | ref | Windows game-host setup; pilot result |
 | [Cloud usage](../cloud.md) | live | project, spending boundary, cleanup |
-
-### Background and paused research
-
-| Page | Status | Read it for |
-|---|---|---|
-| [robotics.md](robotics.md) | ref | robotics ideas and comparison designs |
-| [robot-team-research.md](robot-team-research.md) | ref | capability allocation, recovery, delayed plans; what transfers |
-| [robot-team-plan.md](robot-team-plan.md) | parked | staged Empire experiment plan |
-| [latency.md](latency.md) | open | knowing a tactic against executing it in time; Kimi P5 left |
-| [checkpoint-rl.md](checkpoint-rl.md) | parked | RL handoff and results, paused (decision 11) |
-| [checkpoint-rl-plan.md](checkpoint-rl-plan.md) | done | its implementation plan, built 10-26; code cites it |
-| [support-timing.md](support-timing.md) | parked | infantry support timing, stopped 11-05 |
-
-### Records
-
-| Page | Status | Read it for |
-|---|---|---|
 | [log.md](log.md) | record | dated history: versions, harness revisions, jobs, costs |
 | [results.csv](results.csv) | record | results register, one row per episode, appended by `play` |
-| [tactic-cards.md](tactic-cards.md) | record | chariot rule, card design, screens |
-| [empire.md](empire.md) | record | Empire set of 2026-10-20: decisions, risks, results |
-| [small-scenarios-2.md](small-scenarios-2.md) | record | scenarios S8-S13: rosters, database facts, hypotheses |
-| [WH3_latency_aware_benchmark_requirements.md](WH3_latency_aware_benchmark_requirements.md) | record | the owner's benchmark brief |
-| [WH3_report_redesign_guide_for_Codex.md](WH3_report_redesign_guide_for_Codex.md) | record | the owner's report redesign brief |
+
+### Legacy
+
+| Page | Status | Read it for |
+|---|---|---|
+| [checkpoints.md](checkpoints.md) | legacy | save and restore a battle: status, agreed checks, limits |
+| [checkpoint-rl.md](checkpoint-rl.md) | legacy | RL handoff and results, paused (decision 11) |
+| [checkpoint-rl-plan.md](checkpoint-rl-plan.md) | legacy | its implementation plan, built 10-26; code cites it |
 
 ## Terms
 
@@ -132,7 +88,7 @@ The first two pages give the current status and the tools; the plans follow them
   of the job name (`stats.harness_version`), blank when the name has none (most `bench-*`
   jobs).
 - **bN**: benchmark harness revisions, each logged in log.md; current revision in state.md.
-- **G1, G2, C1**: historical calibration designs in [benchmark-implementation.md](benchmark-implementation.md#history).
+- **G1, G2, C1**: historical calibration designs in [benchmark-implementation.md](../archive/benchmark-implementation.md#history).
   G1 is incomplete, C1 finished and G2 never ran. The 2026-10-15 plan retires win-rate
   admission; added observation-age experiments (0, 6 and 10 s) remain deferred.
 - **Track** `obs-v4+terrain/act-v2/live-1x`: the observation, action and timing contract
@@ -539,28 +495,9 @@ a job stops if its source scope changes. Note each job's start and stop in
 [Active work](../state.md#active-work). The WH3 ledger (`runs/twwarhammer3/llm-spend.jsonl`)
 is separate from Spire's, with its own cap: $25, raised to $52 on 2026-10-16.
 
-## Next
+<a id="next"></a>
 
-Status and next steps are on [state.md](../state.md#total-war-warhammer-iii); the new
-Land Battle work follows the [release route](benchmark-implementation.md#phases).
-[Tactic-card](tactic-cards.md) and [Empire](empire.md) screens are development history.
-This section keeps only what is deferred.
-
-Deferred: the custom `emp-battery-skv-evacuation` pilot (its
-[placement diagnosis](log.md#2026-10-16-evacuation-deferred-controller-version-labels-fixed)),
-siege-attack controls, and separate workload, prompt-length, useful-history,
-representation and observation-age experiments. More units do not isolate a context-length
-effect. The older random-draw comparison still has seeds 264482191, 1355466036 and
-238913231 left, then Sol and Astra as commander; it is not the current priority.
-Other candidates remain in [controllers.md](controllers.md#candidate-changes-for-the-next-version)
-and [battle-types.md](battle-types.md#next). The `wh3-fire-report` and `wh3-v4-info` drafts
-are archived as tags `archive/wh3-fire-report` and `archive/wh3-v4-info`; both predate the
-v13 interface and need review before reuse.
-
-Deferred cleanups:
-- Keep public realtime fields/guards and session activation switches: removing them is
-  a compatibility change, not dead-code cleanup. Future Lua refactoring should follow a
-  demonstrated problem and its repeatable check. API candidates and the focused discovery
-  recipe are in [integration.md](integration.md#finding-another-capability).
-- `LLMPolicy.acknowledge` keeps its fallback for acknowledgements without `index`
-  (traces before `863d10b`); dropping it is the owner's call.
+What comes next is in the [plan](../plan.md). Two rules for later clean-ups: removing public realtime
+fields, their guards or the session switches is a compatibility change, and
+`LLMPolicy.acknowledge` keeps its fallback for acknowledgements without `index` (traces before
+`863d10b`) until the owner drops it.

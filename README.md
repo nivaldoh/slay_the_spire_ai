@@ -54,7 +54,7 @@ The benchmark built so far is **one small Empire-versus-Empire Land Battle** aga
 A coordination suite, a proposal in use, compares control methods and has been played without a
 ranking. The next two scenarios, one simpler and one more complex, are still open. The engine decides the winner, including timer
 endings; health, leadership, timing and cost explain performance. The
-[definition](docs/twwarhammer3/benchmark.md) and [plan](docs/twwarhammer3/benchmark-implementation.md) remain under review,
+[definition](docs/twwarhammer3/benchmark.md) and [first version](docs/twwarhammer3/benchmark-initial.md) remain under review,
 and no controller ranking is claimed. The figures below show earlier development studies
 across cavalry, spellcasting, swarm, siege and reinforcement battles.
 
@@ -101,6 +101,7 @@ a better replacement is agreed. [Open the report on Windows](docs/twwarhammer3/r
 **Battle checkpoints.** A running battle can be saved at any tick and restored exactly, as
 often as needed: the battle is rebuilt from the game's own replay, checked tick by tick, and
 handed back to live control at the saved moment ([how and what is verified](docs/twwarhammer3/checkpoints.md)).
+This repository's copy is no longer maintained (since December 2026) and works only on game build 26403568.
 The same tool is public for players and modders:
 [wh3-battle-checkpoints](https://github.com/nivaldoh/wh3-battle-checkpoints).
 
@@ -181,7 +182,7 @@ The commands in this README need the `uv` package manager.
 
 ```bash
 uv sync --locked
-uv run --locked python scripts/check.py  # Ruff and the offline test suite
+uv run --locked python scripts/check.py  # Ruff and the everyday offline tests
 uv run python -m spire doctor         # read-only runtime check
 uv run python -m twwarhammer3 doctor  # read-only runtime check
 ```
@@ -207,7 +208,8 @@ For a model controller, use `--policy llm_rules --model gpt-6-luna --effort low
 --budget-usd 25` in place of `--policy attack_nearest`, with credentials configured below.
 `--scenario random --seed 2` draws a map and both races and autogenerates the armies.
 See the [WH3 commands](docs/twwarhammer3/README.md#commands) for rotations, live watching
-and other scenarios.
+and other scenarios. `uv run python -m twwarhammer3 scenario edit` opens a
+[battle editor](docs/twwarhammer3/battle-editor.md) in the browser, for drawing a battle on the game's own map.
 
 ### Play a full run
 

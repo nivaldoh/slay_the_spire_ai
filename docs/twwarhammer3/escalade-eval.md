@@ -47,7 +47,7 @@ list, and its schema copies the land-battle one. The edit moved `llm.py`'s `sour
 every `llm` and `llm_rules` card splits from the recorded `llm` battles. No battle has run on v23,
 and no game has shown what the orders do.
 
-The page follows the [scenario guidelines](scenario-guidelines.md), the
+The page follows the [scenario guidelines](../archive/scenario-guidelines.md), the
 [evaluation guidelines](evaluation-guidelines.md) and the [benchmark contract](benchmark.md):
 fixed armies, public structured observations, permitted orders, every engine win counts, and
 automated play runs unpaused at 1x. It applies the rules that Claude's 2026-11-08 review of the
@@ -210,7 +210,7 @@ tests/twwarhammer3/test_wh3_siege_assault.py Siege attack construction profile (
 JSON file cannot carry a comment, so those markers sit in that test, which also checks the
 declaration. The faction pairing, the lord and the timer belong to the construction profile.
 
-In the fields of [the scenario specification](scenario-guidelines.md#the-scenario-specification):
+In the fields of [the scenario specification](../archive/scenario-guidelines.md#the-scenario-specification):
 
 | Field | This battle |
 |---|---|

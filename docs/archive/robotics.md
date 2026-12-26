@@ -14,7 +14,7 @@ controller designs and code boundaries.
 These are proposals, not implementation or agreed verification methods. WH3 performance
 claims remain unverified under [the repository rule](../../AGENTS.md#verification-hard-rule).
 This extends the [latency program](latency.md) and
-[controller candidates](controllers.md#designs-not-built-yet), without changing their priorities.
+[controller candidates](../twwarhammer3/controllers.md#designs-not-built-yet), without changing their priorities.
 
 ## What the robot analogy explains
 
@@ -33,11 +33,11 @@ melee state and order history matter; so do other units, morale and an adversary
 | Hybrid actions | Select attack/move/ability and a target, with continuous positions and bearings | Continuous trajectory methods cannot simply interpolate command types or target IDs |
 
 These correspondences follow the [observation contract](../../src/twwarhammer3/engine/mailbox.py)
-and [engine facts](integration.md#battle). A useful robotics benchmark need not add cameras:
+and [engine facts](../twwarhammer3/integration.md#battle). A useful robotics benchmark need not add cameras:
 the current structured-state interface already isolates several control problems. Screenshot
 input would create a separate perception and information-boundary experiment.
 
-The latest chariot round ([b40](log.md#2026-10-19-witness-v2-and-prompt-v21-harness-b40))
+The latest chariot round ([b40](2026-10/log.md#2026-10-19-witness-v2-and-prompt-v21-harness-b40))
 gives a reason to investigate execution. The revised scripted chariot controller won 4/5
 battles at 5 s added observation age / 5 s decision interval, and 4/5 at 8 s / 8 s.
 GLM-5.3 low with the corrected prompt won 0/10 at younger information ages. These small,
@@ -124,7 +124,7 @@ planning. Add a later task where targets compete or the tactic must change. A fi
 baseline should fail for a stated reason before calling that task a planning test.
 Also compare the fields each component actually receives: a sanitized observation and a
 rendered model prompt need not expose the same information. [Candidate change
-9](controllers.md#candidate-changes-for-the-next-version) already flags the commander flag
+9](../twwarhammer3/controllers.md#candidate-changes-for-the-next-version) already flags the commander flag
 that scripts read and model prompts omit.
 
 ## 3 Treat stale plans and action commitment as control problems
@@ -215,7 +215,7 @@ recovery from long stalls outside that range.
 Training and evaluation must also separate whole launches and reserved scenario variants;
 random adjacent-frame splits leak nearly identical situations.
 
-The current [export](traces.md) records model decisions, not a ready-made dense witness
+The current [export](../twwarhammer3/traces.md) records model decisions, not a ready-made dense witness
 dataset. A learned executor needs a data and serving route before this becomes an experiment.
 Offline imitation accuracy can reject a bad candidate cheaply, but it cannot establish
 closed-loop wins. Do not optimize the number of cycles as if it were the objective: repeated

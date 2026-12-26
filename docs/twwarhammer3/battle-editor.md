@@ -91,7 +91,7 @@ What depends on the job is left to `play`: its name, its controller and committe
 ## Before you play it
 
 `play` runs only committed sources, so commit `custom.json` first. A battle you saved is a
-`candidate` in the `development` split ([scenario guidelines](scenario-guidelines.md)). Once it
+`candidate` in the `development` split ([scenario guidelines](../archive/scenario-guidelines.md)). Once it
 has a result, change it under a new name (`-v2`), so that the result keeps its battle; the editor
 refuses to overwrite it.
 

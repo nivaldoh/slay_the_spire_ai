@@ -129,7 +129,7 @@ suitable; no method has been tried on them.
 | Group rollouts from one state (GRPO-style) | Resettable states | Per-floor snapshots; restore untested ([investigation](spire/state-restore.md)) |
 | On-policy RL and distillation | Sampling from the model in training | Needs a training host ([Missing](#missing)) |
 
-The [robot-team learning notes](twwarhammer3/robot-team-research.md#learning-from-recovery-and-feedback)
+The [robot-team learning notes](archive/robot-team-research.md#learning-from-recovery-and-feedback)
 compare ways to collect recovery examples, learn from outcomes and improve guidance
 between battles. They also list additional timing and action-origin fields to audit
 before using WH3 traces for those studies.
@@ -218,7 +218,7 @@ for filtering or weighting, never into a prompt.
 JUDGEMENT: Training target — assistant, 2026-10-17 (flagged by Claude, 2026-10-28): by default
 the last accepted attempt, lost battles included, no content screen. Defaulting to won battles,
 first attempts or a garbled-reply screen changes every dataset
-([Empire screen](twwarhammer3/empire.md#for-the-owner-to-decide)).
+([Empire screen](archive/empire.md#for-the-owner-to-decide)).
 
 `--require PATH=VALUE` (repeatable; every one must match) keeps only rows whose value at
 a dotted path into the row equals VALUE, for example `labels.fight.won=true`,
@@ -350,7 +350,7 @@ game, model and effort, the groups per split, token statistics and the builder's
 
 Qwen3.6-35B-A3B played both games through OpenRouter on 2026-10-17. Run details are in the
 [Spire log](spire/fullrun/log.md#2026-10-17-qwen36-smoke-runs-and-the-first-end-to-end-post-training-test)
-and the [WH3 log](twwarhammer3/log.md#2026-10-17-queue-e2-qwen36-on-s1-step-floors-and-harness-b25).
+and the [WH3 log](archive/2026-10/log.md#2026-10-17-queue-e2-qwen36-on-s1-step-floors-and-harness-b25).
 
 | Step | Output | Result |
 |---|---|---|

@@ -41,7 +41,7 @@ These are connections to existing questions. They change no benchmark rule.
 
 | Existing WH3 question | What this reference contributes |
 |---|---|
-| [Winnability evidence](../scenario-guidelines.md#winnability-evidence) | The same two controls for every task, run automatically: a reference solution that must pass and a do-nothing agent that must fail. Our battles take real time at 1x, so the automatic part does not transfer. |
+| [Winnability evidence](../../archive/scenario-guidelines.md#winnability-evidence) | The same two controls for every task, run automatically: a reference solution that must pass and a do-nothing agent that must fail. Our battles take real time at 1x, so the automatic part does not transfer. |
 | [Outcome and score](../benchmark.md#outcome-and-score) | One function computes the metric for every producer, and the rule for failed trials is written in one sentence. Its rule (errors count as failures) is a leaderboard rule; ours separates infrastructure failures from losses. |
 | [Tracks and versions](../benchmark.md#observations-and-orders) | A three-level rule for whether earlier results must be replayed, can be re-read, or stand. |
 | Hidden state ([Architecture](../../development.md#architecture)) | The grader runs in its own container and reads declared files, its own image and declared sidecar services. The reference solution and the grader are separate folders, so one cannot change the other. |

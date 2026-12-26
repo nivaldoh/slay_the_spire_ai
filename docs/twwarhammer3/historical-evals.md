@@ -373,7 +373,7 @@ agree and nothing about what an account owns. Which pack each prefix needs is un
 should be the first game's races, `wh_dlc04` The Grim and the Grave, `wh_dlc08` Norsca, `wh3_main`
 the third game and `wh3_dlc23` Forge of the Chaos Dwarfs. A missing pack should fail at readiness
 through `setup.army_checks`: a card that cannot be recruited is skipped silently, as the Wood Elf
-probe found ([log](log.md#2026-10-16-harness-b12-and-distinct-scenario-families)), so the lobby's
+probe found ([log](../archive/2026-10/log.md#2026-10-16-harness-b12-and-distinct-scenario-families)), so the lobby's
 unit count comes up short and the required check stops the job before the battle. No run has
 shown this with a missing pack.
 

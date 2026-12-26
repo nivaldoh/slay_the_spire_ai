@@ -604,7 +604,7 @@ Hold out in stages: familiar variations, then withheld combinations, then shifts
 unseen opponent policy. Record seeds or setup recipes, opponent identity and side. New
 positions on one map is a different claim from unseen maps. Winning fast is not automatically
 the counterpart of robot throughput: WH3's health and morale measures and outcome rules
-belong to the owner's [benchmark interview](benchmark-implementation.md#owner-interview-one-land-battle).
+belong to the owner's [benchmark interview](../archive/benchmark-implementation.md#owner-interview-one-land-battle).
 
 ## Comparisons
 

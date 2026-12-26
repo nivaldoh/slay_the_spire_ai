@@ -10,7 +10,7 @@ rule, with one line on what it says.
 
 - MiniGrid v2.3.1 supplies separate registration arguments, including
   `id="MiniGrid-DoorKey-5x5-v0"` and `entry_point="minigrid.envs:DoorKeyEnv"`.
-  The [plan](restructure-plan.md#identity-old-records-and-external-code) tests what happens when
+  The [plan](archive/restructure-plan.md#identity-old-records-and-external-code) tests what happens when
   an external WH3 controller imports a moved module. [MiniGrid registration source](https://github.com/Farama-Foundation/Minigrid/blob/v2.3.1/minigrid/__init__.py#L94-L106)
 - DeepMind Control 1.0.34 dispatches with `env = domain.SUITE[task_name](**task_kwargs)`.
   Its cartpole module keeps related tasks together. WH3 can use that locality for battle
@@ -25,8 +25,9 @@ rule, with one line on what it says.
 ## Restructuring plan (2026-11-15)
 
 This is the source record for Claude's first proposal at `e453429:docs/restructure-plan.md`.
-Its References section gives the cited lines and reading limits. Local source clones are in
-`runs/restructure-plan-20261115/refs/` and `refs2/`.
+Its References section gives the cited lines and reading limits. The local clones were deleted on
+2026-12-26; `runs/restructure-plan-20261115/final/review/reference-clones.tsv` lists each address
+and commit, so any of them can be fetched again.
 *Checked* here means a second agent opened the cited files at the commit named. No method below is
 adopted, and none shows that a layout improves an agent's results.
 
@@ -121,7 +122,7 @@ Leads for our work, none adopted:
   takes 80% of its score from the area under a model's best-so-far curve over tokens and 20%
   from its final value; METR turns success rates into a task length.
 - Written up on 2026-11-15 as a proposal, still unadopted: METR's threshold as a WH3 score, a
-  [difficulty ladder](twwarhammer3/benchmark-implementation.md#difficulty-threshold-as-a-score).
+  [difficulty ladder](archive/benchmark-implementation.md#difficulty-threshold-as-a-score).
 
 Benchmarks:
 - [Terminal-Bench 4](https://www.tbench.ai/) (25): agents doing hard tasks in a terminal; the
@@ -594,10 +595,10 @@ See [sections 2–5 and Table 1](https://arxiv.org/html/2603.22435v2#S2).
 | Connection | Why it matters here and what remains open |
 |---|---|
 | Attribute capability to the right component | Our direct-order models, `commander`/`Skills` and [GaP graphs](twwarhammer3/gap-plan.md) receive different supplied behavior. A comparison could vary the amount of helper logic while keeping observations and basic orders fixed. A successful hand-written tactic inside a skill cannot by itself establish model planning ability. |
-| Generate a policy that keeps reacting | The [generated-rule proposal](twwarhammer3/robotics.md#1-compare-parameter-selection-with-generated-feedback-rules) could produce a bounded controller for retargeting or disengagement, evaluated against fixed scripts and model-selected parameters. Generated Python is broader than our current graph interface; adopting it would require a separate execution and information-boundary design. |
+| Generate a policy that keeps reacting | The [generated-rule proposal](archive/robotics.md#1-compare-parameter-selection-with-generated-feedback-rules) could produce a bounded controller for retargeting or disengagement, evaluated against fixed scripts and model-selected parameters. Generated Python is broader than our current graph interface; adopting it would require a separate execution and information-boundary design. |
 | Recover from execution feedback | Our structured observations could describe permitted changes such as a friendly unit routing or a visible target disappearing. Such feedback might support revising a program or graph. Order acceptance alone cannot establish tactical success; current visibility and fresh state still matter. |
 | Reuse skills and revise between battles | Successful development attempts could supply reusable helpers or graph fragments. The existing [GaP authoring/revision distinction](twwarhammer3/gap-plan.md#three-activities-and-later-research-questions) is relevant. Later comparisons would need to disclose helper provenance and separate development battles from held-out evaluation. |
-| Study learning and team control separately | CaP-RL is a reference for the [learning-feasibility question](twwarhammer3/research-focus.md#learning-under-limited-throughput). Changing model weights, revising a saved program and commanding independent unit groups are different activities. An ensemble that writes one program does not establish cooperation among independently acting WH3 teammates. |
+| Study learning and team control separately | CaP-RL is a reference for the [learning-feasibility question](archive/research-focus.md#learning-under-limited-throughput). Changing model weights, revising a saved program and commanding independent unit groups are different activities. An ensemble that writes one program does not establish cooperation among independently acting WH3 teammates. |
 
 **Limits that matter for WH3.** The paper's multi-turn trials continue without resetting
 the environment; its human reference programs were refined offline. Its reported timing
@@ -620,7 +621,7 @@ No external results reproduced, WH3 experiment run or verification method adopte
 
 ## WH3 research focus (2026-11-06)
 
-The [focus spec](twwarhammer3/research-focus.md#reading-map-and-decisions) reuses these
+The [focus spec](archive/research-focus.md#reading-map-and-decisions) reuses these
 sources from the existing collection. Primary abstracts were re-read and independently
 checked for the narrow claims used; selected SMACv2, RoCo and IQL sections were also checked.
 Quotes and limits: `runs/wh3-research-focus/review/source-review.md`. No results reproduced.
@@ -706,7 +707,7 @@ sources inspected 2026-11-05; no upstream experiment reproduced:
 
 ## Tactic-judge research (2026-11-04)
 
-For the [WH3 judge proposal](twwarhammer3/tactic-judges.md). All six sources independently
+For the [WH3 judge proposal](archive/tactic-judges.md). All six sources independently
 fetched and excerpts checked; audit `runs/scenario-plan-update/research-audit.md`. No result
 reproduced and no WH3 judge validated.
 - [GVL](https://arxiv.org/html/2411.04549v1): estimates task progress with a frozen VLM and
@@ -788,7 +789,7 @@ Literature reference only; no experiment or verification method adopted.
 
 ## WH3 benchmark reference profiles
 
-For the [scenario guidelines](twwarhammer3/scenario-guidelines.md), added 2026-11-04:
+For the [scenario guidelines](archive/scenario-guidelines.md), added 2026-11-04:
 - Ribeiro et al., [CheckList](https://aclanthology.org/2020.acl-main.442/) (ACL 2020),
   section 2: capability matrices, minimum functionality, invariance and directional tests.
   The WH3 adaptation must establish its own behavioral expectations and equivalences.
@@ -796,15 +797,15 @@ For the [scenario guidelines](twwarhammer3/scenario-guidelines.md), added 2026-1
   variation and evaluation on unseen instances. It does not establish WH3 generator
   validity or select our sample counts. Source audit: `runs/scenario-guidelines/research-audit.md`.
 
-The [Boris scenario source register](twwarhammer3/boris-scenarios-sources.md) records SEGA's
+The [Boris scenario source register](archive/boris-scenarios-sources.md) records SEGA's
 DLC-only ownership rules, CA unit/patch descriptions and competitive-context sources,
 with exact excerpts and access limits. It supports the
-[battle proposals](twwarhammer3/boris-scenarios.md), not live verification or adoption.
+[battle proposals](archive/boris-scenarios.md), not live verification or adoption.
 
 The [WH3 tactics source register](twwarhammer3/tactics-sources.md) collects historical
 accounts from NPS, the National Army Museum and English Heritage, plus CA mechanics guides
 and patch notes. It supports the [tactics catalogue](twwarhammer3/tactics-reference.md) and
-[candidate evaluations](twwarhammer3/tactics-evaluation.md); game effects remain unverified.
+[candidate evaluations](archive/tactics-evaluation.md); game effects remain unverified.
 
 The [reference index](twwarhammer3/benchmark-references.md) and its profiles collect
 task-construction methods, evaluation semantics and pinned implementation entry points.
@@ -855,7 +856,7 @@ Code/docs inspection only; no robotics results reproduced or WH3 GaP behavior ve
 ## Anthropic provider (2026-10-31)
 
 Live Anthropic docs behind `gameai/providers.py` `ANTHROPIC` and the Messages translation in
-`gameai/llm.py` ([plan](anthropic-provider-plan.md)). "Checked" here: the planning agents
+`gameai/llm.py` ([plan](archive/anthropic-provider-plan.md)). "Checked" here: the planning agents
 read the page and the implementing session re-fetched it on 2026-10-31 for the facts used.
 - [Versioning](https://platform.claude.com/docs/en/api/versioning): `2026-10-21` is the
   latest; for Messages it only refuses `temperature`/`top_p`/`top_k` and two citation and
@@ -901,7 +902,7 @@ Vendor pages (Sonar) are marketing: use their terms, not their numbers.
 
 ## Agent context loading
 
-Read 2026-11-09 for the [startup audit](context-loading.md):
+Read 2026-11-09 for the [startup audit](archive/context-loading.md):
 
 - OpenAI, [AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md): startup
   discovery follows the global and root-to-working-directory chain. Linked docs still need
@@ -1068,7 +1069,7 @@ Sources support the integration approach, not a working WH3 native binding:
 
 ## VM team plan (2026-11-03)
 
-Outside sources for the [VM team plan](twwarhammer3/vm-team-plan.md), read by research and
+Outside sources for the [VM team plan](archive/vm-team-plan.md), read by research and
 review agents on 2026-11-03 (web only; nothing created or run).
 
 - [WH3 EULA](https://store.steampowered.com/eula/1142710_eula_1) §7(b), (c), (e), (f): one
@@ -1351,7 +1352,7 @@ Anthropic posts:
   two-option choices; in the 38 cases where an analyst stated a view first, they switched 60%
   of the time when the agent then disagreed; it suggests the best case for each option, or
   asking for the person's view first, on the decisions that matter most. Unadopted proposal:
-  [questions on judgement calls](workflow.md#questions-on-judgement-calls).
+  [questions on judgement calls](archive/workflow-proposals.md#questions-on-judgement-calls).
 - [Long-running Claude for scientific computing](https://www.anthropic.com/research/long-running-claude),
   2026-03-23. Needs a way to know progress (a test oracle); progress file. *Read.*
 - [How we contain Claude](https://www.anthropic.com/research/how-we-contain-claude), 2026-05-25.
@@ -1558,7 +1559,7 @@ For `.github/workflows/check.yml` (2026-10-29):
   deliberately broken builds. *Checked.*
 - [Deep RL at the Edge of the Statistical Precipice](https://arxiv.org/abs/2108.13264), Agarwal et
   al. Interval estimates for few-run RL comparisons. Already cited in
-  [benchmark-implementation.md](twwarhammer3/benchmark-implementation.md). *Read.*
+  [benchmark-implementation.md](archive/benchmark-implementation.md). *Read.*
 - [Empirical Design in Reinforcement Learning](https://jmlr.org/papers/v25/23-0183.html), Patterson
   et al., JMLR 2024. Designing RL experiments: variation, baselines, hyperparameters, experimenter
   bias. *Read.*

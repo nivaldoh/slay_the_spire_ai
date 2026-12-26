@@ -211,7 +211,7 @@ declared scenario sets its own AI stats modifier in the lobby
   eight units including a mounted lord and ranks 0/1/3/9. Swordsmen attack/defence matched
   exactly (32/35/41); leadership XP bonuses over rank zero matched (+3/+10), although all
   friendly units had a -4 battle leadership offset whose cause remains unverified.
-  [Evidence](log.md#2026-10-19-saved-armies-and-experience-harness-b41).
+  [Evidence](../archive/2026-10/log.md#2026-10-19-saved-armies-and-experience-harness-b41).
 - Extended integration check: add `--integration` to the command above. At `e32b1b5`,
   four launches passed with ten saved units, three mounts (including duplicate Captains),
   ranks 0/1/3/9, a seven-unit reserve pool and permission/funds refusals without mutation.
@@ -220,7 +220,7 @@ declared scenario sets its own AI stats modifier in the lobby
   40.2/32.2 s in this one pair; this does not establish a general speedup. Restart uses
   supervised shutdown. The disturbed settings did not survive that shutdown in this trial;
   persistence after graceful menu exit remains unverified.
-  [Evidence and component checks](log.md#2026-10-20-ui-and-lobby-integration-harness-b42).
+  [Evidence and component checks](../archive/2026-10/log.md#2026-10-20-ui-and-lobby-integration-harness-b42).
 - Battle read-backs on `CcoBattleRoot` (`setup.check_battle`): `UnitSize` (0.75 on this
   profile), `IsRealismModeEnabled`, `PlayerAllianceContext.IsDefender`, and
   `ArmyList.JoinString("" + AiStatsModifier, ";")`, the modifier per army
@@ -267,7 +267,7 @@ would change which timing violations checks detect. Runtime guards rest on these
 
 Current status: since `1cc4582` (b52), `speed` reads the engine's
 `current_battle_speed()`; `awaiting_orders` remains false. The
-[probe](log.md#2026-10-31-night-agreed-live-checks-after-the-multiplayer-merge-outcome-readers-b52) read 1 throughout; a slowed battle
+[probe](../archive/2026-10/log.md#2026-10-31-night-agreed-live-checks-after-the-multiplayer-merge-outcome-readers-b52) read 1 throughout; a slowed battle
 has not been tested. The marker above records the original choice.
 
 ### Clocks (measured 2026-10-28)

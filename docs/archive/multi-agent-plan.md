@@ -7,10 +7,10 @@ cooperate and compete over a multiplayer campaign, where battles, diplomacy and 
 commitments change which later decisions are possible.
 
 2026-10-30: the owner requested an initial native-multiplayer/cloud assessment. The
-[feasibility draft](native-multiplayer.md) updates the source audit, costs and proposed
+[feasibility draft](../twwarhammer3/native-multiplayer.md) updates the source audit, costs and proposed
 two-client probes; it does not adopt this page's checks or authorize a cloud deployment.
 
-Status 2026-10-27: the [starting-set screen](log.md#2026-10-22-the-starting-set-screen)
+Status 2026-10-27: the [starting-set screen](2026-10/log.md#2026-10-22-the-starting-set-screen)
 parked the rank-5 line that §9 B and §12 name as the first card, and the owner made team
 work a later arm on the Land Battle benchmark ([direction](../owner-direction.md)). The
 Land Battle replaces §9 B's card; §9 C's structure screen and §12 decision 1 wait for that
@@ -24,13 +24,13 @@ native multiplayer or campaigns.
 
 Status: a proposal. Of the checks below, only the scripted split-army team's are agreed
 ([AGENTS.md](../../AGENTS.md#verification-hard-rule)); no scoring, counts, spending or game
-sessions are adopted. The [implementation page](multi-agent-implementation.md) describes the
-team as built and its next code. The [evaluation guidelines](evaluation-guidelines.md) apply
+sessions are adopted. The [implementation page](../twwarhammer3/multi-agent-implementation.md) describes the
+team as built and its next code. The [evaluation guidelines](../twwarhammer3/evaluation-guidelines.md) apply
 throughout, and this page adds only what teams change. The options for who commands which
 units (per class, per unit, planner-made groups) are in [team
 structures](team-structures.md). Related designs: the [robot-team plan](robot-team-plan.md)
 (recovery inside one controller), a specialist that owns fixed units ([controllers.md item
-4](controllers.md#designs-not-built-yet)), a planner over a fast executor ([latency rung
+4](../twwarhammer3/controllers.md#designs-not-built-yet)), a planner over a fast executor ([latency rung
 5](latency.md#harnesses)) and model against model on one client (owner idea, 2026-10-14,
 [benchmark.md](benchmark-implementation.md#later)).
 
@@ -78,10 +78,10 @@ Sources: [battle Lua](../../src/twwarhammer3/mod/script/battle/mod/twwarhammer3_
 (`load`, `scan`, `visible_to_player`, `observation`), [play
 loop](../../src/twwarhammer3/battle/play.py),
 [controllers](../../src/twwarhammer3/controllers/factory.py), [mailbox
-contract](../../src/twwarhammer3/engine/mailbox.py) and [integration facts](integration.md).
+contract](../../src/twwarhammer3/engine/mailbox.py) and [integration facts](../twwarhammer3/integration.md).
 Known boundary weaknesses (target and death fields, unsandboxed outside controllers) are in
 the [information
-rule](evaluation-guidelines.md#45-give-controllers-only-listed-public-fields-and-test-by-changing-hidden-data);
+rule](../twwarhammer3/evaluation-guidelines.md#45-give-controllers-only-listed-public-fields-and-test-by-changing-hidden-data);
 a scored evaluation resolves them or states the restriction.
 
 SEGA's [launch
@@ -129,7 +129,7 @@ The game runs unpaused at 1x, and a slow teammate must not stop the game or dela
 teammate's ready order. One trusted session owner runs a simple dispatcher around
 independent workers. Any tactical choice the dispatcher makes, such as picking the best
 spell, is part of the controller and is disclosed ([guideline
-1.2](evaluation-guidelines.md#12-the-controller-is-everything-that-acts-in-the-battle-identify-it-by-content)).
+1.2](../twwarhammer3/evaluation-guidelines.md#12-the-controller-is-everything-that-acts-in-the-battle-identify-it-by-content)).
 
 ### Observations and authority
 
@@ -234,8 +234,8 @@ be won without coordinating.
 [SMACv2](https://proceedings.neurips.cc/paper_files/paper/2023/hash/764c18ad230f9e7bf6a77ffc2312c55e-Abstract-Datasets_and_Benchmarks.html)
 found open-loop policies did well on many original SMAC scenarios. Reserve map, role, roster
 and opponent variations before tuning
-([3.1](evaluation-guidelines.md#31-mark-each-jobs-stage-and-tune-only-on-development-evidence),
-[3.2](evaluation-guidelines.md#32-reserve-held-out-variants-before-tuning-and-say-what-was-held-out));
+([3.1](../twwarhammer3/evaluation-guidelines.md#31-mark-each-jobs-stage-and-tune-only-on-development-evidence),
+[3.2](../twwarhammer3/evaluation-guidelines.md#32-reserve-held-out-variants-before-tuning-and-say-what-was-held-out));
 a configuration seed is not proof of a seeded engine or deterministic reset.
 
 ## 6 Controllers and comparisons
@@ -306,18 +306,18 @@ team, not an agent's intrinsic value.
 
 Plan one primary comparison at a time. Freeze arms, sample size, minimum useful effect,
 analysis and stop rule before confirmation, sized from pilot variability
-([7](evaluation-guidelines.md#7-use-statistics-that-fit-small-live-studies),
-[7.4](evaluation-guidelines.md#74-decide-before-you-look)). Count fresh launches with their
+([7](../twwarhammer3/evaluation-guidelines.md#7-use-statistics-that-fit-small-live-studies),
+[7.4](../twwarhammer3/evaluation-guidelines.md#74-decide-before-you-look)). Count fresh launches with their
 rematches and interleave arms in balanced time blocks
-([4.1](evaluation-guidelines.md#41-count-launches-not-rematches),
-[4.2](evaluation-guidelines.md#42-balance-who-plays-first-and-when)); a build or mod change
+([4.1](../twwarhammer3/evaluation-guidelines.md#41-count-launches-not-rematches),
+[4.2](../twwarhammer3/evaluation-guidelines.md#42-balance-who-plays-first-and-when)); a build or mod change
 starts a new condition. What teams add: native clients in one session are one sample, so
 define the sample unit again for the native runner; side swaps stay paired within their
 session; a suite average needs fixed weights and uncertainty that respects repeated partners
 and shared scenarios.
 
 Every planned trial gets one disposition
-([5.3](evaluation-guidelines.md#53-give-every-planned-trial-one-visible-disposition)). What
+([5.3](../twwarhammer3/evaluation-guidelines.md#53-give-every-planned-trial-one-visible-disposition)). What
 teams add: controller slowness or a bad teammate is team performance, not an exclusion; a
 worker failure that leaves the match running keeps the eventual outcome with a flag; missing
 or conflicting client results stay unresolved and are never inferred from a client's
@@ -347,7 +347,7 @@ router, or a known bad recording, must make the check fail. Human review uses ag
 success, failure and ambiguous examples, hidden controller labels and a fixed sample. A
 teammate saying "flank complete" is a claim to check against game events, and LLM reviews
 are
-[leads](evaluation-guidelines.md#83-controller-text-and-llm-reviews-are-leads-not-evidence).
+[leads](../twwarhammer3/evaluation-guidelines.md#83-controller-text-and-llm-reviews-are-leads-not-evidence).
 
 ## 9 Stages
 
@@ -355,7 +355,7 @@ are
 
 The ownership, scheduling, feedback and cleanup checks passed for two scripted members
 (component at `e8d1eda`, live at `45fe7b0`) ([implementation
-page](multi-agent-implementation.md#checks)). Still open: the in-game visibility comparison,
+page](../twwarhammer3/multi-agent-implementation.md#checks)). Still open: the in-game visibility comparison,
 and an inventory of the actions the chosen card needs from the installed scripting
 references (do not widen the API just because methods exist). Stop before scoring if control
 crosses ownership, hidden state leaks, one worker's inference blocks another or the game
@@ -403,7 +403,7 @@ model against model, with the battle script driving both alliances, each with it
 row; parked by the owner the same day, to implement later from step 1). The owner plays the player's army with mouse and keyboard and their own camera; the
 controllers command the AI's army through a session switch (`control: "enemy"`, branch
 `wh3-human-opponent`). This shares model against model's prerequisite: holding a non-player
-army and building its view. The $0 probe ([log](log.md#2026-10-22-the-script-commands-the-ais-army))
+army and building its view. The $0 probe ([log](2026-10/log.md#2026-10-22-the-script-commands-the-ais-army))
 showed control through one whole battle but a 3.6 s start gap. Next, each step after the
 one before it:
 1. Take the AI's units over before its opening order, then repeat both probe arms (hold:
@@ -537,7 +537,7 @@ Steam achievements ([state](../state.md#owner-decisions-waiting), [campaign
 rules](../autonomy.md#wh3-campaign-infrastructure)); a dedicated test profile or save
 namespace if supported, with existing saves protected; and loaders checked in campaign and
 campaign-battle contexts. Because of the shared imagery loader issue
-([integration](integration.md#packs-and-loading)), the battle guard alone does not make the
+([integration](../twwarhammer3/integration.md#packs-and-loading)), the battle guard alone does not make the
 mod inert in campaigns.
 
 ## 11 Cost and implementation boundaries
@@ -551,7 +551,7 @@ Estimate resources from measured pilots:
   campaign throughput.
 - Model cost: every agent's calls, messages, coordination, retries and memory work, under a
   team cap and a study cap. Concurrent workers need real shared reservations (the ledger
-  hold on the [implementation page](multi-agent-implementation.md#what-teampy-does)).
+  hold on the [implementation page](../twwarhammer3/multi-agent-implementation.md#what-teampy-does)).
 - Native hosting: client count, licenses and content, machine and network capacity; measure
   lag with the intended client count.
 - Human time: agreeing checks, fixed-sample review, resolving disagreements and independent
@@ -562,8 +562,8 @@ allowance is no basis for scheduling a paid study. Freeze a bounded job plan onc
 known, and stop between sessions before a cap rather than leaving the expensive arm
 unfinished. A campaign needs a resume policy and budget for its declared horizon. Releases
 follow guidelines
-[9.3](evaluation-guidelines.md#93-offer-outside-checks-in-three-steps-and-claim-only-what-each-shows)
-and [9.4](evaluation-guidelines.md#94-publish-a-short-summary-page-and-a-clean-bundle),
+[9.3](../twwarhammer3/evaluation-guidelines.md#93-offer-outside-checks-in-three-steps-and-claim-only-what-each-shows)
+and [9.4](../twwarhammer3/evaluation-guidelines.md#94-publish-a-short-summary-page-and-a-clean-bundle),
 adding per-agent traces and the joint mapping; share code and permitted derived evidence,
 never game packs or campaign saves.
 
@@ -576,7 +576,7 @@ never game packs or campaign saves.
    comes from the starting-set screen, and its named shortcut and the team foil must lose
    before confirmation; protect-and-relocate and Knights/Swordsmen are not first cards.
 3. The live witness change on the [implementation
-   page](multi-agent-implementation.md#checks): require the fast unit to be idle before its
+   page](../twwarhammer3/multi-agent-implementation.md#checks): require the fast unit to be idle before its
    order (recount only, no game time).
 4. Settled (owner, 2026-10-21): no second machine for now, so native stages are deferred and
    the single-client steps (§9 D) come first.

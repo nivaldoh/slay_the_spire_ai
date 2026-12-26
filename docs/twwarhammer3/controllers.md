@@ -56,9 +56,9 @@ changes its recorded hash). All flagged by Claude, 2026-10-28; none is decided.
 
 JUDGEMENT: `llm` tactics — assistant, v3-v15 (2026-10-13/14): `system_prompt.md` teaches a
 fighting doctrine, with kill rates "Measured over earlier battles" stated as general fire
-rules. Every `llm` result measures model plus doctrine ([interview](benchmark-implementation.md#owner-interview-one-land-battle) question 19).
+rules. Every `llm` result measures model plus doctrine ([interview](../archive/benchmark-implementation.md#owner-interview-one-land-battle) question 19).
 
-JUDGEMENT: Scored model arm — assistant, b3 (2026-10-14), then every model battle ([empire.md](empire.md#decisions-taken-for-the-owners-review)
+JUDGEMENT: Scored model arm — assistant, b3 (2026-10-14), then every model battle ([empire.md](../archive/empire.md#decisions-taken-for-the-owners-review)
 item 5): `llm_rules` is the arm on cards and screens, and benchmark.md's First comparison
 proposes it for the Land Battle. Scoring `llm` or both changes what a result means (question 19).
 
@@ -67,7 +67,7 @@ a last-seen enemy map, notes up to 2000 characters, reasons cut at 300 (b46), no
 More or less memory changes cost, latency and forgotten plans; direct-controller results rest on it.
 
 `llm` v15 and `commander` v3 are the log's
-[Battle types, llm v15 and commander v3](log.md#2026-10-14-battle-types-llm-v15-and-commander-v3-overnight)
+[Battle types, llm v15 and commander v3](../archive/2026-10/log.md#2026-10-14-battle-types-llm-v15-and-commander-v3-overnight)
 entry. The benchmark harness revisions then extended the rendered state and prompts
 under their own labels (terrain in b2, morale and flight in b8), so benchmark jobs carry
 `bN`, not `vN`. Comma-separated `--policy` names rotate within one job; `--delay-seconds` gives each
@@ -139,7 +139,7 @@ ones once per `--observe-ms`. `result.json` `llm` holds the API totals plus `pla
 The 2026-10-16 v18 direct controller and v5 commander additionally render public custom
 objective rules and friendly progress (`mode.custom`, obs-v4). The native-mode prompt
 fixtures are unchanged. This carries no authored enemy locations or analyst tactics;
-see the [b12 log](log.md#2026-10-16-harness-b12-and-distinct-scenario-families). Both lines
+see the [b12 log](../archive/2026-10/log.md#2026-10-16-harness-b12-and-distinct-scenario-families). Both lines
 were removed on 2026-12-26 with that objective; no battle was ever completed with it.
 
 v19 / commander v6 mark an ability as "panel ready; just issued, execution unconfirmed"
@@ -159,7 +159,7 @@ and no orders are filtered. Seven GLM refusals showed an apparently affordable s
 after another spell's issue, followed by an insufficient pool reading. The new warning
 is checked on these recorded states (no agreed check). A subsequent GLM / low caster check won, with
 refusals after a pending spell falling from seven to three, short of the pre-set bar
-of at most two ([live check](log.md#2026-10-16-live-check-of-the-v20-shared-magic-warning)).
+of at most two ([live check](../archive/2026-10/log.md#2026-10-16-live-check-of-the-v20-shared-magic-warning)).
 Commander v7 remains tested offline only.
 
 ## Following a battle
@@ -194,7 +194,7 @@ comparison should use:
   battle), or an in-job rotation on a declared scenario (`--policy a,b,c
   --rotation-seed N`, [benchmark-run.md](benchmark-run.md));
 - repeats allocated to the question and observed variability; the
-  [card gates](benchmark-implementation.md#history) start with cheap screens,
+  [card gates](../archive/benchmark-implementation.md#history) start with cheap screens,
   which are development evidence rather than stable rankings;
 - the same information boundary: enemies only while visible, no privileged state;
 - the AI's stats modifier as declared per scenario (`expect.ai_stats_modifier`); at 1.1
@@ -260,7 +260,7 @@ million tokens:
 
 Qwen3.6 is the [student model](../posttraining.md#student-model), not a candidate; its
 catalogue lists no effort levels, and both of its modes played S1 in
-[queue E2](log.md#2026-10-17-queue-e2-qwen36-on-s1-step-floors-and-harness-b25). The next
+[queue E2](../archive/2026-10/log.md#2026-10-17-queue-e2-qwen36-on-s1-step-floors-and-harness-b25). The next
 two paragraphs are about the first three models.
 
 Efforts are declared per model (2026-10-16 evening, for the owner's all-modes coverage),
@@ -281,7 +281,7 @@ These are leading open-weight candidates selected during the design review, not 
 ranking inferred from our tests. Catalogue metadata was checked on 2026-10-16. All three
 passed live WH3 schema/parser checks at low effort. GLM subsequently completed caster
 battles under v19 and v20, including a v20 anchor win; Kimi completed one harder-siege
-battle in [ladder V1](log.md#2026-10-16-difficulty-ladder-first-step-v1), losing at 659 s.
+battle in [ladder V1](../archive/2026-10/log.md#2026-10-16-difficulty-ladder-first-step-v1), losing at 659 s.
 In that schema check Step first returned an empty, token-limited response on DeepInfra,
 then passed with the normal 4,000-token allowance on InferenceNet; both the backend and
 allowance changed, so the cause is unresolved. Step has since played 4 battles (low 2,
@@ -300,7 +300,7 @@ top_p 0.95; [student model](../posttraining.md#student-model)). Since harness b3
 compared model is served by one backend with no fallback (GLM-5.3 Decart, Kimi K3 Sail
 Research, Qwen3.6 Parasail; Step 5 preview unpinned): before it, four GLM jobs spread calls
 over 18 backends, whose parse or validation failure rates ran from about 5% to 42%
-([log](log.md#2026-10-17-overnight-tranche-harness-b18-b23)). Reservations count
+([log](../archive/2026-10/log.md#2026-10-17-overnight-tranche-harness-b18-b23)). Reservations count
 serialized schema/prompt bytes plus framing allowance, assume no cache discount and cover
 all three transport attempts. Reported
 [usage.cost](https://openrouter.ai/docs/cookbook/administration/usage-accounting) is charged;
@@ -334,7 +334,7 @@ and parser. Four calls including Step's failed first attempt cost $0.00523146 of
 $0.25 test cap; all three models eventually returned valid replies. These
 are API checks, not battles or evidence about tactical ability. Review each failure
 before spending again. Subsequent calibration follows the
-[benchmark plan](benchmark-implementation.md#history).
+[benchmark plan](../archive/benchmark-implementation.md#history).
 
 The GLM battle used 105 calls across 16 serving backends, reporting snapshot
 `z-ai/glm-5.3-20260816`. Seventeen replies failed validation before retry or order
@@ -342,14 +342,14 @@ salvage; nine issued orders were refused by the engine. Those are separate count
 On 2026-10-16, after the smoke checks and this battle, the OpenRouter ledger held
 $0.43000489, below that battle's $3 cumulative cap (current totals:
 [state](../state.md#total-war-warhammer-iii));
-[review](log.md#2026-10-16-first-openrouter-battle-and-shared-magic-feedback).
+[review](../archive/2026-10/log.md#2026-10-16-first-openrouter-battle-and-shared-magic-feedback).
 
 ## Anthropic
 
-Added 2026-10-31 from [the plan](../anthropic-provider-plan.md). Haiku low subsequently
+Added 2026-10-31 from [the plan](../archive/anthropic-provider-plan.md). Haiku low subsequently
 completed five mirror-benchmark battles ([first screen](benchmark-initial.md#first-screen-2026-11-02)); all lost, with no strength claim.
 Every declared effort passed one live schema call ($0.02 in total;
-[smoke](log.md#2026-10-31-anthropic-provider-added)).
+[smoke](../archive/2026-10/log.md#2026-10-31-anthropic-provider-added)).
 `--provider anthropic` sends each request to Anthropic's Messages API. `gameai/llm.py`
 `post()` translates the request and the reply to and from the Responses shape, so
 prompts, schemas, records, exporters and cards are unchanged. The official SDK is not
@@ -440,14 +440,14 @@ golden prompts:
 
 Integration (2026-10-15): `llm`/`llm_rules` v17 and commander v4 share the two fixes
 above. All 349 WH3 tests and lint passed on current main; golden prompts are unchanged.
-See the [version log](log.md#2026-10-15-integrate-llm-v17-and-commander-v4).
+See the [version log](../archive/2026-10/log.md#2026-10-15-integrate-llm-v17-and-commander-v4).
 
 Found in the M1 matched round (2026-10-16) and addressed in v19 / commander v6 (7-8), or
 found later and not made yet, since a prompt change is a new version (9-10):
 
 7. **Abilities just cast still read ready.** In M1a (2026-10-16) 70 of Luna's 87 refused
    ability orders re-cast an ability issued no more than 2 s before the observation, which
-   still showed it ready ([log](log.md#2026-10-16-matched-round-m1-on-the-retained-core-plan)).
+   still showed it ready ([log](../archive/2026-10/log.md#2026-10-16-matched-round-m1-on-the-retained-core-plan)).
    Same-timestamp readiness now explicitly says the command was just issued and execution
    is unconfirmed; the commander lists its pending one-shot batch separately. This
    preserves the public panel reading without assuming a cast succeeded.
@@ -479,13 +479,13 @@ later launch would no longer pool with recorded ones. The 2026-10-21 checks foun
 example, `hold` leaves missile units on their default skirmish, so they run away without
 orders), three in `skills.py`, a comment in `commander.py` (`floor-findings.txt`,
 `core-findings.txt`) and the witness texts in
-[tactic-cards.md](tactic-cards.md#the-starting-set-proposal-2026-10-21). They belong in the
+[tactic-cards.md](../archive/tactic-cards.md#the-starting-set-proposal-2026-10-21). They belong in the
 next real change to each file.
 
 ## Designs not built yet
 
-The [robotics research notes](robotics.md#comparisons-that-answer-different-questions)
-develop controlled comparisons and [integration boundaries](robotics.md#fit-to-the-current-codebase)
+The [robotics research notes](../archive/robotics.md#comparisons-that-answer-different-questions)
+develop controlled comparisons and [integration boundaries](../archive/robotics.md#fit-to-the-current-codebase)
 for these candidates; they remain proposals, not demonstrated improvements.
 
 Ordered by how much each is expected to teach for its cost; test each against the best
@@ -546,7 +546,7 @@ architecture alone does not produce skilled micro.
 
 Not planned: dynamic agent spawning, debates per unit, and vision input. The structured
 state is already cleaner than screenshots. Per-unit language models are one rung of the
-[team-structure plan](team-structures.md) (owner, 2026-10-21).
+[team-structure plan](../archive/team-structures.md) (owner, 2026-10-21).
 
 ## Sources and caveats
 

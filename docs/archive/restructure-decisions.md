@@ -8,9 +8,9 @@ on a local branch. Its Git objects and unfinished edits are backed up under
 `runs/restructure-plan-20261115/final/review/` on the evidence machine.
 
 The quotations retain their original paths. In current source, see
-[Witness hash](../src/twwarhammer3/controllers/factory.py),
-[Summary identity](../src/twwarhammer3/results/register.py), and
-[Test setup](../src/twwarhammer3/results/report_html.py). The quoted references below are
+[Witness hash](../../src/twwarhammer3/controllers/factory.py),
+[Summary identity](../../src/twwarhammer3/results/register.py), and
+[Test setup](../../src/twwarhammer3/results/report_html.py). The quoted references below are
 checked against the cited proposal's Git revision.
 
 ## First proposal

@@ -6,12 +6,10 @@ Compare the performance of two different controllers on a Total War Warhammer 3 
 
 ## Scope
 
-Current scenario direction, 2026-11-04: develop a simpler scenario, then a more complex one
-once the first is reliable and validated. Their concrete setups are still open. The
-[updated plan](scenario-guidelines.md#current-plan-and-owner-decisions) records tentative
-owner-manual winnability evidence and the wish to try an overall ranking. The mirror and
-suite below retain their recorded definitions/results; no replacement scenario or score is
-selected here. [Tactic-judge research](tactic-judges.md) is a proposal, not an adopted measure.
+The owner will build the next battles by hand (2026-12-26, [plan](../plan.md)); an earlier direction
+asks for a simpler one first, then a more complex one (2026-11-04,
+[guidelines](../archive/scenario-guidelines.md#current-plan-and-owner-decisions)). The mirror and suite
+below keep their recorded definitions and results, and no new battle or score is chosen here.
 
 The first draft covers a Land Battle (`classic` / `land_normal`) against the game's built-in AI, with small mixed armies (owner, 2026-10-23). The intended benchmark also includes Siege, Survival, Ambush and Conquest, with other battle types for the owner to confirm (2026-10-28). Existing [battle-type scenarios](battle-types.md) and siege checkpoint work are starting points; they do not establish a benchmark for those modes. Their profiles, order of implementation, measurements and checks remain open.
 
@@ -25,7 +23,7 @@ The first draft covers a Land Battle (`classic` / `land_normal`) against the gam
 
 Training (fine-tuning, RL) can use the benchmark's records, but it isn't part of the benchmark (yet?).
 
-A `JUDGEMENT:` line marks an agent's proposal that the owner hasn't decided yet; the [owner interview](benchmark-implementation.md#owner-interview-one-land-battle) collects the open questions. How we will build and check the benchmark: [benchmark-implementation.md](benchmark-implementation.md).
+A `JUDGEMENT:` line marks an agent's proposal that the owner hasn't decided yet; the [owner interview](../archive/benchmark-implementation.md#owner-interview-one-land-battle) collects the open questions. How we will build and check the benchmark: [benchmark-implementation.md](../archive/benchmark-implementation.md).
 
 ## The first battle
 
@@ -36,7 +34,7 @@ Owner follow-up, 2026-11-02: start with a single Empire-versus-Empire battle. Bo
 have three melee units and one ranged unit; our fifth unit is cavalry, theirs a weaker
 non-cavalry unit. The aim is to see whether the controller can exploit that advantage.
 The owner delegated reasonable starting settings; the concrete
-[mirror profile](benchmark-implementation.md#first-version-follow-up-2026-11-02) remains
+[mirror profile](benchmark-initial.md#first-version-follow-up-2026-11-02) remains
 marked and unverified. Other battle research comes later.
 
 The following Empire-versus-Greenskins roster and two-role design are earlier proposals,
@@ -46,7 +44,7 @@ JUDGEMENT: Starter armies — Codex, 2026-10-23: propose eight units per side wi
 Reusing the lordless line or changing factions would change the decisions and measurement scope;
 the first matchup proposal rests on this choice, not on the old line's win rates.
 
-Empire against Greenskins, eight units a side, each army with a lord and a caster. The unit types come from the existing [Empire line and pitched battles](empire.md#the-set), but this is a new scenario.
+Empire against Greenskins, eight units a side, each army with a lord and a caster. The unit types come from the existing [Empire line and pitched battles](../archive/empire.md#the-set), but this is a new scenario.
 
 | Empire, played by the controller | Greenskins, played by the game AI |
 |---|---|
@@ -124,7 +122,7 @@ kept. An easier or harder setting changes which battles are witnessed and what e
 | `commander` | One model gives standing skills; scripts carry them out between its replies. Its prompt also holds a page of tactics advice | Does a slower planner over fast scripts help? |
 | `gap` | Before each scenario a coordinator and one specialist per class write frozen [graphs](gap-plan.md) from its public task; in battle a model only suggests targets every 30 s. What Haiku wrote are rules per unit class, with no map plan | Can rules a model writes once beat thinking throughout? Writing is billed separately |
 
-These compare whole systems, as the [evaluation plan](multi-agent-plan.md#6-controllers-and-comparisons)
+These compare whole systems, as the [evaluation plan](../archive/multi-agent-plan.md#6-controllers-and-comparisons)
 says to do first: each at its natural concurrency, with what it spent shown beside what it won.
 They do not isolate the cause of a difference, and equal-resource arms come later.
 
@@ -132,7 +130,7 @@ They do not isolate the cause of a difference, and equal-resource arms come late
 
 | Dimension | Measures | Read from |
 |---|---|---|
-| Effectiveness | engine outcome; `own` (the [mirror formula](benchmark-implementation.md#first-version-follow-up-2026-11-02) at any army size); `taken` and `killed` from the ending enemy headcounts below. A timer win can leave active enemies, so either percentage can be below 100 | Engine ending and totals |
+| Effectiveness | engine outcome; `own` (the [mirror formula](benchmark-initial.md#first-version-follow-up-2026-11-02) at any army size); `taken` and `killed` from the ending enemy headcounts below. A timer win can leave active enemies, so either percentage can be below 100 | Engine ending and totals |
 | Cost | dollars, calls, tokens; for `gap`, what writing the graphs cost, shown apart | Ledger-backed result |
 | Speed | median and 90th-percentile order age, observation to engine application | Engine acknowledgements |
 | Reliability | orders the engine refused (batches the harness refused before sending are shown beside, owner 2026-11-13); bad replies, which void a decision; failed calls, provider faults or calls closed unsent; every failed or unplayed battle | Trace and plan |
@@ -216,7 +214,7 @@ The engine decides win, loss or draw. Keep the raw engine result next to any ben
 Owner follow-up, 2026-11-02: **engine wins rank above losses**. Health means the game's
 tactical-unit health bar, not individual soldiers' HP. Start with simple calculations
 and revise later. The proposed outcome-first, health/state tie-break and no-retry error
-accounting are in the [starter plan](benchmark-implementation.md#first-version-follow-up-2026-11-02).
+accounting are in the [starter plan](benchmark-initial.md#first-version-follow-up-2026-11-02).
 The earlier text below records the preceding discussion; the relationship between wins
 and losses is now decided, while the proposed numeric defaults remain marked.
 
@@ -225,7 +223,7 @@ a healthier army should score better. Lower morale should reduce the score, with
 units penalised more strongly. The formula, unit weighting, observation time, treatment
 of recovery and relation to the engine result remain undecided. The win-rate summary below
 is an earlier proposal, not the selected primary score. See the
-[plan update](benchmark-implementation.md#owner-directions-2026-11-01).
+[plan update](../archive/benchmark-implementation.md#owner-directions-2026-11-01).
 
 The owner also tentatively prefers failures counted separately as errors rather than
 partially scored battles. This does not yet resolve comparison denominators, replacement
@@ -296,7 +294,7 @@ or tactical points change interpretation; the first report and capture scope res
 
 Unit states are recorded at fixed game-clock intervals, whatever the controller is doing; the interval is chosen after a pilot shows how precise and costly the readback is. Each record keeps its real timestamp, the unit's identity and the value's source, and gaps stay visible. The evaluated timeline stops at the engine ending; calls and cleanup after it still count toward reliability and cost. Evaluation data never reaches the controller's prompts, memory or feedback. A missing measurement never cancels a known engine result.
 
-What the code records today, and what is missing: [measurement gaps](benchmark-implementation.md#measurement-gaps).
+What the code records today, and what is missing: [measurement gaps](../archive/benchmark-implementation.md#measurement-gaps).
 
 ### The report
 
@@ -316,7 +314,7 @@ JUDGEMENT: Launch sampling — Codex, 2026-10-23: propose one episode per fresh 
 interleaved by controller within each condition. Rematch pairing costs less but needs reset
 evidence and grouped analysis; the first comparison's sampling and overhead rest on this.
 
-Each fresh game launch plays one scored battle, and controllers take turns across launches within each role. A rematch restarts the same battle from the same start, so rematches aren't independent samples ([measured facts](benchmark-implementation.md#measured-facts-behind-the-design)); fresh launches cost more time but avoid the problem. Pairing controllers through rematches later would need a reset check and an analysis that keeps each launch's battles together.
+Each fresh game launch plays one scored battle, and controllers take turns across launches within each role. A rematch restarts the same battle from the same start, so rematches aren't independent samples ([measured facts](../archive/benchmark-implementation.md#measured-facts-behind-the-design)); fresh launches cost more time but avoid the problem. Pairing controllers through rematches later would need a reset check and an analysis that keeps each launch's battles together.
 
 Before collecting results, fix the win-rate difference worth detecting, the number of battles, the statistical method, the replacement and stopping rules, the reserved map, and the money and game-time cap. None of these is set yet. A few pilot battles show that everything works; they don't measure win rates. If an affordable number of battles can't answer the question, call the comparison exploratory. Report each role separately with its counts and intervals, and never pool roles, settings or versions into one number.
 
@@ -388,17 +386,17 @@ Rules:
 - **Measures about a group of units use declared unit keys** (`protected`), never the observed `class`.
 - **Check content on the installation that will run it**: a unit card visible in the lobby doesn't prove the unit can be recruited.
 
-Older declared families and the retired admission rule: [history](benchmark-implementation.md#history).
+Older declared families and the retired admission rule: [history](../archive/benchmark-implementation.md#history).
 
 ## Scenario design
 
-The [scenario guidelines](scenario-guidelines.md) propose coverage across dimensions,
+The [scenario guidelines](../archive/scenario-guidelines.md) propose coverage across dimensions,
 per-scenario winnability evidence, checks of the intended decision and release criteria.
 Their marked choices await review; they do not change `suite-v1` eligibility or scoring.
 
 Choose variations for coverage, not to steer how a controller should win. Pin every changed condition and compare controllers within it. A larger army changes combat balance, pathing and the number of orders, not only prompt length, and a map or roster change doesn't isolate one cause. A diagnostic for one tactic can be its own experiment.
 
-Other battle types remain later questions: giving up ground and committing reserves in siege defence, spending reinforcements in survival, holding several points in Domination. Each needs its own success rule. Earlier pilots in those modes are in the [history](benchmark-implementation.md#history).
+Other battle types remain later questions: giving up ground and committing reserves in siege defence, spending reinforcements in survival, holding several points in Domination. Each needs its own success rule. Earlier pilots in those modes are in the [history](../archive/benchmark-implementation.md#history).
 
 ## Reproducibility
 
@@ -435,8 +433,8 @@ in its log entry.
 | trial | One controller playing an instance once (an episode) |
 | track | A named set of observations, orders and timing rules |
 | controller | Everything that turns observations into orders: code, model and provider, prompt, memory, helpers and limits. Its `card` records kind, source and disclosure |
-| tactic card | Earlier work: a tactical question with a scenario, a witness (an example winning play), wrong plays and an evidence rule. A *scored* card passed its frozen admission rule ([tactic-cards.md](tactic-cards.md)) |
+| tactic card | Earlier work: a tactical question with a scenario, a witness (an example winning play), wrong plays and an evidence rule. A *scored* card passed its frozen admission rule ([tactic-cards.md](../archive/tactic-cards.md)) |
 
 ## Related pages
 
-[Implementation, checks and open questions](benchmark-implementation.md) · [running it](benchmark-run.md) · [reports](reports.md) · [evaluation guidelines](evaluation-guidelines.md) · [the owner's original brief](WH3_latency_aware_benchmark_requirements.md) · [status](../state.md) · [log](log.md)
+[Implementation, checks and open questions](../archive/benchmark-implementation.md) · [running it](benchmark-run.md) · [reports](reports.md) · [evaluation guidelines](evaluation-guidelines.md) · [the owner's original brief](../archive/WH3_latency_aware_benchmark_requirements.md) · [status](../state.md) · [log](log.md)

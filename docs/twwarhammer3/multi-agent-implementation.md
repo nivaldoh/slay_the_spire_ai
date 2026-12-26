@@ -11,7 +11,7 @@ rebase onto `main`), `3adbaa4` (rebased), `792fe37` and `7b8b9bf` (2026-11-10)
 progress, feedback and cleanup for two scripts. Messages and teamwork quality remain
 unverified. The direct model team's seven-point mechanics check passed in one battle
 at `c1ad84d` (2026-11-02); [next](#next) records its scope and the initial comparison.
-The [evaluation plan](multi-agent-plan.md) says what a team is for; this
+The [evaluation plan](../archive/multi-agent-plan.md) says what a team is for; this
 page covers the code.
 
 ## What team.py does
@@ -240,7 +240,7 @@ Historical choices (2026-10-28): the paragraph below records the pending model-t
 check at that time. The initial direct-model check and paid comparison are now complete;
 [next](#next) records their scope and remaining choices.
 
-**Model-team choices to review later.** Merged with your 2026-10-27 answers (later arm on the Land Battle; teammates' condition shown; live check 4/4 at `3adbaa4`, [log](log.md#2026-10-28-model-team-reviewed-cleaned-and-checked-live-harness-b50)). On 2026-10-28 you let me settle the open items for now; each keeps today's behaviour and stays marked: (a) the live check keeps its movement rule and its changed age rule (raw evidence, wall clock), not the stricter idle-before-order witness; (b) a member does not see its own unit's target while that enemy is out of sight, the single controller does (11 of 24,248; neither can order an attack on an unseen enemy), to revisit before the first team-vs-single comparison; (c) a member bug at cleanup still replaces an engine ending, where a single controller keeps it; (d) the agreed team test keeps its 2026-10-22 edits and the 2026-10-28 move to `tests/twwarhammer3/team/`; (e) calls cut off at cleanup reach the ledger only, until `result.json` counts them. The other open calls are the `JUDGEMENT` lines in [multi-agent-implementation.md](multi-agent-implementation.md). Before a paid team battle, agree a check for `team_llm_rules` ([next](#next)); model members have not played live.
+**Model-team choices to review later.** Merged with your 2026-10-27 answers (later arm on the Land Battle; teammates' condition shown; live check 4/4 at `3adbaa4`, [log](../archive/2026-10/log.md#2026-10-28-model-team-reviewed-cleaned-and-checked-live-harness-b50)). On 2026-10-28 you let me settle the open items for now; each keeps today's behaviour and stays marked: (a) the live check keeps its movement rule and its changed age rule (raw evidence, wall clock), not the stricter idle-before-order witness; (b) a member does not see its own unit's target while that enemy is out of sight, the single controller does (11 of 24,248; neither can order an attack on an unseen enemy), to revisit before the first team-vs-single comparison; (c) a member bug at cleanup still replaces an engine ending, where a single controller keeps it; (d) the agreed team test keeps its 2026-10-22 edits and the 2026-10-28 move to `tests/twwarhammer3/team/`; (e) calls cut off at cleanup reach the ledger only, until `result.json` counts them. The other open calls are the `JUDGEMENT` lines in [multi-agent-implementation.md](multi-agent-implementation.md). Before a paid team battle, agree a check for `team_llm_rules` ([next](#next)); model members have not played live.
 
 ## Next
 
@@ -290,7 +290,7 @@ engine acknowledgements and assigns no engine age to local refusals.
 This comparison rests on JUDGEMENT `docs/twwarhammer3/multi-agent-implementation.md`
 `team.py` PARTITION, ARMY_OWNER, target filter, ModelTeam max_age_ms and CLOSE_WAIT_S above.
 Broader comparison design, equal-resource arms, repetitions and budgets remain the owner's
-choices. The [team-structures plan](team-structures.md) still refers to a parked scenario;
+choices. The [team-structures plan](../archive/team-structures.md) still refers to a parked scenario;
 its wider stages need a chosen benchmark and revised card before execution. Messages,
 regrouping and native allied armies remain separate later work.
 

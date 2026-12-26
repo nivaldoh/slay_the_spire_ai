@@ -7,9 +7,8 @@ details stay in the [GCP setup guide](twwarhammer3/gcp-client-setup.md).
 
 Owner, 2026-11-03 ([direction](owner-direction.md)): $10 for now, read as a new allowance
 from $0, keeping costs low. This replaces the $5 below; the direction does not say whether
-the 3-hour session limit stands. Spend so far is on [state.md](state.md#active-work), which
-records no VM and no disk: game disk `wh3-mp-20261103d` was deleted on 2026-11-05 with no
-snapshot.
+the 3-hour session limit stands. About $2.06 of it is spent ([state.md](state.md#money)) and no VM
+or disk is left: game disk `wh3-mp-20261103d` was deleted on 2026-11-05 with no snapshot.
 
 Owner, 2026-11-02 ([direction](owner-direction.md)):
 

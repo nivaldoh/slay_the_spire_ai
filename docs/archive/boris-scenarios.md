@@ -2,7 +2,7 @@
 
 Scope clarification from the owner, 2026-11-05: this restricted-content catalogue concerns
 multiplayer work using the second account on the VM. General local evals, including the
-[Cannae proposal](cannae-eval.md), may use any faction and lords. The no-lord VM diagnostic
+[Cannae proposal](../twwarhammer3/cannae-eval.md), may use any faction and lords. The no-lord VM diagnostic
 fixtures are also local to those checks; this catalogue already includes lord-led candidates.
 
 The Boris-only account is enough to propose a varied benchmark: traditional Empire guns
@@ -14,7 +14,7 @@ This catalogue contains **26 proposed setups**, researched on 2026-11-03. Each g
 armies, a terrain requirement, decisions worth testing and an alternative that could expose
 a weak controller. These are design candidates, **unverified in game**: no new battle has
 been run, no balance or winnability claimed, and no scenario, score or check adopted.
-It extends the [tactics reference](tactics-reference.md) with concrete Boris-compatible
+It extends the [tactics reference](../twwarhammer3/tactics-reference.md) with concrete Boris-compatible
 armies. [Sources and exact excerpts](boris-scenarios-sources.md) distinguish developer
 facts, older mechanics documentation, competition rules and our hypotheses.
 
@@ -42,7 +42,7 @@ bonuses or recruitment rights here.
 
 These are entitlement-based candidates. The second client's recorded probe established
 recruitable Middenland Swordsmen and Spearmen only
-([account evidence](gcp-client-setup.md#3-your-steam-session)); it did not audit this
+([account evidence](../twwarhammer3/gcp-client-setup.md#3-your-steam-session)); it did not audit this
 pool. Before a run, inspect every exact unit, variant, mount, item and spell on that account.
 Use the Empire/Middenland selection actually available there; do not infer Karl Franz or
 Gelt access from the original Empire roster article.
@@ -73,7 +73,7 @@ a current faction ranking or an optimal list for this restricted collection.
 * **Patch-sensitive synergy matters.** In 9.0.3, Crush the Weak changed to grow during
   sustained winning melee; Teutogen attacks and several new-unit prices also changed.
   Launch-era impressions cannot settle their present value. These cards were researched
-  against the former 9.0.4 pin; reassess patch-sensitive claims on the [current build](integration.md#pins).
+  against the former 9.0.4 pin; reassess patch-sensitive claims on the [current build](../twwarhammer3/integration.md#pins).
   [CA 9.0.3 notes](https://community.creative-assembly.com/total-war/total-war-warhammer/forums/7-patch-notes-amp-announcements/threads/16126-total-war-warhammer-iii-patch-9-0-3).
 * **Support has an opportunity cost.** An October multiplayer balance proposal questions
   the cost of Ulric prayers and Teutogen performance. That is community judgement, predating
@@ -136,7 +136,7 @@ terrain comparisons rest on the selected map, deployment and information treatme
 
 Candidate names are not assertions that their geometry is suitable. Inspect and pin the
 exact lobby map key, mode, deployment rectangles, unit positions, bearings and widths.
-Reuse known keys from [battle types](battle-types.md) where appropriate; do not substitute
+Reuse known keys from [battle types](../twwarhammer3/battle-types.md) where appropriate; do not substitute
 a similarly named Workshop version. Distances should come from the inspected map and
 actual weapon ranges, then be recorded rather than invented from a screenshot.
 
@@ -170,7 +170,7 @@ already accepted by `team_llm_rules`. Every card's diagnostic is additional evid
 the engine outcome, not a victory condition. Mechanics named as opportunities require the
 admission checks at the end.
 
-The recipes rest on JUDGEMENT `docs/twwarhammer3/boris-scenarios.md` Catalogue settings and
+The recipes rest on JUDGEMENT `docs/archive/boris-scenarios.md` Catalogue settings and
 Terrain templates; the comparisons and first-selection proposal rest on its Scenario recipes.
 
 Titles, tactical suggestions and failure contrasts are experimenter notes. Give the policy
@@ -511,7 +511,7 @@ sector simultaneously. Score the alliance's engine outcome and report both armie
 condition. A two-member split of one army is a useful related experiment, but cannot
 establish native ownership, separate army resources or multiplayer reliability. This card
 needs native attack support and model-controller wiring beyond the current move-only
-worker, as well as the [native multiplayer checks](native-multiplayer.md).
+worker, as well as the [native multiplayer checks](../twwarhammer3/native-multiplayer.md).
 
 ### 25 Breach a wall and exploit the opening
 
@@ -554,7 +554,7 @@ cost and observation-to-effect delay for both; two independent calls are not fre
 reasoning. Distinguish equal monetary budget from equal model-call budget and from equal
 real-time opportunity. All still run at unpaused 1x.
 
-The existing [model team](multi-agent-implementation.md) partitions Empire Knights from the
+The existing [model team](../twwarhammer3/multi-agent-implementation.md) partitions Empire Knights from the
 rest, supplies a limited ally view and has no explicit teammate-message channel. The generic
 dispatcher supports two members partitioned by unit type. Most proposed splits require a
 new configuration; splitting identical unit types by lane, dynamic ownership, three or more
@@ -569,7 +569,7 @@ number of messages or eloquence of a plan. Shared alliance sightings alone canno
 private-information exchange. Different ally observations also confound a raw team/single
 comparison; harmonise them or report the difference explicitly.
 
-Use the [SMACv2 reference](benchmark-references/smacv2.md), specifically
+Use the [SMACv2 reference](../twwarhammer3/benchmark-references/smacv2.md), specifically
 `smacv2/env/starcraft2/distributions.py` and `wrapper.py` at the recorded revision, as the
 research-repo pattern for explicit roster/start distributions. Reserve deployment and
 opponent-behaviour variants before tuning, including a case where a tempting tactic is

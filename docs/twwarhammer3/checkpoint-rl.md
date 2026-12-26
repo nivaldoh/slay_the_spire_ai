@@ -370,7 +370,7 @@ review, not prerequisites for discussing the broader RL environment.
 Moved verbatim from the [state page](../state.md#owner-decisions-waiting) inbox on 2026-10-28
 to keep the inbox short. The branch's own pages hold the evidence.
 
-**Checkpoint RL.** The [night's run](log.md#2026-10-26-checkpoint-rl-implemented-and-run-stage-3-fails-the-policy-collapses)
+**Checkpoint RL.** The [night's run](../archive/2026-10/log.md#2026-10-26-checkpoint-rl-implemented-and-run-stage-3-fails-the-policy-collapses)
 stopped where the plan needs you. (a) The first method collapses whenever the right
 choice depends on the state (synthetic check and its re-run: one action; the two-rung
 ladder: one displayed slot); no state-loading bug was found. The log objective you approved

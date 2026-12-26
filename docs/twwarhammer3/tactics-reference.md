@@ -3,7 +3,7 @@
 This reference connects battlefield tactics to situations we could evaluate in WH3.
 It covers historical manoeuvres, Total War formations and control, Warhammer mechanics,
 army composition, terrain and battle objectives. Read the catalogue for candidate
-behaviours, then [evaluation designs](tactics-evaluation.md) for comparisons and evidence.
+behaviours, then [evaluation designs](../archive/tactics-evaluation.md) for comparisons and evidence.
 
 Research date: 2026-11-01. Sources establish historical examples and documented game
 features; **the proposed tactics' effectiveness in our pinned WH3 build is unverified**.
@@ -13,7 +13,7 @@ not current numerical specifications. [Source notes](tactics-sources.md) record 
 
 The [benchmark definition](benchmark.md) governs: fixed armies and deployment, public
 structured observations, persistent orders, unpaused 1x play, and engine-decided outcomes.
-The historical [tactic cards](tactic-cards.md) retain their own rules and evidence.
+The historical [tactic cards](../archive/tactic-cards.md) retain their own rules and evidence.
 Nothing here adopts a scenario, detector, score, sample count or gameplay experiment.
 
 ## How to use the catalogue
@@ -129,7 +129,7 @@ and pursuit followed by recall against unrestricted chasing. Direct-fire and arc
 weapons should be separate conditions: shelter against one may not stop the other.
 Record incoming fire, emergence timing and returning combat power. Waterloo motivates both
 questions. In the current interface, terrain height and projectile sightlines are missing;
-a terrain-aware controller test needs the [information treatment](tactics-evaluation.md#what-the-harness-can-observe-and-command).
+a terrain-aware controller test needs the [information treatment](../archive/tactics-evaluation.md#what-the-harness-can-observe-and-command).
 
 ## Total War formations and control
 
@@ -146,7 +146,7 @@ keep the protected unit free to contribute. Use spears or halberds against a lar
 but test their actual matchup. The counter is a second threat, a flyer, or a fast bypass.
 Compare protection against chasing the first attacker and against no screen. Record time
 the threat spends engaging the screen, damage dealer survival and ammunition use.
-The existing [card lessons](tactic-cards.md#design-rules-from-s1-s11) show why an escort's
+The existing [card lessons](../archive/tactic-cards.md#design-rules-from-s1-s11) show why an escort's
 victory cannot establish successful protection if the guarded gun still dies.
 
 ### T2 Firing lanes and staggered formations
@@ -185,7 +185,7 @@ attack again. Chariots may need an exit beyond the target; shock cavalry may nee
 and regain room. Compare with staying in melee and with withdrawing too soon to deliver
 an effective attack. Dense formations, mass, terrain and trapped entities can prevent
 extraction. Record contact episodes, separation, renewed approach, casualties and fatigue.
-The [chariot card](tactic-cards.md#the-chariot-card-the-first-benchmark-card) is existing
+The [chariot card](../archive/tactic-cards.md#the-chariot-card-the-first-benchmark-card) is existing
 task-specific evidence, not proof of universal charge timings.
 
 ### T6 Kiting and crossfire
@@ -545,7 +545,7 @@ cases. Record them and their outcomes. The current definition permits engine-val
 and counts timer wins; imposing competitive-house rules would require a new explicit
 choice. Test objectives and measurements for such incentives before ranking controllers.
 
-The [evaluation companion](tactics-evaluation.md) gives candidate comparisons, measurement
+The [evaluation companion](../archive/tactics-evaluation.md) gives candidate comparisons, measurement
 checks and links to BEHAVIOR, CARLA and SMACv2. The owner's follow-up is a shared
 [WH3 knowledge skill](../owner-direction.md)
 for Codex and Claude Code after this research; that skill is not yet built.

@@ -26,10 +26,10 @@ not replications or evidence of accuracy in WH3. Audit: `runs/scenario-plan-upda
 | [Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena](https://arxiv.org/html/2306.05685v4), §§3.3–3.4 | Text judges compare assistant responses; presentation can bias preferences | Hide identities and test swapped answer order and confident unsupported prose. Its agreement results are not WH3 validation |
 | [Don't Read the Log](https://arxiv.org/html/2609.28564v1), §§3–6 | Verifiers see fixed video frames with different execution narratives; effects differ substantially by model | Distinguish trusted engine facts from the agent's claims about success. This recent preprint uses a small author-labelled set and one open-model family, with much smaller effects on tested closed models; it does not show that all logs or judges are unreliable |
 
-The existing [review guidance](evaluation-guidelines.md#10-later-human-review-llm-judges-rubrics-and-training-rewards)
+The existing [review guidance](../twwarhammer3/evaluation-guidelines.md#10-later-human-review-llm-judges-rubrics-and-training-rewards)
 already proposes narrow rubrics, blind labels, held-out judge checks and bias tests.
 This plan extends its earlier text-only scope to consider visual event evidence.
-[MultiAgentBench](benchmark-references/multiagentbench.md) also separates task outcomes
+[MultiAgentBench](../twwarhammer3/benchmark-references/multiagentbench.md) also separates task outcomes
 from judged process. None supplies a ready-made WH3 tactics score.
 
 ## Proposed role and evidence
@@ -38,7 +38,7 @@ JUDGEMENT: Judge role — Codex, 2026-11-04: proposes offline, evidence-citing a
 for specific events, initially outside the ranking. A judge-derived tactics score differs;
 claims and any later ranking use depend on the owner choosing and validating that role.
 
-The following proposal rests on JUDGEMENT `docs/twwarhammer3/tactic-judges.md` Judge role.
+The following proposal rests on JUDGEMENT `docs/archive/tactic-judges.md` Judge role.
 Use engine records for the ending, health, resources and other directly recorded facts.
 Check the recorder/detector itself before treating its output as a reference. Consider a
 judge only for a question that needs interpretation across records or visual observations.
@@ -55,7 +55,7 @@ JUDGEMENT: Judge evidence — Codex, 2026-11-04: proposes comparing structured r
 with records plus synchronized imagery for a chosen question. These views can yield different
 labels; detection claims depend on the selected evidence and its missing-data rules.
 
-This comparison rests on JUDGEMENT `docs/twwarhammer3/tactic-judges.md` Judge evidence.
+This comparison rests on JUDGEMENT `docs/archive/tactic-judges.md` Judge evidence.
 Start with the smallest useful packet: a declared interval, consistent unit IDs, timestamped
 states, issued orders, acknowledgements and independently observed effects. Add synchronized
 frames or clips where they expose something the records do not. Acknowledgement is not

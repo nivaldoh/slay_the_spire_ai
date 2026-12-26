@@ -1,6 +1,6 @@
 # Plan: add the Anthropic API as a third provider
 
-Status (2026-10-31, evening): implemented when the owner said "Implement docs/anthropic-provider-plan.md"; five of the six recommendations below were taken as written. What differs from the plan: the owner's key is not scoped to one workspace, so every request also sends `anthropic-workspace-id` from `GAMEAI_ANTHROPIC_WORKSPACE_ID` (required for provider `anthropic`), and the key carries its own $200 budget instead of a dedicated workspace's spend limit (recommendation 4). A 529 is resent for Anthropic only. Results of the paid smoke: [WH3 log](twwarhammer3/log.md#2026-10-31-anthropic-provider-added). Planning reports, the change card and reviews are in `runs/anthropic-provider/`.
+Status (2026-10-31, evening): implemented when the owner said "Implement docs/archive/anthropic-provider-plan.md"; five of the six recommendations below were taken as written. What differs from the plan: the owner's key is not scoped to one workspace, so every request also sends `anthropic-workspace-id` from `GAMEAI_ANTHROPIC_WORKSPACE_ID` (required for provider `anthropic`), and the key carries its own $200 budget instead of a dedicated workspace's spend limit (recommendation 4). A 529 is resent for Anthropic only. Results of the paid smoke: [WH3 log](2026-10/log.md#2026-10-31-anthropic-provider-added). Planning reports, the change card and reviews are in `runs/anthropic-provider/`.
 
 ## Decisions for the owner
 

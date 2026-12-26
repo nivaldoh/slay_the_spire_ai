@@ -1,6 +1,6 @@
 # Initial Empire mirror benchmark
 
-Implementation of the [first-version follow-up](benchmark-implementation.md#first-version-follow-up-2026-11-02),
+Implementation of the [first-version follow-up](#first-version-follow-up-2026-11-02),
 authorized by the owner's 2026-11-02 request to build it with a cheap Anthropic model.
 Historical scenarios, chariot admission and results keep their earlier rules.
 
@@ -55,7 +55,7 @@ partial salvage; subsequent decisions use new observations. At most 200 requests
 $2 per battle, layered over the existing cumulative ledger. No ledger is reset or replaced.
 The initial screen's total ledger cap is $2, earlier WH3 Anthropic spend included; no
 preparation calls. The shared key's $200 includes Spire too; check both ledgers first.
-Limits rest on JUDGEMENT `benchmark-implementation.md` Starter limits and inputs.
+Limits rest on JUDGEMENT `benchmark-initial.md` Starter limits and inputs, below.
 
 The response cap is 16000 tokens. Each synchronous model request has a 60 s total
 deadline as well as a socket/read timeout, enforced with WSL's main-thread alarm.
@@ -195,3 +195,138 @@ rejection in `pilot-v5.json` remain separately attributed. The latter launched n
 API request. Frozen execution and the path-only launchers prevented another session's
 main-branch documentation commits from interrupting the queue; the original ledger was
 used throughout. The normal main-checkout commands above remain the public run path.
+
+## First version follow-up 2026-11-02
+
+Implementation now authorized by the owner's subsequent request: "Implement the initial
+version ... Use a cheap model from the Anthropic API. Keep this initial version simple."
+The [initial runbook](benchmark-initial.md) gives the implementation, commands and limits.
+The planning-only paragraphs below record the earlier scope; they no longer prohibit
+this requested implementation/pilot. Existing JUDGEMENT defaults remain marked.
+
+Status, 2026-11-02: initial implementation and recording/arithmetic check completed at
+`b1136e8`, profile version5. Three free scripts and five Haiku attempts completed; all
+lost. Health is read from the game API. The [first screen and limits](#first-screen-2026-11-02)
+include errors, estimated timeout billing and the unverified winnability/strength limits.
+
+Planning only. The owner supplied enough direction for a small first implementation,
+with documented starting choices that can change later. No code, scenario, game run or
+paid comparison is authorized by this discussion. The older interview is a catalogue of
+later questions, not a requirement to answer all 32 before building this version.
+
+Owner decisions: use health at the tactical-unit level (a regiment's health bar, not each
+soldier); simple calculations; engine wins above losses; one Empire mirror battle with
+three melee and one ranged unit on both sides, plus our cavalry versus a weaker
+non-cavalry unit; reasonable documented public inputs and limits; no retries. Other
+battles and more elaborate calculations can wait. Defaults below are Codex's proposals
+under that delegation, not owner-selected values or verified measurements.
+
+JUDGEMENT: Mirror profile — Codex, 2026-11-02: start with the roster and settings below.
+Different infantry, role, map or difficulty changes the cavalry opportunity;
+the first development battle rests on this profile, whose advantage is unverified.
+
+- Our army: three Swordsmen, one Crossbowmen and one Empire Knights unit. Enemy (version5,
+  owner below): six Swordsmen and one Great Cannon. No lords, heroes,
+  spells, summons or reinforcements.
+- Owner, 2026-11-02, after the `hold` pilot stood 20 minutes with neither army moving
+  (we attacked, so the AI defended): "We should give the opponent an artillery then", then
+  chose "Cannon and AI attacks" from the offered options. Version3: a Great Cannon (450 m
+  range) replaces the enemy's fourth Swordsmen, and the enemy attacks. Earlier versions'
+  pilots stay attributed to their frozen profiles.
+- Later owner confirmation in the implementation thread, 2026-11-02: "Use that roster
+  and role", answering the explicit proposal to replace enemy Crossbowmen with a Great
+  Cannon, keep four enemy Swordsmen and make the enemy attack our unchanged army. Version4
+  supersedes the version3 composition above; old plans/results keep their original profiles.
+- Later owner direction, 2026-11-02: "We should add 2 swordsmen to the enemy side to
+  make it more challenging." Version5 adds two to version4: six enemy Swordsmen plus
+  Great Cannon, same attacking role and unchanged friendly army. A harder intended task
+  is not a measured difficulty or balance claim.
+- Taurox map, enemy attacks (version3; we attacked in versions 1-2), normal AI, stats
+  modifier 1.0, rank zero, large unit size (0.75), realism off, 1200 battle-second timer, unpaused 1x. Explicit custom funds 6000
+  cap recruitment, not army strength. Use the existing automatic deployment and record
+  the realised start; matching settings do not promise identical starts across launches.
+- Owner follow-up, 2026-11-02: "Allow and record enemy AI toggles". For
+  `scenarios.json` (now `scenarios/mirror.json`) `emp-mirror-cavalry-v1` scenario_version2, set fire-at-will on for our
+  ranged units, skirmish and guard off for our army; record both armies' supported toggles.
+  The original both-armies-off proposal failed three setup pilots and is superseded by
+  this owner choice. Leave enemy control with the built-in AI. Check lobby/initial state before
+  scoring. No formation tuning or prescribed cavalry manoeuvre in the task prompt.
+  The intended *small* advantage needs a pilot; unit counts alone do not establish it.
+
+JUDGEMENT: Simple condition score — Codex, 2026-11-02: outcome first, own final health second,
+with equal unit weights and state factors below. Enemy damage, cost weights or time averages
+could reverse ties; this first score measures preservation, not total combat strength.
+
+Rank individual completed battles by win, draw, loss, then by own army condition within
+the same outcome. At the first engine ending, average the five original units' health
+fractions multiplied by: 1 normally, 0.8 if wavering, 0.5 if routing, 0 if shattered,
+confirmed dead or confirmed to have left the field. Apply only the strongest penalty;
+multiply the average by 100. A rallied unit uses its current state, with no lasting rout
+penalty. This uses existing health precision and flags, not numeric leadership or entity
+HP. Retain the raw values. A missing/failed read makes the condition score unavailable,
+not zero; the known engine outcome remains valid. No hidden-enemy histories are needed
+for this first score. An absent record alone does not establish death or departure.
+
+JUDGEMENT: Starter limits and inputs — Codex, 2026-11-02: retain the current public interface
+and use the bounds below for initial model screens. More knowledge or compute changes the
+comparison; these limits apply to a complete controller, including all its model members.
+
+Use the current visibility-filtered structured state and public lobby roster, with the
+order documentation and identical supplied game facts for compared controllers. Private
+evaluation/setup data, replays and screenshots stay outside policy inputs. Record the
+prompt, memory, helpers, model, effort and provider; initially compare frozen complete
+controllers, not intrinsic model knowledge. Preserve the existing 16000-token response
+cap; propose 60 seconds per decision call, 200 calls and $2 per battle across all members.
+No added observation delay or fixed wait between decisions. Retain the existing 900 s
+setup and 1320 s battle wall caps; score the engine timer ending, not a wall-cap stop.
+These per-battle model limits need implementation; paid jobs still need a named ledger
+cap within the shared allowances, and separately declared pre-battle preparation costs.
+
+JUDGEMENT: No-retry scope and accounting — Codex, 2026-11-02: interpret "No retries" as no
+replacement battles, transport resends or model repair calls. A battle-only interpretation
+would allow more model attempts; error counts and cost depend on this interpretation.
+
+Every planned attempt keeps its place in the report. A failed decision sends no orders;
+a later decision from new state is ordinary continued play, not a resend or repair.
+Record that error even if the battle finishes. Terminal failures without an engine ending
+get no condition score or invented loss. Preserve endings followed by cleanup errors.
+Show wins/draws/losses over engine-completed attempts, completion over planned attempts,
+and error counts/categories alongside both; show never-started attempts too. No automatic
+replacement or aggregate ranking that hides incomplete attempts. Current model code has
+transport, failed-response and invalid-reply retries; all must be disabled for this profile.
+
+JUDGEMENT: Starter repetition — Codex, 2026-11-02: one free pilot per existing simple script,
+then five planned attempts per selected controller for an exploratory screen. Larger samples
+change precision and cost; these counts establish neither reliable ranking nor generalisation.
+
+Pilot with hold, walk-nearest and run-nearest: three fresh launches, one battle each in
+the declared role. Stop on setup or measurement failure. For a later model screen, freeze
+controllers and interleave five fresh launches per controller; no replacements. Show raw
+counts and condition values. This is one development battle; no held-out claim. Select
+models and a total budget before scheduling that screen. Keep pilot failures visible if
+a fix leads to a newly versioned pilot.
+
+JUDGEMENT: Minimal correctness check — Codex, 2026-11-02: propose the concrete check below.
+An offline-only check cannot establish agreement with the game; exact live cases still
+need the owner's agreement before this can be entered in agreed-checks.md.
+
+"Correctness" means that the recorder and arithmetic describe the battle the game ran:
+check both rosters/settings at the start; compare timestamped health bars and wavering,
+routing and recovery flags with the UI/independent engine evidence; match the engine
+ending; hand-recompute the simple score and failure counts from saved records. Check
+that changing private data cannot change policy inputs. Use missing-read and routing-as-
+death examples to make sure the check catches those mistakes, and count requests to
+detect an accidental retry. Agree cases and health-display tolerance before the live
+check. This establishes measurement correctness, not controller strength or a proven
+cavalry advantage. Existing reference profiles can inform implementation without another
+broad research phase; no external benchmark's pass verifies our WH3 measurements.
+
+Owner follow-up, 2026-11-02: do not rely on screenshots to check unit health; get the
+values from the game, extending the mod if needed. This withdraws the screenshot health
+and one-percentage-point step agreed earlier. The existing mod already reads
+[`unit:unary_hitpoints()`](https://chadvandy.github.io/tw_modding_resources/WH3/battle/battle_unit.html#function:unit:unary_hitpoints),
+the engine's current regiment HP divided by its initial HP. It records two-decimal health,
+headcount and state at the first ending. Check the API binding, unit identity, missing-read
+handling and first-ending serialization; independently recompute from those unit records.
+Saved UI stills may check rosters/settings/ending, and never supply health to the score.
+No numeric-tooltip or desktop-input step is required.

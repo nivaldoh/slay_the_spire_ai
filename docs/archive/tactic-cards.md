@@ -7,7 +7,7 @@ and their jobs, register rows and log entries remain. Four of the entries this p
 `-heldout-wastes` entries it mentions as a group are deleted too. The
 list of the 47 is in [benchmark-implementation.md](benchmark-implementation.md#history).
 
-**Historical scope, 2026-10-23:** the new [Land Battle benchmark](benchmark.md) uses
+**Historical scope, 2026-10-23:** the new [Land Battle benchmark](../twwarhammer3/benchmark.md) uses
 engine outcomes, including timer wins, and starts with small mixed armies. The card gates,
 contact-only scores and tactic signatures below retain their original meaning for their
 recorded evidence; they do not govern the new benchmark or require another chariot round.
@@ -16,8 +16,8 @@ The tactic-card design the owner started on 2026-10-18, with the evolving card l
 current plan and proposed verification are in [benchmark-implementation.md](benchmark-implementation.md). This remains a
 draft; individual owner decisions are dated below, and gameplay results remain unverified
 under the [hard rule](../../AGENTS.md#verification-hard-rule).
-The contract, timing and outcome rules it builds on are in [benchmark.md](benchmark.md);
-running jobs in [benchmark-run.md](benchmark-run.md).
+The contract, timing and outcome rules it builds on are in [benchmark.md](../twwarhammer3/benchmark.md);
+running jobs in [benchmark-run.md](../twwarhammer3/benchmark-run.md).
 
 ## The chariot card: the first benchmark card
 
@@ -36,7 +36,7 @@ prints the board from manifests and replays, and the verdict for given jobs.
 | witness | `SnapHitAndRun` (rule disclosed in its card): attack the nearest enemy and keep it; on the first observation showing melee ride to 120 m from the enemies' centre, on its own side; charge again once 80 m from the target and 10 s after leaving |
 | signature | **cycles v1**: non-final melee engagements containing an accepted move order (1 Hz melee frames, gaps under 3 s merged; an order applied up to 1 s after an engagement's last melee frame counts, as the code frozen at `5396182` does). It counts pull-out attempts, not achieved separation or a proven new charge. Witness wins read 4-21 and losses 1-15; the count does not separate winning from losing |
 | knowledge | withheld: the rules prompt states neither charge bonuses nor cycle charging |
-| tolerance | The [b40 round](log.md#2026-10-19-witness-v2-and-prompt-v21-harness-b40) found witness v2 won 3/3 at configured 2 s age / 2 s interval, 4/5 at 5/5 and 4/5 at 8/8. V1 won 2/8 at 5/5 and 0/4 at 8/8. These are recipe-specific results, not a tactic-wide deadline. Actual timing rounds to the engine cadence; queued attacks execute later than their acknowledgement. The board's roughly 13 s `info age` at 8/8 is a summary proxy, not a measured reaction window ([timing](latency.md#measurements)). No causal attribution of model losses to latency follows |
+| tolerance | The [b40 round](2026-10/log.md#2026-10-19-witness-v2-and-prompt-v21-harness-b40) found witness v2 won 3/3 at configured 2 s age / 2 s interval, 4/5 at 5/5 and 4/5 at 8/8. V1 won 2/8 at 5/5 and 0/4 at 8/8. These are recipe-specific results, not a tactic-wide deadline. Actual timing rounds to the engine cadence; queued attacks execute later than their acknowledgement. The board's roughly 13 s `info age` at 8/8 is a summary proxy, not a measured reaction window ([timing](latency.md#measurements)). No causal attribution of model losses to latency follows |
 
 **Admission rule** (committed at `5396182` before the round; the model-pace gate was
 dropped at 17:45 UTC, against E2's own rule): in fresh launches, `attack_nearest` and
@@ -70,9 +70,9 @@ b34, 16 on 2026-10-19 at b36) finished: foils lost 10 of 10 each, the witness wo
 default board pools). **Admitted** under its pre-registered rule; no check is
 agreed, so the card stays unverified. The start-configuration confound read as tempo, and
 GLM-5.3 low won 1 of 10 on prompt v20
-([log](log.md#2026-10-19-overnight-round-at-b36-c1-finished-p2-cells-p5a)) and 0 of 10 on
+([log](2026-10/log.md#2026-10-19-overnight-round-at-b36-c1-finished-p2-cells-p5a)) and 0 of 10 on
 v21, which tells it that positions are unit centres and the melee flag decides contact
-([log](log.md#2026-10-19-witness-v2-and-prompt-v21-harness-b40)); Qwen3.6 none 0 of 5 (v20).
+([log](2026-10/log.md#2026-10-19-witness-v2-and-prompt-v21-harness-b40)); Qwen3.6 none 0 of 5 (v20).
 No model has won the card at a rate above its foils' bound.
 
 **For post-training**: one unit, a fixed opponent and 2-10 minute battles make the card a
@@ -87,7 +87,7 @@ prompt the model would have seen at each decision).
 An independent pass over the 80 recorded chariot battles (eight read-only agents recounting
 the previous pass's numbers from the raw traces and replays; the geometry readings in
 findings 1 and 2 are the assistant's own recount, checked by a refuting agent;
-[log](log.md#2026-10-19-benchmark-verifiability-second-pass-harness-b39)). Harness b39
+[log](2026-10/log.md#2026-10-19-benchmark-verifiability-second-pass-harness-b39)). Harness b39
 carries the reader-side fixes. Nothing below ran a game or a paid call; every finding is a
 postdiction over recorded files and unverified under the hard rule. It replaces the
 2026-10-19 "card version 2" and "knowledge against execution" proposals, which are in git:
@@ -153,7 +153,7 @@ postdiction over recorded files and unverified under the hard rule. It replaces 
    witness cell cannot show that tail, but it rarely fell on the decisive decision.
 
 **Version 2 decisions for the owner** (decisions 1 and 2 ran on 2026-10-19 evening under the
-owner's "battles allowed" direction, [b40 log](log.md#2026-10-19-witness-v2-and-prompt-v21-harness-b40):
+owner's "battles allowed" direction, [b40 log](2026-10/log.md#2026-10-19-witness-v2-and-prompt-v21-harness-b40):
 witness v2 won 4 of 5 at both 5/5 and 8/8, so the curve was the recipe's; GLM-5.3 low on the
 amended prompt won 0 of 10, with fewer in-melee re-attacks and more damage, every loss a
 leadership rout after 4-45 m pull-outs; decisions 3-5 remain; the owner made v2 the witness
@@ -305,7 +305,7 @@ Single-episode launches on the eight declared cards (63 launches: foils, witness
 model battle per mode, every cell n = 1-4, backends unpinned, rules prompt v20, nothing
 agreed). The per-card table and its signature reading are in git
 (`git show 9df420f:docs/twwarhammer3/tactic-cards.md`) and the
-[log](log.md#2026-10-18-tactic-cards-harness-b28-to-b30-and-the-overnight-checks). What the
+[log](2026-10/log.md#2026-10-18-tactic-cards-harness-b28-to-b30-and-the-overnight-checks). What the
 night showed about the definition itself:
 - **Foils first is cheap and decisive, and one launch per foil is too few**: a careless-play
   foil (`FireballSpam`) sank S5 after its witness had won 2 of 2, and the chariot card's
@@ -449,7 +449,7 @@ tactic's marker; a confirmation (each foil 0 of 14, the witness at least 10 of 1
 the card's named shortcut is scripted and has lost; then, with a held-out variant reserved,
 a model screen (about $10 for GLM and Qwen on all three cards). The owner agreed the
 screen, its reading rule and both markers on 2026-10-21. The screen ran on 2026-10-22
-([log](log.md#2026-10-22-the-starting-set-screen)): on the expendables battle the floors
+([log](2026-10/log.md#2026-10-22-the-starting-set-screen)): on the expendables battle the floors
 won 0 of 9 and SlaveTarpit 3 of 3 with the marker, but its named shortcut (OgresFirst, the
 ogres at the guns at once) then won 3 of 3 without the marker, so the card fails criterion
 2; floors won by contact on the line (3 of 9) and the rifle lane (2 of 6), and two threats
@@ -592,7 +592,7 @@ jobs follow each other within seconds):
   and the expendables; 42 with two) plus 14 per shortcut foil: about 140 launches over two
   long nights, the line about 11 h, more than a night. Pairing three controllers in a
   launch saves about 13% at the median launch cost ([decision
-  13.5](evaluation-guidelines.md#13-owner-decisions-these-rules-need)); the line's launches
+  13.5](../twwarhammer3/evaluation-guidelines.md#13-owner-decisions-these-rules-need)); the line's launches
   add about 90 s, so there it saves about 5-7% (no line launch has been paired). A
   10-launch gate (foil bound 0.26 instead of 0.19) needs about 30% fewer. The chariot's
   next confirmation uses witness v2 at 2 s/2 s (owner, 2026-10-21); at this gate

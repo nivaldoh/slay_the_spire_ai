@@ -24,7 +24,7 @@ Nothing here changes [agreed-checks.md](../agreed-checks.md) or the benchmark de
 
 Benchmarking/evaluation is the first intended use. [Later RL](#leave-a-path-for-rl) can reuse
 the client and evidence interfaces; it does not require us to build a learner now. The
-[existing multi-agent plan](multi-agent-plan.md) covers research questions and single-army
+[existing multi-agent plan](../archive/multi-agent-plan.md) covers research questions and single-army
 teams. A native client, player slot, army and model agent are different entities: four
 clients with two agents per army cost four game machines and eight inference streams.
 Two clients with split-army teams are native 1v1, not native 2v2.

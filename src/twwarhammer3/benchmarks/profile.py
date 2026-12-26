@@ -14,7 +14,7 @@ from gameai.llm import APIError, post
 VERSION = "mirror-v1"
 SUITE = "suite-v1"  # the coordination suite; its plan, measures and report are in suite.py
 SCENARIO = "emp-mirror-cavalry-v1"
-# Values below rest on JUDGEMENT benchmark-implementation.md Simple condition score,
+# Values below rest on JUDGEMENT benchmark-initial.md Simple condition score,
 # Starter limits and inputs, No-retry scope and accounting, and Starter repetition.
 CALL_LIMIT = 200
 BATTLE_USD = 2

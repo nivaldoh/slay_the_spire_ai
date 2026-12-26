@@ -6,7 +6,7 @@ Concrete setups, validation and ranking rules remain open. This updates the next
 the earlier phases and implemented mirror below retain their history. No implementation or
 evaluation is scheduled by the new reply.
 
-How we get from the [definition](benchmark.md) to a working benchmark: the phases, the open questions, the checks, what the code does today, and the earlier plans. This page changes as the work moves; the definition should not. Status on 2026-10-23: planning only. The owner asked for the definition and plan, not for code changes, game runs or spending.
+How we get from the [definition](../twwarhammer3/benchmark.md) to a working benchmark: the phases, the open questions, the checks, what the code does today, and the earlier plans. This page changes as the work moves; the definition should not. Status on 2026-10-23: planning only. The owner asked for the definition and plan, not for code changes, game runs or spending.
 
 Update, 2026-10-28: health and morale are the owner's tentative primary measures. The
 intended scope includes Siege, Survival, Ambush and Conquest as well as Land; other types
@@ -16,7 +16,7 @@ be settled now. No new run is scheduled by this update.
 
 ## Owner directions 2026-11-01
 
-The [2026-11-02 follow-up](#first-version-follow-up-2026-11-02) narrows these earlier
+The [2026-11-02 follow-up](../twwarhammer3/benchmark-initial.md#first-version-follow-up-2026-11-02) narrows these earlier
 directions. Its single Empire mirror battle replaces the earlier starter proposal.
 
 **Plan update only; no implementation yet.** These replies address the five areas in
@@ -32,7 +32,7 @@ not all settled.
 | Failures and repetition | Tentatively count failures separately as errors, instead of awarding a partial battle score | Error categories, denominator and retry/replacement rules; repeat counts, reserved variants and uncertainty remain open. This reply did not select a sampling plan |
 | Measurement correctness | Use a related benchmark as the initial method reference, then adjust the method and details as the work develops | Which reference and which parts to adopt; WH3-specific measurement checks and tolerances |
 
-For the reference choice, use the existing [BEHAVIOR, CARLA and SMACv2 profiles](benchmark-references.md)
+For the reference choice, use the existing [BEHAVIOR, CARLA and SMACv2 profiles](../twwarhammer3/benchmark-references.md)
 as the researched candidates. None is selected by this update. A borrowed evaluation
 procedure still needs checks against WH3's own health, morale, outcomes and live clock;
 an external benchmark's results do not validate our recorder.
@@ -42,147 +42,12 @@ attempts. It does not yet decide whether errors enter a comparison denominator, 
 earlier agreed forfeit convention changes, or when to replace an attempt. Reconcile those
 points before evaluator work. Keep a known engine result when an error occurs after the
 ending, and keep transient errors alongside the eventual result when play continues,
-under the existing agreed rules in the [outcome table](benchmark.md#outcome-and-score).
+under the existing agreed rules in the [outcome table](../twwarhammer3/benchmark.md#outcome-and-score).
 
 Next planning work, when resumed: research battle conditions and a suitable benchmark
 method, receive the owner's comparison choices, then specify the remaining score and
 error details. The phases below describe later work; this update starts no implementation,
 measurement probe, pilot or paid comparison. Historical results and agreed checks stay intact.
-
-## First version follow-up 2026-11-02
-
-Implementation now authorized by the owner's subsequent request: "Implement the initial
-version ... Use a cheap model from the Anthropic API. Keep this initial version simple."
-The [initial runbook](benchmark-initial.md) gives the implementation, commands and limits.
-The planning-only paragraphs below record the earlier scope; they no longer prohibit
-this requested implementation/pilot. Existing JUDGEMENT defaults remain marked.
-
-Status, 2026-11-02: initial implementation and recording/arithmetic check completed at
-`b1136e8`, profile version5. Three free scripts and five Haiku attempts completed; all
-lost. Health is read from the game API. The [first screen and limits](benchmark-initial.md#first-screen-2026-11-02)
-include errors, estimated timeout billing and the unverified winnability/strength limits.
-
-Planning only. The owner supplied enough direction for a small first implementation,
-with documented starting choices that can change later. No code, scenario, game run or
-paid comparison is authorized by this discussion. The older interview is a catalogue of
-later questions, not a requirement to answer all 32 before building this version.
-
-Owner decisions: use health at the tactical-unit level (a regiment's health bar, not each
-soldier); simple calculations; engine wins above losses; one Empire mirror battle with
-three melee and one ranged unit on both sides, plus our cavalry versus a weaker
-non-cavalry unit; reasonable documented public inputs and limits; no retries. Other
-battles and more elaborate calculations can wait. Defaults below are Codex's proposals
-under that delegation, not owner-selected values or verified measurements.
-
-JUDGEMENT: Mirror profile — Codex, 2026-11-02: start with the roster and settings below.
-Different infantry, role, map or difficulty changes the cavalry opportunity;
-the first development battle rests on this profile, whose advantage is unverified.
-
-- Our army: three Swordsmen, one Crossbowmen and one Empire Knights unit. Enemy (version5,
-  owner below): six Swordsmen and one Great Cannon. No lords, heroes,
-  spells, summons or reinforcements.
-- Owner, 2026-11-02, after the `hold` pilot stood 20 minutes with neither army moving
-  (we attacked, so the AI defended): "We should give the opponent an artillery then", then
-  chose "Cannon and AI attacks" from the offered options. Version3: a Great Cannon (450 m
-  range) replaces the enemy's fourth Swordsmen, and the enemy attacks. Earlier versions'
-  pilots stay attributed to their frozen profiles.
-- Later owner confirmation in the implementation thread, 2026-11-02: "Use that roster
-  and role", answering the explicit proposal to replace enemy Crossbowmen with a Great
-  Cannon, keep four enemy Swordsmen and make the enemy attack our unchanged army. Version4
-  supersedes the version3 composition above; old plans/results keep their original profiles.
-- Later owner direction, 2026-11-02: "We should add 2 swordsmen to the enemy side to
-  make it more challenging." Version5 adds two to version4: six enemy Swordsmen plus
-  Great Cannon, same attacking role and unchanged friendly army. A harder intended task
-  is not a measured difficulty or balance claim.
-- Taurox map, enemy attacks (version3; we attacked in versions 1-2), normal AI, stats
-  modifier 1.0, rank zero, large unit size (0.75), realism off, 1200 battle-second timer, unpaused 1x. Explicit custom funds 6000
-  cap recruitment, not army strength. Use the existing automatic deployment and record
-  the realised start; matching settings do not promise identical starts across launches.
-- Owner follow-up, 2026-11-02: "Allow and record enemy AI toggles". For
-  `scenarios.json` (now `scenarios/mirror.json`) `emp-mirror-cavalry-v1` scenario_version2, set fire-at-will on for our
-  ranged units, skirmish and guard off for our army; record both armies' supported toggles.
-  The original both-armies-off proposal failed three setup pilots and is superseded by
-  this owner choice. Leave enemy control with the built-in AI. Check lobby/initial state before
-  scoring. No formation tuning or prescribed cavalry manoeuvre in the task prompt.
-  The intended *small* advantage needs a pilot; unit counts alone do not establish it.
-
-JUDGEMENT: Simple condition score — Codex, 2026-11-02: outcome first, own final health second,
-with equal unit weights and state factors below. Enemy damage, cost weights or time averages
-could reverse ties; this first score measures preservation, not total combat strength.
-
-Rank individual completed battles by win, draw, loss, then by own army condition within
-the same outcome. At the first engine ending, average the five original units' health
-fractions multiplied by: 1 normally, 0.8 if wavering, 0.5 if routing, 0 if shattered,
-confirmed dead or confirmed to have left the field. Apply only the strongest penalty;
-multiply the average by 100. A rallied unit uses its current state, with no lasting rout
-penalty. This uses existing health precision and flags, not numeric leadership or entity
-HP. Retain the raw values. A missing/failed read makes the condition score unavailable,
-not zero; the known engine outcome remains valid. No hidden-enemy histories are needed
-for this first score. An absent record alone does not establish death or departure.
-
-JUDGEMENT: Starter limits and inputs — Codex, 2026-11-02: retain the current public interface
-and use the bounds below for initial model screens. More knowledge or compute changes the
-comparison; these limits apply to a complete controller, including all its model members.
-
-Use the current visibility-filtered structured state and public lobby roster, with the
-order documentation and identical supplied game facts for compared controllers. Private
-evaluation/setup data, replays and screenshots stay outside policy inputs. Record the
-prompt, memory, helpers, model, effort and provider; initially compare frozen complete
-controllers, not intrinsic model knowledge. Preserve the existing 16000-token response
-cap; propose 60 seconds per decision call, 200 calls and $2 per battle across all members.
-No added observation delay or fixed wait between decisions. Retain the existing 900 s
-setup and 1320 s battle wall caps; score the engine timer ending, not a wall-cap stop.
-These per-battle model limits need implementation; paid jobs still need a named ledger
-cap within the shared allowances, and separately declared pre-battle preparation costs.
-
-JUDGEMENT: No-retry scope and accounting — Codex, 2026-11-02: interpret "No retries" as no
-replacement battles, transport resends or model repair calls. A battle-only interpretation
-would allow more model attempts; error counts and cost depend on this interpretation.
-
-Every planned attempt keeps its place in the report. A failed decision sends no orders;
-a later decision from new state is ordinary continued play, not a resend or repair.
-Record that error even if the battle finishes. Terminal failures without an engine ending
-get no condition score or invented loss. Preserve endings followed by cleanup errors.
-Show wins/draws/losses over engine-completed attempts, completion over planned attempts,
-and error counts/categories alongside both; show never-started attempts too. No automatic
-replacement or aggregate ranking that hides incomplete attempts. Current model code has
-transport, failed-response and invalid-reply retries; all must be disabled for this profile.
-
-JUDGEMENT: Starter repetition — Codex, 2026-11-02: one free pilot per existing simple script,
-then five planned attempts per selected controller for an exploratory screen. Larger samples
-change precision and cost; these counts establish neither reliable ranking nor generalisation.
-
-Pilot with hold, walk-nearest and run-nearest: three fresh launches, one battle each in
-the declared role. Stop on setup or measurement failure. For a later model screen, freeze
-controllers and interleave five fresh launches per controller; no replacements. Show raw
-counts and condition values. This is one development battle; no held-out claim. Select
-models and a total budget before scheduling that screen. Keep pilot failures visible if
-a fix leads to a newly versioned pilot.
-
-JUDGEMENT: Minimal correctness check — Codex, 2026-11-02: propose the concrete check below.
-An offline-only check cannot establish agreement with the game; exact live cases still
-need the owner's agreement before this can be entered in agreed-checks.md.
-
-"Correctness" means that the recorder and arithmetic describe the battle the game ran:
-check both rosters/settings at the start; compare timestamped health bars and wavering,
-routing and recovery flags with the UI/independent engine evidence; match the engine
-ending; hand-recompute the simple score and failure counts from saved records. Check
-that changing private data cannot change policy inputs. Use missing-read and routing-as-
-death examples to make sure the check catches those mistakes, and count requests to
-detect an accidental retry. Agree cases and health-display tolerance before the live
-check. This establishes measurement correctness, not controller strength or a proven
-cavalry advantage. Existing reference profiles can inform implementation without another
-broad research phase; no external benchmark's pass verifies our WH3 measurements.
-
-Owner follow-up, 2026-11-02: do not rely on screenshots to check unit health; get the
-values from the game, extending the mod if needed. This withdraws the screenshot health
-and one-percentage-point step agreed earlier. The existing mod already reads
-[`unit:unary_hitpoints()`](https://chadvandy.github.io/tw_modding_resources/WH3/battle/battle_unit.html#function:unit:unary_hitpoints),
-the engine's current regiment HP divided by its initial HP. It records two-decimal health,
-headcount and state at the first ending. Check the API binding, unit identity, missing-read
-handling and first-ending serialization; independently recompute from those unit records.
-Saved UI stills may check rosters/settings/ending, and never supply health to the score.
-No numeric-tooltip or desktop-input step is required.
 
 ## Milestones
 
@@ -214,7 +79,7 @@ this bounded pilot establishes feasibility only and stops on a setup/measurement
 
 The pilot rests on JUDGEMENT `benchmark.md` Starter settings and Role coverage, and on Pilot size above. Its exact commands and time cap come after those choices and after the checks are agreed. Phases 2 and 4 need no model calls. A paid study needs its own ledger budget; the old chariot and Empire estimates don't authorize one.
 
-Build on what exists: the mod and mailbox, the play loop, the reports and the outside-controller boundary. Before new jobs, remove the contact-only objective from the new scenario and its prompt, and make every benchmark view use the new evaluator. Today's `scoring: contact` and report denominators don't implement the definition (`cards.outcome`, which did not either, was deleted on 2026-11-15) ([current code](#what-the-current-code-reports)). Don't rewrite old scenario evidence or rescore old cards. No general reward framework, new controller architecture or exhaustive event detector is needed.
+Build on what exists: the mod and mailbox, the play loop, the reports and the outside-controller boundary. Before new jobs, remove the contact-only objective from the new scenario and its prompt, and make every benchmark view use the new evaluator. Today's `scoring: contact` and report denominators don't implement the definition (`cards.outcome`, which did not either, was deleted on 2026-11-15) ([current code](../twwarhammer3/reports.md#what-the-current-code-reports)). Don't rewrite old scenario evidence or rescore old cards. No general reward framework, new controller architecture or exhaustive event detector is needed.
 
 ## Owner interview: one Land Battle
 
@@ -240,7 +105,7 @@ Already decided: small mixed armies first; the engine picks the winner, timer wi
 
 5. **Which knowledge should this battle let a model show?** Pick the essentials: unit matchups and target priority; protecting ranged units and their lines of fire; positioning and flanking; charging and disengaging; leadership and rallying; fatigue and ammunition; spells and abilities; terrain; coordinating several units. Give an example of good and bad play for each essential. Which can wait?
 
-6. **Which armies and opponent create those chances?** Keep, simplify or replace the [proposed armies](benchmark.md#the-first-battle)? Do lords, casters, cavalry and ranged units all belong in the first battle? Keep the built-in AI as the opponent? Should the armies cost the same, mirror each other, or be deliberately unequal? Equal cost equalizes resources, not strength.
+6. **Which armies and opponent create those chances?** Keep, simplify or replace the [proposed armies](../twwarhammer3/benchmark.md#the-first-battle)? Do lords, casters, cavalry and ranged units all belong in the first battle? Keep the built-in AI as the opponent? Should the armies cost the same, mirror each other, or be deliberately unequal? Equal cost equalizes resources, not strength.
 
 7. **Which starting conditions are part of the task?** Pick the role, map, difficulty and AI stats modifier, timer and unit size; set ranks, mounts, equipment and spells, funds and the starting behaviour toggles. Should the model deploy its army, or get a fixed deployment? May it plan before the battle clock starts, and with what information and time? Today the mod ends deployment automatically and sends the first observation afterwards; model deployment would need new work.
 
@@ -261,7 +126,7 @@ Already decided: small mixed armies first; the engine picks the winner, timer wi
 
 11. **How do we separate knowing, choosing and executing?** Do you want a record of the opportunity the model could see → the order it chose → the engine accepting it → the observed effect? For example, telling apart "never ordered a withdrawal", "ordered it too late" and "ordered it, but the unit stayed stuck". May an explanation stay "cause unknown" when the trace can't tell a bad plan from stale state or game behaviour?
 
-12. **How far should the first version go in attributing causes?** Is an observed effective action enough, or must we show it improved health, morale or the chance of winning compared with another action? That needs its own comparison; damage that follows an order isn't enough. Since this question was written, [checkpoint restoration](checkpoints.md) has passed its agreed checks for declared cases at recorded revisions. Those restores make comparisons possible, but do not by themselves establish credit for an action. Should credit for specific actions, spell damage included, wait?
+12. **How far should the first version go in attributing causes?** Is an observed effective action enough, or must we show it improved health, morale or the chance of winning compared with another action? That needs its own comparison; damage that follows an order isn't enough. Since this question was written, [checkpoint restoration](../twwarhammer3/checkpoints.md) has passed its agreed checks for declared cases at recorded revisions. Those restores make comparisons possible, but do not by themselves establish credit for an action. Should credit for specific actions, spell damage included, wait?
 
 ### D. Health, wavering/routing and battle scoring
 
@@ -298,7 +163,7 @@ Already decided: small mixed armies first; the engine picks the winner, timer wi
    leadership fraction near 0 in every class with 20+ routs, though most frames that low were
    not followed by a rout (`runs/interview-evidence-20261028/`).
 
-18. **How should non-wins and failures count?** A draw as zero, a half point, or its own category? The controller-failure rule is agreed ([outcome table](benchmark.md#outcome-and-score)); decide the rest: provider outage, exhausted credits, wall-time or budget cap, unknown failure and voluntary surrender. Which count against the model as served, which get a replacement battle, and which stay unresolved? Can a failed battle keep partial health or morale credit? The engine timer and the controller's wall-time limit are different endings.
+18. **How should non-wins and failures count?** A draw as zero, a half point, or its own category? The controller-failure rule is agreed ([outcome table](../twwarhammer3/benchmark.md#outcome-and-score)); decide the rest: provider outage, exhausted credits, wall-time or budget cap, unknown failure and voluntary surrender. Which count against the model as served, which get a replacement battle, and which stay unresolved? Can a failed battle keep partial health or morale credit? The engine timer and the controller's wall-time limit are different endings.
    Answered in part on 2026-11-13: a provider's quota or credit refusal stops the job like HTTP
    401/402 and is never the model's forfeit ("Stop like 401/402 (Recommended)"; `protocol.py`
    ACCOUNT_LIMITS). How readers count such battles stays open with the rest.
@@ -406,7 +271,7 @@ What the code records today and what is missing: [measurement gaps](#measurement
 ## Correctness checks to agree
 
 Owner direction, 2026-11-01: begin with a related benchmark's evaluation method and refine
-it as the work develops. The [reference profiles](benchmark-references.md) are candidates;
+it as the work develops. The [reference profiles](../twwarhammer3/benchmark-references.md) are candidates;
 the checks below remain earlier proposals, not a selected or agreed method.
 
 JUDGEMENT: Land Battle checks — Codex, 2026-10-23: propose the case set below, using live
@@ -426,7 +291,7 @@ Agree the exact cases, tolerances and stopping conditions before these become re
 
 ## The failure rule in code
 
-The owner agreed the controller-failure rule on 2026-10-21 (the agreed rows of the [outcome table](benchmark.md#outcome-and-score)). Since harness b47 (`b536ae6`), a late acknowledgement or `close()` failure keeps the engine's ending (`engine_ending`), but the episode still scores as a policy failure. A controller is built before a battle id is recorded, so the card reader leaves construction failures out. Scoring both cases by the rule is a later evaluator change; c1's historical scoring stays as it is.
+The owner agreed the controller-failure rule on 2026-10-21 (the agreed rows of the [outcome table](../twwarhammer3/benchmark.md#outcome-and-score)). Since harness b47 (`b536ae6`), a late acknowledgement or `close()` failure keeps the engine's ending (`engine_ending`), but the episode still scores as a policy failure. A controller is built before a battle id is recorded, so the card reader leaves construction failures out. Scoring both cases by the rule is a later evaluator change; c1's historical scoring stays as it is.
 
 How often it matters (recount 2026-10-21, `runs/twwarhammer3/away-20261021/failures.txt`; rerun with `uv run --locked python runs/twwarhammer3/away-20261021/failures.py`): of 595 recorded episodes, none failed at construction, at the acknowledgement of an ending or at `close()`, so the rule changes no recorded result. All 9 policy failures happened during battle, and the rule scores them as today's reader does: 8 forfeits, plus an HTTP 402 credit stop at b30 excluded as an operator stop. The register still lists that stop and a harness-probe `KeyError` at b2 as policy failures; fixing those rows is a separate decision. 18 jobs ended before any episode (10 of them setup failures), none in the c1 cohort.
 
@@ -434,7 +299,7 @@ The agreed check ([agreed-checks.md](../agreed-checks.md), 2026-10-21): `uv run 
 
 ## Measurement gaps
 
-What the code records today, from the [mailbox contract](../../src/twwarhammer3/engine/mailbox.py), the [Lua recorder](../../src/twwarhammer3/mod/script/battle/mod/twwarhammer3_battle.lua), the [integration notes](integration.md#battle), the [timing limits](latency.md#measurements) and the [trace capture limits](../posttraining.md#beyond-supervised-fine-tuning). This reads the code and past records; none of it is a new live measurement.
+What the code records today, from the [mailbox contract](../../src/twwarhammer3/engine/mailbox.py), the [Lua recorder](../../src/twwarhammer3/mod/script/battle/mod/twwarhammer3_battle.lua), the [integration notes](../twwarhammer3/integration.md#battle), the [timing limits](latency.md#measurements) and the [trace capture limits](../posttraining.md#beyond-supervised-fine-tuning). This reads the code and past records; none of it is a new live measurement.
 
 | Quantity | Recorded now | Missing |
 |---|---|---|
@@ -446,30 +311,9 @@ What the code records today, from the [mailbox contract](../../src/twwarhammer3/
 | Contacts and spells | Observed contacts and accepted casts | Flank contacts and spell effects need their own checks |
 | Time and order effects | Basis timestamps, issue acknowledgements and later observations | A queued acknowledgement means submitted, not executed, and execution can come later; `speed: 1` is a constant, not a measurement; the engine ending is authoritative, but a timer cause is inferred |
 
-The results screen's `DamageDealt`, `DamageDealtCost` and friendly-kill counters are documented candidates ([capability notes](integration.md#finding-another-capability)). Nobody has checked them, and they aren't scoring inputs; comparing them with the results screen would show whether they can fill a damage gap.
+The results screen's `DamageDealt`, `DamageDealtCost` and friendly-kill counters are documented candidates ([capability notes](../twwarhammer3/integration.md#finding-another-capability)). Nobody has checked them, and they aren't scoring inputs; comparing them with the results screen would show whether they can fill a damage gap.
 
 Full enemy leadership would help. Until we can read it, it stays missing: never invent values, and don't hold back a correctly labelled outcome benchmark waiting for it.
-
-## What the current code reports
-
-This is what `battle/play.py` and `results/report.py` do today, not the new score. The report and the card code (deleted on 2026-11-15) disagreed on timer wins and failed trials; the [audit](log.md#wh3-evaluations-and-tests-2026-10-23) lists the differences. Use the definition's [outcome table](benchmark.md#outcome-and-score) only after its evaluator is built and checked.
-
-Trial statuses (`battle/play.py`):
-- `won`, `lost`, `draw`: the engine's result, the only gameplay outcomes. `ended_by` is `time_limit` when the countdown ran out (inferred from the last ticked deadline; see [integration.md](integration.md)). The report shows `time_limit` and keeps the engine result, so a defender's timer win isn't hidden.
-- `truncated` (episode wall cap), `policy_failure` (the controller failed for good, or failed to build or close), `budget_exhausted` (the job's ledger cap or its safety stop, or the account's key or credit: HTTP 401/402), `infrastructure_failure`, `unsupported_or_invalid` (a protocol or setup check failed) and `interrupted` (operator stop).
-
-Every started trial goes into `result.json`, the manifest and the register. Any ending other than an engine result stops the job, leaving unplayed controllers unpaired. Show planned, started and scored counts per controller, with the reason each missing partner is missing, and don't discard a failure to balance pairs. Comparing only complete pairs keeps the battles both controllers finished, which can favour easier ones. If that blocks the planned comparison, stop it or freeze a new set with one controller per launch, interleaved over time; don't keep replacing only the incomplete pairs.
-
-`results/report.py` groups evidence by resolved scenario, source revision, game build, track, recorder and imagery settings, observe/tick/interval, model and effort, and never pools groups. For each group it computes:
-- outcomes per controller and added age: valid trials (engine results) over started ones, with the failures listed;
-- the non-timer win rate (non-timer wins over all valid trials) with a 95% Wilson interval, withheld when a controller has repeats within one launch;
-- the active-strength margin: own men neither routing nor shattered over own starting men, minus the same for the enemy, from hidden totals. Reinforcements and summons join the denominator, and unit value isn't weighted (the register's `own_left` and `enemy_left` count routing men as alive);
-- paired differences: for each pair of controllers, the margin difference per launch (rematch repeats averaged within it), a Student-t 95% interval over launches, an approximate 80%-power detectable difference, the unpaired launches, and the result without launches whose starts were flagged;
-- per trial: order age at application (non-empty batches), snapshot age at decision, plan age, model call seconds and provider processing time, returned model names, decisions per battle second, refusals by validation or engine code, protected-unit survival, objective shares held (integrated on engine ticks), supplies left, accepted builds and reinforcements by type, tokens, USD, wall seconds and clock ratio;
-- per controller, the median of its trials' median order ages; the HTML pools order batches (adopted plans, for `commander`) to show its typical delay;
-- throughput: valid trials per job wall hour, counting setup, resets and failed jobs.
-
-The text and JSON reports end with the limitations from `report.collect`. The HTML page shows outcomes, the typical order delay and the cost per battle, and leaves the margin, paired differences and limitations to those files ([reports.md](reports.md)). The report's engine-completed rate and the old tactic-card rate use different denominators; neither is the new score. Other battle types need their own declared objectives; a point-capture objective shouldn't require destroying the enemy.
 
 ## Measured facts behind the design
 
@@ -482,12 +326,12 @@ Measured on 2026-10-13/14 from the register and runs; the full analysis is Part 
 - **Throughput**: about 8 episodes an hour; a one-episode job took a median 409 s for a 317 s battle.
 - **Information age**: `llm` v14 median 6.0 s (90th percentile 9.2 s); scripts one tick; commander plans 6.0 s old when adopted. Pausing during inference (`llm` v4, 3 battles per arm) showed no effect, but could only have detected a large one.
 - **The setup probe** (`runs/twwarhammer3/benchmark-probe-20261014`, source `f2c8463`, `dwf-sla-taurox`) recruited 24 cards by id and read the lobby and battle settings back. `hold` lost at 298 s; its 965 empty requests applied after 0.3 s (954) or 0.6 s (11). Its protected units met melee 8.4, 13.2, 24.0, 46.2 and 47.4 s after an enemy came within 100 m; the shortest of these is less than a slow model's information age plus its decision period.
-- **The AI stats modifier** changed only the AI units' stats in the b2 and b8 startup snapshots. Lobby options, modifier getters and terrain sampling are in [integration.md](integration.md).
+- **The AI stats modifier** changed only the AI units' stats in the b2 and b8 startup snapshots. Lobby options, modifier getters and terrain sampling are in [integration.md](../twwarhammer3/integration.md).
 
 ## Related research
 
 For scenario construction and evaluation code, start with the
-[three reference benchmarks](benchmark-references.md): BEHAVIOR, CARLA Leaderboard and
+[three reference benchmarks](../twwarhammer3/benchmark-references.md): BEHAVIOR, CARLA Leaderboard and
 SMACv2. Their short profiles keep task authorship, measurements, pinned source entry points
 and WH3 transfer limits together; they introduce no new benchmark rules.
 
@@ -541,20 +385,20 @@ there, then by the suite's tie-break, which can order them differently. Nothing 
 
 **The WH3 version.** A scenario declares a ladder: a few steps that differ in one setting, fixed before any battle and never moved after a result. Every controller and reference script plays the steps. The report gives the wins on each step with their counts, and the two neighbouring steps between which each controller's win rate crosses one half. `hold`, `rush_nearest` and the witness get rows on the same axis.
 
-**Why it may help.** In the register's rows dated 2026-11-01 or later that ended in a win or a loss, the direct model controllers (`llm` and `llm_rules`, Haiku 5.5) won 0 of 24, over 10 scenarios. The other 37 rows with API spend won 6: `commander` 4 of 6, `team_llm_rules` 1 of 8 and `configured` 1 of 23. Each of the 61 is the first episode of its launch. They mix scenarios and harness versions, so they support no ranking. They do show that the direct controllers were played where they did not win. There the win count orders nothing, and the suite orders arms that all lost by `own + taken` ([comparison](benchmark.md#the-coordination-suite-suite-v1), which rests on JUDGEMENT `benchmarks/suite.py` Scenario tie-break). A ladder would order the same controllers by where they start to win. The suite's difficulty was also set by hand between rounds on 2026-11-04 (rank 5, enemy men 1.09 to 1.20 times ours, [log](log.md#2026-11-04-first-comparison-of-control-methods)); a ladder fixed in advance leaves no single point to tune.
+**Why it may help.** In the register's rows dated 2026-11-01 or later that ended in a win or a loss, the direct model controllers (`llm` and `llm_rules`, Haiku 5.5) won 0 of 24, over 10 scenarios. The other 37 rows with API spend won 6: `commander` 4 of 6, `team_llm_rules` 1 of 8 and `configured` 1 of 23. Each of the 61 is the first episode of its launch. They mix scenarios and harness versions, so they support no ranking. They do show that the direct controllers were played where they did not win. There the win count orders nothing, and the suite orders arms that all lost by `own + taken` ([comparison](../twwarhammer3/benchmark.md#the-coordination-suite-suite-v1), which rests on JUDGEMENT `benchmarks/suite.py` Scenario tie-break). A ladder would order the same controllers by where they start to win. The suite's difficulty was also set by hand between rounds on 2026-11-04 (rank 5, enemy men 1.09 to 1.20 times ours, [log](../twwarhammer3/log.md#2026-11-04-first-comparison-of-control-methods)); a ladder fixed in advance leaves no single point to tune.
 
-**What exists.** A declaration pins `expect.ai_stats_modifier`, which setup applies in the lobby and reads back in the lobby and in the battle; the 23 entries that state it use 1.0 (21) or 1.1 (2, both in `retired.json`). The [Haengju](haengju-eval.md#development-stages), [camp](camp-eval.md#live-stages) and [lines](lines-eval.md#live-stages) pages already plan one-factor ladders to find the hardest step their witness still wins, and then freeze that step. This proposal would keep the easier steps and play every controller on them.
+**What exists.** A declaration pins `expect.ai_stats_modifier`, which setup applies in the lobby and reads back in the lobby and in the battle; the 23 entries that state it use 1.0 (21) or 1.1 (2, both in `retired.json`). The [Haengju](../twwarhammer3/haengju-eval.md#development-stages), [camp](../twwarhammer3/camp-eval.md#live-stages) and [lines](../twwarhammer3/lines-eval.md#live-stages) pages already plan one-factor ladders to find the hardest step their witness still wins, and then freeze that step. This proposal would keep the easier steps and play every controller on them.
 
-**A first trial, as an example of size only.** `emp-mirror-cavalry-v1` has one such step in its history: on 2026-11-02 `hold` won its one battle on version 4 and lost its one battle on version 5, after the owner added two enemy Swordsmen ([log](log.md#2026-11-02-add-two-enemy-swordsmen-obtain-health-from-the-engine)). That is one battle each at different revisions, and shows nothing about a rate. On version 5 (`b1136e8`) `llm_rules` lost 5 of 5, and `hold`, `attack_nearest` and `rush_nearest` lost one battle each. Two scripts on four steps with three launches each is 24 battles at $0. At the guidelines' about 8 episodes an hour ([11](evaluation-guidelines.md#11-common-advice-that-does-not-apply-or-works-differently-here)) that is three hours of game time, and more if `hold` is one of the scripts: its three completed battles here lasted 573, 1028 and 1205 s. The trial would show whether the win rate falls from step to step at all. One `llm_rules` row would add 12 battles, about $1.25 at its mean of $0.104 a battle on this scenario.
+**A first trial, as an example of size only.** `emp-mirror-cavalry-v1` has one such step in its history: on 2026-11-02 `hold` won its one battle on version 4 and lost its one battle on version 5, after the owner added two enemy Swordsmen ([log](../twwarhammer3/log.md#2026-11-02-add-two-enemy-swordsmen-obtain-health-from-the-engine)). That is one battle each at different revisions, and shows nothing about a rate. On version 5 (`b1136e8`) `llm_rules` lost 5 of 5, and `hold`, `attack_nearest` and `rush_nearest` lost one battle each. Two scripts on four steps with three launches each is 24 battles at $0. At the guidelines' about 8 episodes an hour ([11](../twwarhammer3/evaluation-guidelines.md#11-common-advice-that-does-not-apply-or-works-differently-here)) that is three hours of game time, and more if `hold` is one of the scripts: its three completed battles here lasted 573, 1028 and 1205 s. The trial would show whether the win rate falls from step to step at all. One `llm_rules` row would add 12 battles, about $1.25 at its mean of $0.104 a battle on this scenario.
 
-**The owner's to decide.** Which setting forms the ladder: the AI stats modifier, enemy men, rank, or one tactical factor per step, which the [2026-10-16 ladder](log.md#2026-10-16-difficulty-ladder-first-step-v1) preferred "rather than inflating stats". Also the number of steps and launches, whether steps are variants of one scenario or scenarios of their own, whether a threshold would sit beside the suite's `own + taken` tie-break or replace it, and how the threshold sits beside the engine-win outcome and the owner's difficulty target of 2026-10-16 ("maximally difficult while still demonstrably winnable", [owner direction](../owner-direction.md)); the top step can stay that step.
+**The owner's to decide.** Which setting forms the ladder: the AI stats modifier, enemy men, rank, or one tactical factor per step, which the [2026-10-16 ladder](2026-10/log.md#2026-10-16-difficulty-ladder-first-step-v1) preferred "rather than inflating stats". Also the number of steps and launches, whether steps are variants of one scenario or scenarios of their own, whether a threshold would sit beside the suite's `own + taken` tie-break or replace it, and how the threshold sits beside the engine-win outcome and the owner's difficulty target of 2026-10-16 ("maximally difficult while still demonstrably winnable", [owner direction](../owner-direction.md)); the top step can stay that step.
 
 **Unverified and limits.** No battle was run for this. Whether any setting lowers the win rate step by step is unknown, and so is which modifier values the lobby accepts beyond 1.0 and 1.1. A stats ladder measures how much advantage a controller needs, which is a different question from the tactical one a scenario was built to ask. At three launches per step the result is a pair of steps; a fitted curve needs more, and METR's rests on many more runs. More launches per scenario also mean fewer scenarios in the same game time. Counts and their scripts: `runs/reference-ideas-20261115/`.
 
 ## Later
 
 Built only when a result or the owner calls for it:
-- **A visual track and robotics models** (owner, 2026-10-14): a game image with each observation, for vision models and VLAs, as its own track. Today's stills are only for presentation ([reports.md](reports.md)); the track needs per-decision capture, camera and timing rules, an adapter from robot actions to orders, and hardware cards.
+- **A visual track and robotics models** (owner, 2026-10-14): a game image with each observation, for vision models and VLAs, as its own track. Today's stills are only for presentation ([reports.md](../twwarhammer3/reports.md)); the track needs per-decision capture, camera and timing rules, an adapter from robot actions to orders, and hardware cards.
 - **Model against model, possibly in teams** (owner idea, 2026-10-14): the battle script drives both armies with a view per side (try this first), or local multiplayer with one client per side (risk of desync). Results become relative ratings.
 - **RL rewards.** The benchmark defines tasks, conditions, outcomes and evidence; an RL reward defines what training optimizes. They can share the engine outcome and the measurements without sharing every scoring rule. Start training from the final outcome; health or leadership shaping is a later, separately versioned experiment. Don't reward every morale drop, rout or flank as its own achievement: temporary effects reverse, damage and routing can describe the same fight, and useful sacrifices win battles. A shaped reward is better only if it improves results on frozen, unseen evaluation battles.
 - An equal-tempo `age-D/P` track (fixed application age and decision period) to separate reasoning from speed; per-controller USD caps; an `exec:` adapter for controllers not written in Python; a reduced observation track if matching what a player sees becomes a goal; a value-weighted margin; a reaction-window screen with a pass mark.
@@ -563,18 +407,18 @@ Built only when a result or the owner calls for it:
 
 ## History
 
-Earlier benchmark plans, all superseded by the Land Battle definition. Their full text is in `git show b0ac9e3:docs/twwarhammer3/benchmark.md`, and older revisions are named below; results and findings are in [log.md](log.md).
+Earlier benchmark plans, all superseded by the Land Battle definition. Their full text is in `git show b0ac9e3:docs/twwarhammer3/benchmark.md`, and older revisions are named below; results and findings are in [log.md](../twwarhammer3/log.md).
 
 Their code was deleted on 2026-11-15 (owner: "Delete all of it"): `battle/cards.py` and the `card` command, 20 of `controllers/calibration.py`'s 25 classes, their tests and 47 scenario entries. The tag `wh3-legacy-20261115` is the last commit that has them. Five classes stay: `SmallDiagnostic` and `CornerHold`, which `lines.py` extends; `PriorityStrike`, the air relief's selected optional witness; and `LineTeam` and `LineTeamReserve`, which the parked team-structures plan builds on. Thirty entries of these designs stayed then, with status `retired`. On 2026-12-26, 16 that no current battle, live check or `base` used were deleted (owner: "Clean up garbage"; commit `201e06b` still has them): `dwf-sla-taurox`, `dwf-sla-herald`, `dwf-sla-herald-hard`, `brt-cavalry-emp-pikes-hard`, `brt-cavalry-emp-pegasus`, `emp-battery-wef-evacuation`, `emp-battery-skv-evacuation`, `emp-pitched-grn-20`, `ksl-ffa-grn-dwf-12`, `dwf-longbeards-emp-swordsmen`, `dwf-thunderers-grn-trolls`, `grn-giant-ksl-streltsi`, `grn-giant-ksl-streltsi-trolls`, `skv-spears-sla-hellstriders`, `dwf-cannon-grn-lobbers` and `emp-handgunners-grn-wolves-boyz`; 14 remain. The 47 entries deleted in November: `dwf-sla-herald-heldout-wastes`, `brt-cavalry-emp-pikes-heldout-wastes`, `tze-caster-skv-screen-hard`, `tze-caster-skv-screen-heldout-wastes`, `brt-cavalry-emp-pegasus-hard`, `brt-cavalry-emp-pegasus-heldout-wastes`, `brt-cavalry-emp-assault-hard`, `brt-cavalry-emp-assault-heldout-wastes`, `tze-caster-skv-assault-hard`, `tze-caster-skv-assault-heldout-wastes`, `dwf-line-skv-swarm`, `sla-detachments-dwf-conquest`, `chd-reserve-grn-siege-flankers`, `skv-swarm-dwf-line-gyrocopters`, `chd-reserve-grn-siege-flankers-2`, `tze-caster-skv-assault-cannon-2`, `skv-swarm-dwf-line-gyrocopters-4`, `tze-caster-skv-assault-cannon`, `ksl-archers-dwf-slayers`, `emp-helblaster-brt-raiders`, `emp-helblaster-brt-raiders-2`, `chd-reserve-grn-siege-flankers-3`, `skv-swarm-dwf-line-slayers`, `tze-caster-skv-assault-cannon-3`, `brt-archers-dwf-slayers`, `brt-archers-dwf-slayers-hard`, `brt-archers-dwf-slayers-decoy`, `emp-handgunners-dwf-warriors`, `emp-handgunners-dwf-warriors-3`, `emp-wizard-emp-swordsmen`, `emp-knights-emp-swordsmen-2`, `dwf-longbeards-emp-swordsmen-6`, `dwf-longbeards-emp-greatswords-2`, `dwf-thunderers-grn-trolls-2`, `skv-spears-sla-hellstriders-3`, `dwf-cannon-grn-lobbers-1`, `tze-screamers-skv-cannon`, `skv-ogres-slaves-emp-halberds`, `grn-giant-emp-halberds-handgunners`, `emp-wizard-emp-swordsmen-hard`, `tze-screamers-skv-cannon-1`, `skv-ogres-slaves-emp-halberds-1`, `emp-handgunners-grn-savage-orcs-hard`, `grn-giant-emp-spearmen-handgunners`, `grn-chariot-emp-swordsmen-hard`, `emp-knights-grn-arrers-spears`, `emp-knights-grn-arrers-boyz`.
 
 - **Tactic cards (2026-10-18 to 10-22).** A card was a tactical question with a scenario, a witness (an example winning play), wrong plays and an evidence rule: [definition and gates](tactic-cards.md#a-card), [chariot rule](tactic-cards.md#the-chariot-card-the-first-benchmark-card), [starting-set screen](tactic-cards.md#the-starting-set-proposal-2026-10-21). Their verdicts stay attached to their own evidence and don't admit or reject Land Battle scenarios. Labels such as `prototype_not_admitted` were legacy metadata; on 2026-11-15 the four statuses (`current`, `candidate`, `held_out`, `retired`) replaced them on every declared entry.
-- **Small scenarios S1-S11 (2026-10-16/17).** Battles testing one or two skills each: feint and flank, kiting, lines of fire, protecting a gun, spell timing, hammer and anvil, terrain defence, focus fire, monster targeting, receiving a charge and counter-battery. Each was tried with a naive script that should lose and a scripted play of the intended tactic at 0 and 5 s added age. None was admitted, and no model won one. Still relevant: on Taurox, posts and waypoints often fell inside the central rock and the engine refused the moves (since b23 scripted moves step to open ground); characters cost more in the lobby than in the database; in S7 a defender won on the timer by hiding in a corner without any contact. Records: [first checkpoint](log.md#2026-10-17-harness-b17-small-scenario-checkpoint-work-stopped), [overnight tranche](log.md#2026-10-17-overnight-tranche-harness-b18-b23), [second batch](small-scenarios-2.md). Superseded on 2026-10-18 by the tactic cards.
-- **Owner decisions, 2026-10-16 night.** Try small scenarios; use GLM-5.3 low through OpenRouter as the cheap reference model; write a trace exporter that stores reasoning text (built as harness b14, [traces.md](traces.md)).
-- **Calibration cards (2026-10-16).** A review of 54 M1 battles proposed six families as hypotheses: siege defence, swarm command, caster assault, cavalry assault, defensive swarm and Kislev survival ([M1 review](log.md#2026-10-16-matched-round-m1-on-the-retained-core-plan)). A free scripted tranche lost all three tries ([log](log.md#2026-10-16-free-siegeswarm-calibration-checks)).
-- **Declared families (b12).** Ranged protection (`dwf-sla-taurox`, `dwf-sla-herald`), cavalry against anti-large (`brt-cavalry-emp-pikes`, `-pegasus`, `-assault`) and a caster-led force (`tze-caster-skv-screen`, `-assault`). All but `dwf-sla-taurox` have a `-hard` variant (AI modifier 1.1) and a `-heldout-wastes` map. Two Skaven swarm prototypes (`skv-swarm-dwf-line`, `dwf-line-skv-swarm`) were screened on 2026-10-15. None passed the admission rule then in force. Audits and rosters: `git show e75cba5:docs/twwarhammer3/benchmark.md` and the [b12 log](log.md#2026-10-16-harness-b12-and-distinct-scenario-families).
-- **Other battle types.** The old Conquest pilot had one central point, so it didn't test holding several; the survival screen never made supplies scarce; custom evacuation was deferred after a placement failure and deleted on 2026-12-26 ([log](log.md#2026-10-16-evacuation-deferred-controller-version-labels-fixed)).
+- **Small scenarios S1-S11 (2026-10-16/17).** Battles testing one or two skills each: feint and flank, kiting, lines of fire, protecting a gun, spell timing, hammer and anvil, terrain defence, focus fire, monster targeting, receiving a charge and counter-battery. Each was tried with a naive script that should lose and a scripted play of the intended tactic at 0 and 5 s added age. None was admitted, and no model won one. Still relevant: on Taurox, posts and waypoints often fell inside the central rock and the engine refused the moves (since b23 scripted moves step to open ground); characters cost more in the lobby than in the database; in S7 a defender won on the timer by hiding in a corner without any contact. Records: [first checkpoint](2026-10/log.md#2026-10-17-harness-b17-small-scenario-checkpoint-work-stopped), [overnight tranche](2026-10/log.md#2026-10-17-overnight-tranche-harness-b18-b23), [second batch](small-scenarios-2.md). Superseded on 2026-10-18 by the tactic cards.
+- **Owner decisions, 2026-10-16 night.** Try small scenarios; use GLM-5.3 low through OpenRouter as the cheap reference model; write a trace exporter that stores reasoning text (built as harness b14, [traces.md](../twwarhammer3/traces.md)).
+- **Calibration cards (2026-10-16).** A review of 54 M1 battles proposed six families as hypotheses: siege defence, swarm command, caster assault, cavalry assault, defensive swarm and Kislev survival ([M1 review](2026-10/log.md#2026-10-16-matched-round-m1-on-the-retained-core-plan)). A free scripted tranche lost all three tries ([log](2026-10/log.md#2026-10-16-free-siegeswarm-calibration-checks)).
+- **Declared families (b12).** Ranged protection (`dwf-sla-taurox`, `dwf-sla-herald`), cavalry against anti-large (`brt-cavalry-emp-pikes`, `-pegasus`, `-assault`) and a caster-led force (`tze-caster-skv-screen`, `-assault`). All but `dwf-sla-taurox` have a `-hard` variant (AI modifier 1.1) and a `-heldout-wastes` map. Two Skaven swarm prototypes (`skv-swarm-dwf-line`, `dwf-line-skv-swarm`) were screened on 2026-10-15. None passed the admission rule then in force. Audits and rosters: `git show e75cba5:docs/twwarhammer3/benchmark.md` and the [b12 log](2026-10/log.md#2026-10-16-harness-b12-and-distinct-scenario-families).
+- **Other battle types.** The old Conquest pilot had one central point, so it didn't test holding several; the survival screen never made supplies scarce; custom evacuation was deferred after a placement failure and deleted on 2026-12-26 ([log](2026-10/log.md#2026-10-16-evacuation-deferred-controller-version-labels-fixed)).
 - **Admission rule retired (2026-10-15).** The owner retired the 30-70% reference win-rate gate and the paired-margin admission test. Difficulty isn't adjusted automatically to a reference model's win rate.
-- **C1 (2026-10-15).** Six launches of `brt-cavalry-emp-assault-hard` (`llm` v16, harness b10, no added age, rotation seeds 2026101501-06), each rotating `llm_rules` on Sol low and on Luna low with the run-nearest and walk-nearest scripts. Sol won 1 of 6; Luna and both scripts won 0 of 6, all engine outcomes. Report: `runs/twwarhammer3/reports/c1-cavalry-ai11.html`. Records: [decisions](log.md#2026-10-15-harness-b10-llm-v16-and-the-calibration-decisions), [launches 1-2](log.md#2026-10-15-calibration-c1-launches-1-and-2), [launches 3-6](log.md#2026-10-15-calibration-c1-launches-3-to-6).
-- **G1 (stopped 2026-10-14).** Six launches at each AI modifier (1.0 and 1.1), rotating Sol low `llm_rules` with walk-nearest and run-nearest. The owner stopped it partway, and G2 (added ages 0, 6 and 10 s) never ran ([log](log.md#2026-10-14-partial-g1-and-owner-requested-stop)). Design: `git show ae7ca31:docs/twwarhammer3/benchmark.md`.
+- **C1 (2026-10-15).** Six launches of `brt-cavalry-emp-assault-hard` (`llm` v16, harness b10, no added age, rotation seeds 2026101501-06), each rotating `llm_rules` on Sol low and on Luna low with the run-nearest and walk-nearest scripts. Sol won 1 of 6; Luna and both scripts won 0 of 6, all engine outcomes. Report: `runs/twwarhammer3/reports/c1-cavalry-ai11.html`. Records: [decisions](2026-10/log.md#2026-10-15-harness-b10-llm-v16-and-the-calibration-decisions), [launches 1-2](2026-10/log.md#2026-10-15-calibration-c1-launches-1-and-2), [launches 3-6](2026-10/log.md#2026-10-15-calibration-c1-launches-3-to-6).
+- **G1 (stopped 2026-10-14).** Six launches at each AI modifier (1.0 and 1.1), rotating Sol low `llm_rules` with walk-nearest and run-nearest. The owner stopped it partway, and G2 (added ages 0, 6 and 10 s) never ran ([log](2026-10/log.md#2026-10-14-partial-g1-and-owner-requested-stop)). Design: `git show ae7ca31:docs/twwarhammer3/benchmark.md`.
 
 Plans, state files, audits and runners under `runs/twwarhammer3/calibration/` stay as evidence; `scripts/wh3_queue.py` runs future jobs.

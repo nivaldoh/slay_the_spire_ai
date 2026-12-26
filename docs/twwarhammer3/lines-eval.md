@@ -31,7 +31,7 @@ No further stage is scheduled; battle stages wait for a window the owner names. 
 reviews and the build records are in `runs/siege-evals-20261108/` (`final-alesia.md`,
 `portfolio.md`, `build-offline.json`), which Git does not keep.
 
-The plan follows the [scenario guidelines](scenario-guidelines.md), the
+The plan follows the [scenario guidelines](../archive/scenario-guidelines.md), the
 [evaluation guidelines](evaluation-guidelines.md) and the [benchmark contract](benchmark.md), and
 its deciding checks use the rules the set's review (`portfolio.md`) shares across the new battles,
 listed under [proposed deciding checks](#proposed-deciding-checks). Under the
@@ -116,7 +116,7 @@ reads role defender and `timeout_winner` "us" (the design's reading). In the
 [register](results.csv), 16 battles ended by `time_limit`, all classic Land battles, and the player
 won 3 of them (`CornerHold` twice, `attack_nearest` once). The two `CornerHold` wins
 (`bench-b25-s7-cornerhold-20261017`) were corner holds that won on the timer without contact
-([tactic-cards.md](tactic-cards.md), S7), with `own_left` and `enemy_left` both 1.0. Builds: the
+([tactic-cards.md](../archive/tactic-cards.md), S7), with `own_left` and `enemy_left` both 1.0. Builds: the
 `CornerHold` rows, the `attack_nearest` win (`bench-b43-line-floor-attack-20261020`) and
 `pilot-r4-01` ran on 9.0.4 (Steam build 25961564), as did 14 of the 16 timer rows; one ran on
 9.0.3 (25823491) and one on 9.0.5 (26403568). Of the other runs this page cites,
@@ -149,7 +149,7 @@ should be dropped ([owner question 1](#decisions-for-owner-review)).
 
 ## Battle specification
 
-In the fields of [the scenario specification](scenario-guidelines.md#the-scenario-specification):
+In the fields of [the scenario specification](../archive/scenario-guidelines.md#the-scenario-specification):
 
 | Field | This battle |
 |---|---|
@@ -347,7 +347,7 @@ pilot uses.
 
 ## Decisions
 
-In the [specification form](scenario-guidelines.md#the-scenario-specification). A controller may
+In the [specification form](../archive/scenario-guidelines.md#the-scenario-specification). A controller may
 win by any legal play; a prediction that fails narrows this page's reading and leaves the win
 standing.
 

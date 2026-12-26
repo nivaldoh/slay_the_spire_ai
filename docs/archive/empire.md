@@ -6,7 +6,7 @@ and 47 scenario entries are gone from the repository; the tag `wh3-legacy-202611
 and their jobs, register rows and log entries remain. Six of the entries this page names are among them and six are kept. The
 list of the 47 is in [benchmark-implementation.md](benchmark-implementation.md#history).
 
-**Historical studies:** the 2026-10-23 [Land Battle plan](benchmark.md) uses small mixed
+**Historical studies:** the 2026-10-23 [Land Battle plan](../twwarhammer3/benchmark.md) uses small mixed
 armies and the engine winner, timer endings included. The contact-only scores, floor-win
 rejections and team-card decisions below retain their historical meaning; they do not
 admit or reject the new benchmark's proposed armies.
@@ -156,7 +156,7 @@ comparison between models.
    (every floor including `rush_nearest`, and LineTeam b46 at 0 s, 3 launches each), then
    its named shortcut and confirmation before any model screen; and
    whether to keep the rank-5 step or to drop the Boar Boyz instead. Screen result
-   (2026-10-22, [log](log.md#2026-10-22-the-starting-set-screen)): `rush_nearest` won 2
+   (2026-10-22, [log](2026-10/log.md#2026-10-22-the-starting-set-screen)): `rush_nearest` won 2
    of 3 and `attack_nearest` 1 of 3 by contact, LineTeam 2 of 3, so the reading rule parks
    the battle; as a team card it would need a new design, not a further difficulty step.
 2. **What the line battle measures.** A contact win is the outcome of record (decision
@@ -241,7 +241,7 @@ comparison between models.
 One launch each unless stated. The rows are in `docs/twwarhammer3/results.csv`;
 `review.py --units` in the plan folder (`runs/twwarhammer3/calibration/empire-20261020/`)
 prints the table and the per-unit times; the log entry
-[b43](log.md#2026-10-20-the-empire-set-harness-b43) keeps the counts.
+[b43](2026-10/log.md#2026-10-20-the-empire-set-harness-b43) keeps the counts.
 
 - **Line battle, `hold`: lost at 327 s** (54% of its men left, enemy 79%). The AI split
   its army as hoped: Wolf Riders and Boar Boyz charged the line at 151-153 s, the four

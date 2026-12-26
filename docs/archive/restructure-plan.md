@@ -8,9 +8,9 @@ catch a mistake there.
 
 The owner commissioned all seven steps on 2026-11-19 and delegated the implementation choices.
 All seven are on `main`. The plan was drawn at `e453429` and implementation started at
-`b5e2537`. The move list below names the original inputs. The [visual package map](code-structure.html)
+`b5e2537`. The move list below names the original inputs. The [visual package map](../code-structure.html)
 shows the current structure.
-The [WH3 file map](twwarhammer3/README.md#code-map) gives the current paths.
+The [WH3 file map](../twwarhammer3/README.md#code-map) gives the current paths.
 See the [implementation notes](#implementation-notes) for decisions and their evidence.
 
 ### What came from Claude Code
@@ -310,8 +310,8 @@ establish Windows cleanup, real-time play, a restore or a policy's strength.
 
 ## Decisions for the owner
 
-The full move list rests on JUDGEMENT `docs/restructure-plan.md` Destination. The sequence
-rests on JUDGEMENT `docs/restructure-plan.md` Migration units. The owner requested the full destination and delegated the choices on 2026-11-19. The existing decisions on witness hashing,
+The full move list rests on JUDGEMENT `docs/archive/restructure-plan.md` Destination. The sequence
+rests on JUDGEMENT `docs/archive/restructure-plan.md` Migration units. The owner requested the full destination and delegated the choices on 2026-11-19. The existing decisions on witness hashing,
 trace error handling, battle moves and pooling remain in force unless changed explicitly.
 
 JUDGEMENT: Destination — Codex, 2026-11-18, proposes the package and module homes in this plan.
@@ -375,7 +375,7 @@ The record names the Git revision for each earlier proposal.
   have their own execution loops. A stopped Spire PPO job still requires its recorded
   source scope. Changing only the diagram generator among its 242 files refused resume.
   The matching checkpoint reopened with its model and deadline intact and its budget exhausted.
-- The [WH3 log](twwarhammer3/log.md#2026-11-19-wh3-package-restructure) records the counted results and limitations. The card,
+- The [WH3 log](../twwarhammer3/log.md#2026-11-19-wh3-package-restructure) records the counted results and limitations. The card,
   raw comparisons, command outputs and review findings are in
   `runs/restructure-implementation/`. Owner review covers the relocated checkers and plants.
   Existing live passes retain their original revisions.
