@@ -38,7 +38,7 @@ moved verbatim elsewhere
 (indentation and comment marks aside) is neither removed nor added. Each item is printed by
 the first run that finds it for that base; later runs print how many were printed before
 (runs/checks/yes-shown.json), and every run's log lists them all. "pages" names docs/state.md
-when it is over its 120 lines (AGENTS.md; a warning at the owner's yes, 2026-10-30).
+when it is over its 800 words (AGENTS.md; a warning at the owner's yes, 2026-10-30).
 "worktree" says the run is in a linked worktree, where tests of saved evidence can skip.
 Last, "markers" counts the marker problems listed in the log (docs/judgement.md); only the
 owner changes markers, so they never fail.
@@ -101,7 +101,7 @@ PASSES = "runs/checks/agreed-passes.jsonl"
 CHECKED = "runs/checks/last-pass.json"  # the tree the last passing run checked
 YES_SHOWN = "runs/checks/yes-shown.json"  # the "needs your yes" items printed so far, by base
 PLANTS = "tests/plants.toml"
-STATE, STATE_LINES = "docs/state.md", 120
+STATE, STATE_WORDS = "docs/state.md", 800  # as many as fit one short read
 PLANT_TIMEOUT_S = 300
 # The stale-plant rule fails whenever a plant is applied (its text is gone), so a replay leaves
 # it out; otherwise every plant listing tests/test_check_script.py would count as caught.
@@ -728,10 +728,10 @@ def tree_content(root: Path) -> str:
 
 
 def long_pages(root: Path) -> list[str]:
-    """docs/state.md when it is over its line budget; a warning only."""
+    """docs/state.md when it is over its word budget (lines let it grow sideways); a warning."""
     page = root / STATE
-    lines = len(page.read_text(encoding="utf-8").splitlines()) if page.exists() else 0
-    return [f"{STATE} has {lines} lines, over {STATE_LINES}"] if lines > STATE_LINES else []
+    words = len(page.read_text(encoding="utf-8").split()) if page.exists() else 0
+    return [f"{STATE} has {words:,} words, over {STATE_WORDS}"] if words > STATE_WORDS else []
 
 
 def linked_worktree(root: Path) -> list[str]:

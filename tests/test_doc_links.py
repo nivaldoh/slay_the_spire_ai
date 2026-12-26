@@ -18,6 +18,7 @@ files; holding every page would refuse each commit that adds a link with its new
 page committed without its target passes until the next run, which then fails.
 """
 
+import functools
 import re
 import subprocess
 from pathlib import Path
@@ -85,6 +86,7 @@ def slug(heading: str) -> str:
     return re.sub(r"[^\w\- ]", "", text.strip().lower()).replace(" ", "-")
 
 
+@functools.cache  # a few long pages are the target of most links
 def anchors(path: Path) -> set[str]:
     found, seen = set(), {}
     text = path.read_text(encoding="utf-8")

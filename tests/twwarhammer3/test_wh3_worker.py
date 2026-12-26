@@ -136,6 +136,14 @@ def start(coordinator, bridge, *, mode="control", attach=True, ack_s=2.0, menu=F
     return thread, result
 
 
+def end(coordinator, thread):
+    """Fail the attempt while the coordinator still answers, so the worker stops at its next
+    heartbeat. Closing the coordinator first would leave it waiting out its lease."""
+    with coordinator._cond:
+        coordinator._fail("the test is over")
+    thread.join(5)
+
+
 def borrowed_bridge(tmp_path, mode="control"):
     """A running game's bridge; mode None is a single-player session (no multiplayer)."""
     bridge = tmp_path / "bridge"
@@ -390,7 +398,7 @@ def test_an_attached_worker_sends_each_new_observation_and_leaves_the_borrowed_g
             events(coordinator, "observation", total)
             time.sleep(0.15)  # longer than the worker's mailbox poll
         sent = events(coordinator, "observation")
-    thread.join(5)
+        end(coordinator, thread)
     game.close()
     assert result == [1]
     keys = [(row["observation"]["battle"], row["observation"]["seq"]) for row in sent]
@@ -442,7 +450,7 @@ def test_only_valid_moves_are_written_and_reported_submitted_on_the_games_acknow
             coordinator.submit("A", body)
             statuses.append(status(coordinator, seq))
         reports = events(coordinator, "command", 6 if mode == "control" else 5)
-    thread.join(5)
+        end(coordinator, thread)
     game.close()
     assert result == [1]
     if mode == "observe":
@@ -556,7 +564,7 @@ def test_ready_is_written_as_a_control_and_submitted_on_the_games_acknowledgemen
         for seq, body in enumerate([worker.READY, {"control": "start"}], 1):
             coordinator.submit("A", body)  # one command in flight at a time
             statuses.append(status(coordinator, seq))
-    thread.join(5)
+        end(coordinator, thread)
     game.close()
     if mode == "observe":
         assert statuses == ["rejected", "rejected"] and game.requests == []
@@ -643,7 +651,7 @@ def test_leave_is_a_control_written_and_acknowledged_like_ready(tmp_path, instal
         events(coordinator, "observation", 1)
         coordinator.submit("A", worker.LEAVE)
         assert status(coordinator, 1) == "submitted"
-    thread.join(5)
+        end(coordinator, thread)
     game.close()
     assert [request["control"] for request in game.requests] == ["leave"]
 

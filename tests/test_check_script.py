@@ -407,15 +407,13 @@ def test_markers_in_the_private_thesis_notes_are_not_listed(repo):
         f"docs/thesis.md: {RESTS} docs/gone.md, which does not exist"]
 
 
-def test_state_md_over_120_lines_is_named(tmp_path):
+def test_state_md_over_800_words_is_named(tmp_path):
     assert check.long_pages(tmp_path) == []  # no page: nothing to say, no crash
     (tmp_path / "docs").mkdir()
-    (tmp_path / "docs/state.md").write_text("x\n" * 120)
+    (tmp_path / "docs/state.md").write_text("one two\n" * 400)
     assert check.long_pages(tmp_path) == []
-    (tmp_path / "docs/state.md").write_text("x\n" * 121)
-    assert check.long_pages(tmp_path) == ["docs/state.md has 121 lines, over 120"]
-    (tmp_path / "docs/state.md").write_text("x\n" * 120 + "x")  # no final newline
-    assert check.long_pages(tmp_path) == ["docs/state.md has 121 lines, over 120"]
+    (tmp_path / "docs/state.md").write_text("word " * 801)  # one line
+    assert check.long_pages(tmp_path) == ["docs/state.md has 801 words, over 800"]
 
 
 def test_a_run_in_a_linked_worktree_says_so_and_keeps_its_exit_code(
@@ -602,14 +600,14 @@ def test_check_exits_1_when_ruff_or_a_test_fails(repo, monkeypatch, capsys, chan
     (repo / "pytest.ini").write_text("[pytest]\n")
     (repo / "ruff.toml").write_text('[lint]\nselect = ["F"]\n')  # not Ruff's defaults
     (repo / ".gitignore").write_text("runs/\n")
-    (repo / "docs/state.md").write_text("x\n" * 121)  # a warning, which never fails the run
+    (repo / "docs/state.md").write_text("x\n" * 801)  # a warning, which never fails the run
     (repo / "tests/other/test_env.py").write_text(
         "import os\n\n\ndef test_env():\n    assert 'WH3_WRITE_PROMPTS' not in os.environ\n")
     monkeypatch.setenv("WH3_WRITE_PROMPTS", "1")
     if change:
         edit(repo, *change)
     assert run_main(repo, monkeypatch) == code
-    assert "\npages     docs/state.md has 121 lines, over 120" in capsys.readouterr().out
+    assert "\npages     docs/state.md has 801 words, over 800" in capsys.readouterr().out
 
 
 def test_plants_exits_1_on_a_missed_plant(repo, monkeypatch):
