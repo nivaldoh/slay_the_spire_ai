@@ -411,8 +411,8 @@ B's reserve (`setup_reserve` in the battle Lua, after the SMACv2 wrapper's reset
 `reserve.py` names), with no random draw. What the code does, as its offline tests show:
 
 - `reserve.waves` refuses a group without slots, a slot in two groups, a slot past
-  `deployment.enemy`, a slot whose placement is not its declared type, release times that are
-  negative, fractional or out of order, and a waves profile beside a `custom` objective.
+  `deployment.enemy`, a slot whose placement is not its declared type, and release times that are
+  negative, fractional or out of order.
   `reserve.materialize` returns the profile unchanged and refuses a seed, and the manifest saves it
   for every episode.
 - At the start the Lua `setup_waves` binds every held slot by deployment order and type, as the
@@ -473,7 +473,7 @@ The owner's recorder ([battle/manual_demo.py](../../src/twwarhammer3/battle/manu
 to refuse every `reserve` scenario, because the mod's hold did not run under its observer session.
 A waves profile now runs there: the recorder passes the profile in the session, and the Lua accepts
 the observer session (`multiplayer` `observe`) for version 3 in a single-player battle, while Cannae
-B's versions 1-2 and `custom` objectives stay refused. The recorder refuses an output folder whose
+B's versions 1-2 stay refused. The recorder refuses an output folder whose
 name holds a withheld word, checks the hold at the first observation (a hold the mod skipped or
 bound wrongly ends the attempt), copies the private record, and checks the evidence again at the
 last observation into `manifest.reserve_final`. A refusal there is kept beside the attempt and does

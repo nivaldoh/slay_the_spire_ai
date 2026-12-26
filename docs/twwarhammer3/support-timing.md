@@ -290,13 +290,13 @@ samples every 0.2 s; launch waits at most 60 s for video, finalization 10 s. Oth
 or resource load changes evidence quality; recorder readiness and fidelity require live checks.
 
 ```bash
-uv run --locked python -m twwarhammer3.battle.manual_demo record --output runs/support-timing-live/manual-01 --ffmpeg 'C:/Users/niv/AppData/Local/universal-modder/ffmpeg/bin/ffmpeg.exe' --timeout 3600
+uv run --locked python -m twwarhammer3.battle.manual_demo record --scenario emp-support-timing-v2 --output runs/support-timing-live/manual-01 --ffmpeg 'C:/Users/niv/AppData/Local/universal-modder/ffmpeg/bin/ffmpeg.exe' --timeout 3600
 ```
 
-`--scenario S` records another scenario with automatic play's battle-shaping session fields. A
-scenario with a reserve or custom objective is refused before launch: the mod runs neither
-under the observer session. A scenario with no `expect` is refused too, because the recorder's
-setup checks read it. Whether observe mode behaves the same on S is unverified.
+`--scenario S` is required and records S with automatic play's battle-shaping session fields. A
+scenario with a held reserve (Cannae B's versions 1-2) is refused before launch: the mod does
+not run it under the observer session. A scenario with no `expect` is refused too, because the
+recorder's setup checks read it. Whether observe mode behaves the same on S is unverified.
 
 The installed Windows FFmpeg reports `gfxcapture` and `dup_frames` in its filter help
 (`runs/support-timing/ffmpeg-gfxcapture.txt`); the two diagnostic pilots exercised this

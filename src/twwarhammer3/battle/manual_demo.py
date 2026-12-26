@@ -1,8 +1,7 @@
 """Record an owner-played attempt at a scenario, separate from automatic play/scoring.
 
-Support timing by default; ``--scenario`` names another. The existing
-single-player-compatible observer borrows controllers only for authored
-setup and releases them. The owner starts deployment and may pause; this driver never
+``--scenario`` names it. The existing single-player-compatible observer borrows controllers only
+for authored setup and releases them. The owner starts deployment and may pause; this driver never
 sends battle orders or speed changes. Video and Windows samples retain pause/stall
 ambiguity for independent labels. No result here establishes automatic-interface feasibility.
 """
@@ -34,7 +33,6 @@ from twwarhammer3.engine.doctor import collect_diagnostics
 from twwarhammer3.engine.mailbox import Mailbox
 from twwarhammer3.engine.runtime import BRIDGE_DIR, OwnedGame, RuntimeLock, prepare_runtime
 from twwarhammer3.protocol import ProtocolError
-from twwarhammer3.scenarios.support_timing import SCENARIO
 from twwarhammer3.scope import SOURCES
 
 
@@ -140,10 +138,9 @@ def demo_start(demo_frames, reference_frames, unit_ids, limit_m=START_LIMIT_M):
     return "same start" if all(near(demo, hold) for hold in holds) else "own deployment"
 
 
-def record(output, ffmpeg, timeout, name=None, references=()):
+def record(output, ffmpeg, timeout, name, references=()):
     if timeout <= 0:
         raise ValueError("timeout must be positive")
-    name = name or SCENARIO
     scenario = scenarios()[name]
     if refused(scenario):
         raise ValueError(f"{name} cannot be recorded: the mod refuses reserve under the observer"
@@ -329,7 +326,7 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     run = commands.add_parser("record")
     run.add_argument("--output", required=True, type=Path)
-    run.add_argument("--scenario", help=f"scenario to record (default {SCENARIO})")
+    run.add_argument("--scenario", required=True, help="scenario to record")
     run.add_argument("--ffmpeg", required=True, help="Windows FFmpeg executable with gfxcapture")
     run.add_argument("--timeout", required=True, type=float, help="Windows watchdog seconds")
     run.add_argument("--start-reference", action="append", default=[], type=Path,

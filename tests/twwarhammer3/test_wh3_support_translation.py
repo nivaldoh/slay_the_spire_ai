@@ -1,13 +1,13 @@
 """Owner's 2026-11-04 placement repair: translate starts, preserve the battle."""
 
-from twwarhammer3.battle import manual_demo, setup
+from twwarhammer3.battle import setup
 from twwarhammer3.scenarios import support_timing
 
 
 def test_current_revision_translates_all_starts_and_preserves_other_settings():
     versions = setup.scenarios()
     original, translated = versions['emp-support-timing-v1'], versions['emp-support-timing-v2']
-    assert support_timing.SCENARIO == manual_demo.SCENARIO == 'emp-support-timing-v2'
+    assert support_timing.SCENARIO == 'emp-support-timing-v2'
     assert translated['scenario_version'] == 2
     for side in ('friendly', 'enemy'):
         before, after = original['deployment'][side], translated['deployment'][side]

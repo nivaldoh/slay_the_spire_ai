@@ -15,6 +15,9 @@ from twwarhammer3.engine import manual_capture
 from twwarhammer3.engine.mailbox import require_realtime
 from twwarhammer3.protocol import ProtocolError
 
+# The recorded synthetic states below describe version 1, so the recorder tests name it.
+TIMING = "emp-support-timing-v1"
+
 
 def test_observer_settings_do_not_relax_automatic_play():
     s = manual_demo.settings(setup.scenarios()["emp-support-timing-v1"])
@@ -105,8 +108,6 @@ def fake_recording(tmp_path, monkeypatch, states):
             (output / "capture-result.json").write_text('{"status":"stopped"}')
             self.returncode = 0
 
-    # These recorded synthetic states describe v1; recorder workflow tests keep that setup.
-    monkeypatch.setattr(manual_demo, "SCENARIO", "emp-support-timing-v1")
     monkeypatch.setattr(manual_demo, "BRIDGE_DIR", bridge)
     monkeypatch.setattr(manual_demo, "committed_revision", lambda *a: "r1")
     monkeypatch.setattr(manual_demo, "source_fingerprints", lambda *a: {"source": "hash"})
@@ -134,9 +135,9 @@ def test_record_keeps_success_and_failed_setup_and_never_sends_orders(
     output, consumed = fake_recording(tmp_path, monkeypatch, states)
     if bad_setup:
         with pytest.raises(ProtocolError, match="unit_scale"):
-            manual_demo.record(output, "ffmpeg.exe", 3600)
+            manual_demo.record(output, "ffmpeg.exe", 3600, TIMING)
     else:
-        manual_demo.record(output, "ffmpeg.exe", 3600)
+        manual_demo.record(output, "ffmpeg.exe", 3600, TIMING)
     manifest = json.loads((output / "manifest.json").read_text())
     assert manifest["status"] == ("failure" if bad_setup else "engine_ended")
     assert (output / "mod.log").read_text() == "owned attempt\n"
@@ -151,9 +152,7 @@ def test_record_keeps_success_and_failed_setup_and_never_sends_orders(
     assert "start_check" not in manifest and "Siege:" not in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("name,used", [("emp-envelopment-a-v1", "emp-envelopment-a-v1"),
-                                       (None, "emp-support-timing-v1")])  # fake_recording's default
-def test_record_uses_the_named_scenario_in_every_step(tmp_path, monkeypatch, name, used):
+def test_record_uses_the_named_scenario_in_every_step(tmp_path, monkeypatch):
     output, _ = fake_recording(tmp_path, monkeypatch, [readback(), ending()])
     seen = {}
 
@@ -167,14 +166,25 @@ def test_record_uses_the_named_scenario_in_every_step(tmp_path, monkeypatch, nam
     monkeypatch.setattr(manual_demo, "expected_mode", seeing("mode", {}))
     monkeypatch.setattr("sys.argv", ["manual_demo", "record", "--output", str(output),
                                      "--ffmpeg", "ffmpeg.exe", "--timeout", "3600",
-                                     *(["--scenario", name] if name else [])])
+                                     "--scenario", "emp-envelopment-a-v1"])
     assert manual_demo.main() == 0
-    scenario = setup.scenarios()[used]
+    scenario = setup.scenarios()["emp-envelopment-a-v1"]
     assert seen == dict.fromkeys(("validation", "steps", "menu", "battle", "mode"), scenario)
     manifest = json.loads((output / "manifest.json").read_text())
     assert manifest["scenario"] == scenario
     assert manifest["session"] == manual_demo.settings(scenario)
     assert manual_demo.Mailbox.sessions == [manual_demo.settings(scenario)]
+
+
+def test_the_owner_must_name_the_scenario_to_record(tmp_path, monkeypatch, capsys):
+    """Wrong version (until 2026-12-26): a forgotten --scenario records a support-timing battle."""
+    output, _ = fake_recording(tmp_path, monkeypatch, [readback(), ending()])
+    monkeypatch.setattr("sys.argv", ["manual_demo", "record", "--output", str(output),
+                                     "--ffmpeg", "ffmpeg.exe", "--timeout", "3600"])
+    with pytest.raises(SystemExit):
+        manual_demo.main()
+    assert "--scenario" in capsys.readouterr().err
+    assert not output.exists() and manual_demo.Mailbox.sessions == []
 
 
 # setup_reserve asserts no multiplayer mode, so B's two held slots would fall to native AI.
@@ -200,7 +210,7 @@ def test_a_manual_battle_in_another_mode_than_declared_ends_the_attempt(
     state["mode"][key] = value
     output, consumed = fake_recording(tmp_path, monkeypatch, [state, ending()])
     with pytest.raises(ProtocolError, match=f"manual setup: wrong {key}"):
-        manual_demo.record(output, "ffmpeg.exe", 3600)
+        manual_demo.record(output, "ffmpeg.exe", 3600, TIMING)
     assert json.loads((output / "manifest.json").read_text())["status"] == "failure"
     assert len(consumed) == 1
 
@@ -212,7 +222,7 @@ def test_a_manual_battle_must_be_at_1x_when_its_setup_is_read_back(tmp_path, mon
     state["speed"] = 0
     output, consumed = fake_recording(tmp_path, monkeypatch, [state, ending()])
     with pytest.raises(ProtocolError, match="manual setup must start at 1x"):
-        manual_demo.record(output, "ffmpeg.exe", 3600)
+        manual_demo.record(output, "ffmpeg.exe", 3600, TIMING)
     assert json.loads((output / "manifest.json").read_text())["status"] == "failure"
 
 
@@ -229,7 +239,7 @@ def test_a_source_change_during_a_manual_attempt_ends_it(tmp_path, monkeypatch):
 
     monkeypatch.setattr(manual_demo, "source_fingerprints", fingerprints)
     with pytest.raises(RuntimeError, match="source changed during manual attempt"):
-        manual_demo.record(output, "ffmpeg.exe", 3600)
+        manual_demo.record(output, "ffmpeg.exe", 3600, TIMING)
     assert json.loads((output / "manifest.json").read_text())["status"] == "failure"
 
 
@@ -248,7 +258,7 @@ def test_a_capture_that_stops_before_the_battle_ends_fails_the_attempt(tmp_path,
 
     monkeypatch.setattr(manual_demo.subprocess, "Popen", Stops)
     with pytest.raises(RuntimeError, match="capture stopped before an engine ending"):
-        manual_demo.record(output, "ffmpeg.exe", 3600)
+        manual_demo.record(output, "ffmpeg.exe", 3600, TIMING)
     manifest = json.loads((output / "manifest.json").read_text())
     assert manifest["status"] == "failure" and "engine_ending" not in manifest
 
@@ -278,7 +288,7 @@ def test_a_capture_that_exits_before_it_is_ready_ends_the_attempt(tmp_path, monk
     monkeypatch.setattr(manual_demo.subprocess, "Popen", Exited)
     monkeypatch.setattr(manual_demo.time, "sleep", sleep)
     with pytest.raises(RuntimeError, match="video did not become ready"):
-        manual_demo.record(output, "ffmpeg.exe", 3600)
+        manual_demo.record(output, "ffmpeg.exe", 3600, TIMING)
     manifest = json.loads((output / "manifest.json").read_text())
     assert manifest["status"] == "failure" and "video did not become ready" in manifest["error"]
     assert (output / "stop-capture").exists() and waits == []
@@ -365,10 +375,10 @@ def test_manual_play_only_allows_normal_speed_and_owner_pauses(tmp_path, monkeyp
     changed["speed"] = speed
     output, _ = fake_recording(tmp_path, monkeypatch, [readback(), changed, ending()])
     if speed == 0:
-        manual_demo.record(output, "ffmpeg.exe", 3600)
+        manual_demo.record(output, "ffmpeg.exe", 3600, TIMING)
     else:
         with pytest.raises(ProtocolError, match="requires 1x or an owner pause"):
-            manual_demo.record(output, "ffmpeg.exe", 3600)
+            manual_demo.record(output, "ffmpeg.exe", 3600, TIMING)
     manifest = json.loads((output / "manifest.json").read_text())
     assert manifest["status"] == ("engine_ended" if speed == 0 else "failure")
     if speed != 0:
@@ -385,7 +395,7 @@ def test_restarted_manual_battle_keeps_original_identity_and_does_not_claim_fore
     monkeypatch.setattr(manual_demo, "copy_recording", lambda *a, **k:
                         copied_battles.append(k["battle"]) or {"status": "absent"})
     with pytest.raises(ProtocolError, match="restarted"):
-        manual_demo.record(output, "ffmpeg.exe", 3600)
+        manual_demo.record(output, "ffmpeg.exe", 3600, TIMING)
     manifest = json.loads((output / "manifest.json").read_text())
     assert manifest["battle"] == "b1" and "engine_ending" not in manifest
     assert copied_battles == ["b1"]
@@ -394,13 +404,12 @@ def test_restarted_manual_battle_keeps_original_identity_and_does_not_claim_fore
 
 def test_an_owner_recording_keeps_the_private_record_its_scenario_turns_on(tmp_path, monkeypatch):
     # Haengju's held-and-released check reads the private record of the owner's recording.
-    name = "emp-support-timing-v1"
     output, _ = fake_recording(tmp_path, monkeypatch, [readback(), ending()])
-    scenario = {**setup.scenarios()[name], "private_record": True}
-    monkeypatch.setattr(manual_demo, "scenarios", lambda: {name: scenario})
+    scenario = {**setup.scenarios()[TIMING], "private_record": True}
+    monkeypatch.setattr(manual_demo, "scenarios", lambda: {TIMING: scenario})
     raw = json.dumps({"private_record": 1, "job": output.name, "battle": "b1"}) + "\n"
     (tmp_path / "bridge/private-b1.jsonl").write_text(raw)
-    manual_demo.record(output, "ffmpeg.exe", 3600)
+    manual_demo.record(output, "ffmpeg.exe", 3600, TIMING)
     manifest = json.loads((output / "manifest.json").read_text())
     assert manifest["private_record"]["status"] == "copied"
     assert (output / "private.jsonl").read_text() == raw
