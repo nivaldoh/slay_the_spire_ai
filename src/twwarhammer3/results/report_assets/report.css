@@ -1930,8 +1930,9 @@ sup {
   background: #f1f0eb;
   color: var(--ink);
 }
+/* Its picture is shown at the 960 px it is stored at. */
 .still-dialog {
-  width: min(1240px, 100% - 24px);
+  width: min(1000px, 100% - 24px);
 }
 .still-dialog img {
   display: block;

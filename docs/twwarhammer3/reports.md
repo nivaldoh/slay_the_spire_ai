@@ -338,8 +338,8 @@ The HTML embeds its assets and compressed replays and opens directly from disk w
 server. Share or copy that file; the JSON/text companions retain the full collector output.
 Each prompt and reply is stored once: the page and its downloaded replay JSON leave out the raw
 request and raw output of every attempt, which repeat them, and the job's `trace.jsonl` keeps
-both. On 2026-12-26 this took the main page from 137 to 82 MB, the suite page from 25 to
-8 MB and a page of three team battles from 25 to 8 MB.
+both. On 2026-12-26 this and the smaller stills took the main page from 137 to 56 MB, the suite
+page from 25 to 8 MB and a page of three team battles from 25 to 6 MB.
 The browser check also opens a copied file offline, switches every scenario from the
 index, checks the page's battle selection, figures, measures, replays and ability rings,
 and checks desktop and phone layouts:
@@ -703,11 +703,16 @@ fire or first melee), the first rout and the ending, 30 battle seconds apart exc
 ending (an early action inside that spacing is deferred, keeping its trigger time). The
 battle script moves only the camera; a controller thread grabs the screen through Windows
 Python with Pillow, outside the order loop, in about 40-75 ms, and records a failure when
-the game is not in the foreground. The report embeds them as WebP of at most 256 KiB for
-each featured battle and the earliest completed battle of each commander in each
-scenario; the rest stay as
-metadata. A G1 replay payload is about 140-165 KB compressed, nine fit well under 20 MiB
-(a test checks it), and the visual report is about 1.7 MB.
+the game is not in the foreground. The report embeds them as WebP, at most 960 x 600 at quality
+65, for each featured battle and the earliest completed battle of each commander in each
+scenario; the rest stay as metadata. The page shows a still about 320 px wide, and 960 px wide
+when it is opened. On 2026-12-26 five stills were compared side by side at 1200 px, and the
+page's 139 stills measured as embedded: 1600 x 1000 at quality 78 with the earlier 256 KiB limit
+took 39.9 MB, 1280 x 800 at 65 took 22.3 MB, 960 x 600 at 78 took 17.2 MB and at 65 13.1 MB. The
+last is slightly softer: men, banners and menu text stay readable, the men counts on the unit
+cards barely, and those are in the replay's data. A G1 replay payload is about 140-165 KB
+compressed, nine fit well under 20 MiB (a test checks it), and a page of one launch with four
+battles is about 0.9 MB.
 
 ## Synthetic demo and checks
 

@@ -35,7 +35,6 @@ ASSETS = Path(__file__).with_name("report_assets")
 SCRIPTS = (ASSETS.parent.parent / "battle/editor_assets/units.js", ASSETS / "replay.js",
            ASSETS / "suite.js", ASSETS / "report.js")
 NOTES_PATH = ASSETS / "report_notes.json"
-MAX_STILL_BYTES = 256 * 1024
 # JUDGEMENT?: Test setup — assistant, 2026-10-15 (flagged by Claude, 2026-10-28): changes to these
 # files never make a new test setup; any other source change does. Another list changes Figure
 # 1's controlled comparison, the finding's per-setup groups and where the † appears.
@@ -343,13 +342,11 @@ def webp(path: Path) -> dict:
     with Image.open(path) as source:
         original_size = source.size
         image = source.convert("RGB")
-        image.thumbnail((1600, 1000))
-        while True:
-            buffer = io.BytesIO()
-            image.save(buffer, format="WEBP", quality=78, method=6)
-            if buffer.tell() <= MAX_STILL_BYTES:
-                break
-            image.thumbnail((max(1, image.width * 4 // 5), max(1, image.height * 4 // 5)))
+        # The page shows a still 320 px wide, or 960 px enlarged. The measured choice of size and
+        # quality is in docs/twwarhammer3/reports.md, Recording and stills.
+        image.thumbnail((960, 600))
+        buffer = io.BytesIO()
+        image.save(buffer, format="WEBP", quality=65, method=6)
     return {"image": "data:image/webp;base64," + base64.b64encode(buffer.getvalue()).decode(),
             "original_size": list(original_size), "size": list(image.size),
             "bytes": len(buffer.getvalue())}
