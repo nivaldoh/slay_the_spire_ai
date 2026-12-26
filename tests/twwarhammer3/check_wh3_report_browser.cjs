@@ -1,6 +1,6 @@
-// TODO: was this for the benchmark report? Or is it some deprecated thing that we can remove?
-
-/* Offline browser check of the WH3 report: no server, network or app build.
+/* Offline browser check of the WH3 report, still in use: it checks the page built from a few jobs
+or, with --report, a page already built, the main benchmark page included. No server, network or
+app build.
 
 One-time Playwright install outside the project (it is a validation tool only):
   npm install --prefix ~/.cache/wh3-playwright playwright@1.61.1

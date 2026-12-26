@@ -1,6 +1,7 @@
-# TODO: what even is this "synthetic field-report demo"? Do we still need it?
+"""Invented WH3 jobs that exercise the report's layout; no game is run.
 
-"""Invented WH3 jobs for the synthetic field-report demo; no game is run.
+Still needed: check_wh3_report_browser.cjs opens the page built here, and
+test_wh3_report_html.py and test_wh3_hills.py use its invented report.
 
 Writes job directories for Demo controllers A, B and C (two launches each, 0/6/10 s added
 age), with a timer loss, a repeated rematch, a missing metric, a policy failure and a
