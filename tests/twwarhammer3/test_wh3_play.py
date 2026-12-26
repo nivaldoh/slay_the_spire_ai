@@ -1051,6 +1051,51 @@ def test_an_interrupt_during_cleanup_still_writes_the_record_and_then_stops(tmp_
     assert result["error"] == "controller close: interrupted"
 
 
+@pytest.mark.parametrize("step", ["mod_log", "exchanges", "team_records"])
+@pytest.mark.parametrize("error", [OSError("unreadable"), KeyboardInterrupt()],
+                         ids=["error", "ctrl-c"])
+def test_a_failed_cleanup_step_still_records_the_engine_ending_and_spend(tmp_path, harness, step,
+                                                                         error):
+    """The engine reported a win before the cleanup failed, so result.json, the manifest and the
+    register must keep it. Wrong version: the step raises before result.json is written."""
+    class Costly(Hold):
+        totals = {"usd": 0.25}
+        ended = False
+
+        def close(self):
+            self.ended = True
+
+        def drain_exchanges(self):
+            if self.ended and step == "exchanges":
+                raise error
+            return []
+
+    if step == "team_records":
+        def records(self):
+            raise error
+        Costly.records = records
+
+    class Unreadable(FakeMailbox):
+        def log_since(self, offset, name="mod.log"):
+            if name == "mod.log" and step == "mod_log":
+                raise error
+            return super().log_since(offset, name)
+
+    harness.append(Unreadable([bridge_observation(0, 0),
+                               bridge_observation(1, 1000, result="won")]))
+    job, register = tmp_path / "job", tmp_path / "results.csv"
+    with pytest.raises(type(error)):  # the job still stops
+        play.play(job, {**CONFIG, "results": str(register)}, makers={"attack_nearest": Costly})
+    result = json.loads((job / "episode-0000/result.json").read_text())
+    assert result["engine_ending"]["result"] == "won" and result["llm"]["usd"] == 0.25
+    interrupted = isinstance(error, KeyboardInterrupt)
+    assert result["status"] == ("interrupted" if interrupted else "won")
+    assert result.get("cleanup_error") == (None if interrupted else "OSError: unreadable")
+    assert json.loads((job / "manifest.json").read_text())["episodes"] == [result]
+    row = next(csv.DictReader(register.open()))
+    assert (row["outcome"], row["usd"]) == (result["status"], "0.25")
+
+
 def test_only_accepted_purchases_count_and_each_reinforcement_counts_by_type(tmp_path):
     # test_acknowledged_builds_and_reinforcements_are_counted acknowledges every order; here a
     # move is accepted too and the second reinforcement is refused. stats writes

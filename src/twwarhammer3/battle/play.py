@@ -301,18 +301,41 @@ def play_episode(directory: Path, config: dict, make_policy, mailbox: Mailbox, *
                  start_reference: dict | None = None) -> dict:
     """One episode with a fresh controller from ``make_policy``. The job's ``scenario``
     sets what the first observation with units must show; ``start_reference`` is the first episode's
-    starting fingerprint, compared with this one's."""
+    starting fingerprint, compared with this one's. result.json is written whatever a cleanup
+    step raises; the exception then propagates and stops the job."""
     require_realtime(config)
     directory.mkdir()
-    trace = (directory / "trace.jsonl").open("x", buffering=1)
-    started = wall_started = time.time()
-    monotonic_started = time.monotonic()
     result = {"episode": directory.name, "status": "interrupted", "decisions": 0, "invalid": 0,
               "started_at": datetime.now(UTC).isoformat(),
               "delays_ms": [], "think_s": [], "policy": config["policy"],
               "slot": config.get("slot"), "delay_ms": config.get("delay_ms", 0),
               "track": TRACK + (f"+age-{config['delay_ms']}ms" if config.get("delay_ms") else "")}
     log_offset = mailbox.log_offset()
+    # JUDGEMENT?: Cleanup error — Claude, 2026-12-26: an error in a cleanup step keeps the engine's
+    # status and adds cleanup_error; a Ctrl-C there reads interrupted, counted by its engine ending
+    # like one during controller close. A failure status would drop engine wins from the register.
+    try:
+        with (directory / "trace.jsonl").open("x", buffering=1) as trace:
+            _run_episode(directory, config, make_policy, mailbox, trace, log_offset, result,
+                         not_battle=not_battle, scenario=scenario, start_reference=start_reference)
+    except Exception as exc:
+        result["cleanup_error"] = f"{type(exc).__name__}: {exc}"
+        raise
+    except BaseException:
+        if result["status"] in ENDED:
+            result.update(status="interrupted", error="cleanup: interrupted")
+        raise
+    finally:
+        write_json(directory / "result.json", result)
+    return result
+
+
+def _run_episode(directory, config, make_policy, mailbox, trace, log_offset, result, *,
+                 not_battle, scenario, start_reference) -> None:
+    """Play the battle and clean up, filling ``result``. A failure of the battle or the
+    controller becomes a status; only a cleanup step's own failure or a Ctrl-C raises."""
+    started = wall_started = time.time()
+    monotonic_started = time.monotonic()
     policy = None
 
     def event(kind: str, **fields) -> None:
@@ -362,16 +385,17 @@ def play_episode(directory: Path, config: dict, make_policy, mailbox: Mailbox, *
                 stopped = exc
                 if result["status"] in ENDED:
                     result.update(status="interrupted", error="controller close: interrupted")
+        # Before the steps below, any of which can fail: the time and spend are kept.
+        result["elapsed_seconds"] = round(time.time() - wall_started, 3)
+        result["monotonic_seconds"] = round(time.monotonic() - monotonic_started, 3)
+        result["llm"] = dict(getattr(policy, "totals", {}))
+        result["finished_at"] = datetime.now(UTC).isoformat()
         record_exchanges(policy, event)
         if hasattr(policy, "records"):  # a team: member batches, not dispatcher polls
             records = policy.records()
             result["polls"] = {key: result[key] for key in ("decisions", "delays_ms", "think_s")}
             result["invalid"] += records.pop("local_refusals")
             result.update(records)
-        result["elapsed_seconds"] = round(time.time() - wall_started, 3)
-        result["monotonic_seconds"] = round(time.monotonic() - monotonic_started, 3)
-        result["llm"] = dict(getattr(policy, "totals", {}))
-        result["finished_at"] = datetime.now(UTC).isoformat()
         # Optional evidence failures become metadata; still save the engine's result. A Ctrl-C
         # here still writes the record (interrupt_copy).
         if config.get("record_replay"):
@@ -406,11 +430,8 @@ def play_episode(directory: Path, config: dict, make_policy, mailbox: Mailbox, *
         delays = result["delays_ms"]
         result["delay_s"] = round(statistics.mean(delays) / 1000, 2) if delays else None
         (directory / "mod.log").write_text(mailbox.log_since(log_offset))
-        write_json(directory / "result.json", result)
-        trace.close()
         if stopped:
             raise stopped
-    return result
 
 
 def interrupt_copy(result: dict, key: str) -> None:
