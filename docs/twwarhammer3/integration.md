@@ -26,7 +26,8 @@ Any other build warns instead of blocking (`doctor` warnings, `deployment.steam_
 false; owner, 2026-10-18), and the owner decides whether to re-pin. Each job records its own
 build, and the report keeps builds apart. [CA's patch notes](https://steamcommunity.com/app/1142710/allnews)
 for 9.0.5 include battle balance changes; whether results match across builds is unverified.
-Steam installed 9.0.6, build 27229048, on 2026-12-09; it is not pinned.
+Steam installed 9.0.6, build 27229048, on 2026-12-09; it is not pinned. Step 5 below is done for it
+(2026-12-26): its 46 siege equipment keys and caps and the 7 unit costs equal the copied ones.
 
 ### When Steam updates the game
 
@@ -50,9 +51,9 @@ Steam installed 9.0.6, build 27229048, on 2026-12-09; it is not pinned.
    equipment keys and caps in `battle/setup.py` (`SIEGE_RACES`, `SIEGE_EQUIPMENT_CAPS`) and the
    unit costs in `scenarios/lines.py` (`COST`; rests on JUDGEMENT
    `src/twwarhammer3/scenarios/lines.py` Lines side weights). Tell the owner about any difference
-   before changing one. If a reader refuses an unknown table version, the RPFM schema is older
-   than the patch: download a newer `schema_wh3.ron` for the script, and move `SCHEMA_REVISION`
-   and its hash in the battle editor's reader, `engine/gamedata.py`.
+   before changing one. If the reader refuses an unknown table version, its RPFM schema is older
+   than the patch: move `SCHEMA_REVISION` and `SCHEMA_SHA256` in `engine/gamedata.py` to a newer
+   rpfm-schemas commit. The script and the battle editor both use it.
 6. For multiplayer, update the VM too: the coordinator refuses a client whose build is not the pin.
 
 A re-pin does not port the native hooks. [Checkpoints](checkpoints.md) (legacy) and the
