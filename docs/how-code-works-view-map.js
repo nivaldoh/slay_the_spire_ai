@@ -118,6 +118,9 @@ DIAGRAM.tabs.push({
         "src/twwarhammer3/battle/setup.py",
         "src/twwarhammer3/controllers/calibration.py",
         "src/twwarhammer3/battle/reserve.py",
+        "src/twwarhammer3/battle/catalogue.py",
+        "src/twwarhammer3/battle/authoring.py",
+        "src/twwarhammer3/battle/editor.py",
         "configs/twwarhammer3/scenarios/",
         "configs/twwarhammer3/custom_battle.json"
       ],

@@ -5,7 +5,7 @@ Object.assign(DIAGRAM_FILES, {
  "files": [
   {
    "path": "src/twwarhammer3/__main__.py",
-   "text": "CLI: doctor, pack, launch, menu (runtime and UI probes); play, digest, watch, stats, report, export, spend (jobs and offline evidence); benchmark (mirror and suite plans, reports, authoring); graph-author, graph-view (graph controllers); rl (checkpoint RL); coordinator, worker, compare-peers (native multiplayer)",
+   "text": "CLI: doctor, pack, launch, menu (runtime and UI probes); play, digest, watch, stats, report, export, spend (jobs and offline evidence); benchmark (mirror and suite plans, reports, authoring); graph-author, graph-view (graph controllers); rl (legacy checkpoint RL); coordinator, worker, compare-peers (native multiplayer)",
    "box": "map.play",
    "list": "docs/twwarhammer3/README.md"
   },
@@ -54,6 +54,18 @@ Object.assign(DIAGRAM_FILES, {
   {
    "path": "src/twwarhammer3/engine/pack.py",
    "text": "PFH5 packs: build the mod pack, list and extract vanilla packs",
+   "box": "map.runtime",
+   "list": "docs/twwarhammer3/README.md"
+  },
+  {
+   "path": "src/twwarhammer3/engine/gamedata.py",
+   "text": "reads the installed game's tables, texts and pictures",
+   "box": "map.runtime",
+   "list": "docs/twwarhammer3/README.md"
+  },
+  {
+   "path": "src/twwarhammer3/engine/relief.py",
+   "text": "a battle map's hills and playable edge, for drawing",
    "box": "map.runtime",
    "list": "docs/twwarhammer3/README.md"
   },
@@ -132,6 +144,24 @@ Object.assign(DIAGRAM_FILES, {
   {
    "path": "src/twwarhammer3/battle/setup.py",
    "text": "scenarios with `base` inheritance, lobby steps, benchmark checks; its docstring is the scenario field reference",
+   "box": "map.setup",
+   "list": "docs/twwarhammer3/README.md"
+  },
+  {
+   "path": "src/twwarhammer3/battle/catalogue.py",
+   "text": "what the lobby offers: rosters, costs, unit facts, maps",
+   "box": "map.setup",
+   "list": "docs/twwarhammer3/README.md"
+  },
+  {
+   "path": "src/twwarhammer3/battle/authoring.py",
+   "text": "checks, saves and imports hand-made battles (`scenario`)",
+   "box": "map.setup",
+   "list": "docs/twwarhammer3/README.md"
+  },
+  {
+   "path": "src/twwarhammer3/battle/editor.py",
+   "text": "the [battle editor](battle-editor.md)'s local server; its page is in `editor_assets/`, where `units.js` holds the unit symbols",
    "box": "map.setup",
    "list": "docs/twwarhammer3/README.md"
   },

@@ -1228,9 +1228,6 @@ local function observation(now)
         local toggles_ok, toggles = pcall(benchmark_behaviours, false)
         state.setup.benchmark_behaviours = toggles_ok and toggles or {error = clean_error(toggles)}
     end
-    if session.benchmark and state.setup then
-        state.setup.benchmark_release_pending = state.benchmark_release_pending or 0
-    end
     -- An authored start is read again until the first orders, since a teleport shows only after
     -- its own tick. A watched battle (session.read_start) keeps its first reading.
     if state.setup and not state.applied and (session.deployment
