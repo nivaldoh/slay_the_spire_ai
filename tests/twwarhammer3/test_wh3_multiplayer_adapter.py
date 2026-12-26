@@ -260,7 +260,7 @@ def test_a_passive_capture_loads_no_operations_and_an_adapter_capture_loads_them
     with exe.open("rb") as file:
         digest = probe.hashlib.file_digest(file, "sha256").hexdigest()
     monkeypatch.setattr(probe, "process_executable", lambda pid: exe)
-    monkeypatch.setattr(probe.runtime, "PINS", {"Warhammer3.exe": digest})
+    monkeypatch.setattr(probe, "EXE_SHA256", digest)
 
     class Script:
         def on(self, name, callback):

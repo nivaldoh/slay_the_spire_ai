@@ -12,6 +12,8 @@ import threading
 
 import pytest
 
+from gameai.provenance import sha256
+from twwarhammer3.engine import runtime
 from twwarhammer3.multiplayer import multiplayer_probe as probe
 
 
@@ -198,6 +200,8 @@ def test_probe_hashes_the_process_image_and_refuses_before_attachment(tmp_path, 
     exe = tmp_path / "Warhammer3.exe"
     exe.write_bytes(b"unsupported executable")
     monkeypatch.setattr(probe, "process_executable", lambda pid: exe)
+    # Re-pinning the runtime to this executable does not port the agents' addresses to it.
+    monkeypatch.setitem(runtime.PINS, "Warhammer3.exe", sha256(exe))
 
     class Device:
         def attach(self, pid):
@@ -216,7 +220,7 @@ def test_probe_preserves_errors_and_detaches_before_closing_evidence(
     with exe.open("rb") as file:
         digest = probe.hashlib.file_digest(file, "sha256").hexdigest()
     monkeypatch.setattr(probe, "process_executable", lambda pid: exe)
-    monkeypatch.setattr(probe.runtime, "PINS", {"Warhammer3.exe": digest})
+    monkeypatch.setattr(probe, "EXE_SHA256", digest)
     detached = []
 
     class Crash:

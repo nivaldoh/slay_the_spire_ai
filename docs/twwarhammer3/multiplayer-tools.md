@@ -84,6 +84,10 @@ It validates the actual executable hash and hook signatures and writes `manifest
 `native.jsonl`. It launches/closes no game and submits no commands. A `STOP` file in the
 capture directory requests detach; a zero exit means capture completed, not acceptance.
 
+The probe and the adapter hold fixed addresses for Steam build 26403568, so the hash they
+accept is their own (`multiplayer_probe.py` `EXE_SHA256`): re-pinning the runtime does not open
+them, and another build needs the addresses ported first.
+
 `engine.multiplayer_adapter` takes the same arguments, loads the passive agent first, then
 adds the fixed `ready_deployment` operation. Its stdin accepts:
 

@@ -18,9 +18,9 @@ import threading
 import time
 from pathlib import Path
 
-from twwarhammer3.engine import runtime
-
 AGENT = Path(__file__).with_suffix(".js")
+# The build both agents' addresses were read from; a re-pin of runtime.PINS does not port them.
+EXE_SHA256 = "d2a8a58288bf8bd86768f21ff6be036cebb1916f9c312999c60afc1abe13789f"  # 26403568
 
 
 def process_executable(pid: int) -> Path:
@@ -56,7 +56,7 @@ def capture(device, pid: int, output: Path, *, seconds: float, adapter=None) -> 
     exe = process_executable(pid)
     with exe.open("rb") as file:
         digest = hashlib.file_digest(file, "sha256").hexdigest()
-    if exe.name.lower() != "warhammer3.exe" or digest != runtime.PINS["Warhammer3.exe"]:
+    if exe.name.lower() != "warhammer3.exe" or digest != EXE_SHA256:
         raise RuntimeError(f"unsupported multiplayer probe executable: {exe} sha256={digest}")
     source = AGENT.read_text(encoding="utf-8")
     output.mkdir(parents=True)  # a fresh capture; never overwrite failed evidence
