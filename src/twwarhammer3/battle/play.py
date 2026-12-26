@@ -631,33 +631,6 @@ def check_deployment_error(result: dict, observation: dict, scenario: dict) -> N
         raise ProtocolError(f"authored deployment failed: {error}")
 
 
-# Launch identifiers and the mod's own memory of its orders: a restore has none of it, so
-# two launches that reach one engine state differ only here (checkpoint-rl-plan.md).
-# JUDGEMENT: context_projection — Claude, 2026-10-25: the context drops launch ids, seq and
-# the mod's memory fields, keeping enemy_roster; versus the full public observation. What
-# the policy reads and whether contexts match across launches rest on this.
-LAUNCH_FIELDS = ("job", "battle", "seq", "orders")
-UNIT_MEMORY = ("dest", "attack_mode", "command_queue", "navigation")
-
-
-def context_projection(view: dict) -> dict:
-    """A public observation without launch identifiers or the mod's order memory."""
-    def unit(record: dict) -> dict:
-        record = {key: value for key, value in record.items() if key not in UNIT_MEMORY}
-        if record.get("abilities"):
-            record["abilities"] = [{key: value for key, value in ability.items()
-                                    if key != "last_issued_ms"} for ability in record["abilities"]]
-        return record
-
-    projected = {key: value for key, value in view.items() if key not in LAUNCH_FIELDS}
-    projected["friendly"] = [unit(record) for record in view.get("friendly", [])]
-    if (view.get("army") or {}).get("abilities"):
-        projected["army"] = {**view["army"], "abilities": [
-            {key: value for key, value in ability.items() if key != "last_issued_ms"}
-            for ability in view["army"]["abilities"]]}
-    return projected
-
-
 def _drive(config, policy, mailbox, not_battle, result, event, started, scenario) -> None:
     deadline = started + config["episode_timeout"]
     first = mailbox.wait_new_battle(not_battle=not_battle, timeout=config["start_timeout"])

@@ -310,7 +310,7 @@ def synthetic_tasks(templates: dict[str, list[tuple[str, dict]]], reference: dic
     a 0.5 disagreement share, versus v1's unconstrained draw or another share. Whether the
     synthetic check can tell the intended rule from a shortcut rests on this.
     """
-    reference = play.context_projection(play.public(reference, {}))
+    reference = checkpoint.context_projection(play.public(reference, {}))
     counts = counts or SYNTHETIC["counts"]
     near, far = SYNTHETIC["near_m"], SYNTHETIC["far_m"]
     out, train_keys = [], []
@@ -325,7 +325,7 @@ def synthetic_tasks(templates: dict[str, list[tuple[str, dict]]], reference: dic
                 label = fixed or ("near" if rng.random() < 0.5 else "far")
                 d = rng.uniform(*(near if label == "near" else far))
                 bearing = rng.uniform(0, 360)
-                context = synthetic_context(reference, play.context_projection(
+                context = synthetic_context(reference, checkpoint.context_projection(
                     play.public(template, {})), d, bearing)
                 if context is None:
                     continue

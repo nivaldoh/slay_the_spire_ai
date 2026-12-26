@@ -490,7 +490,7 @@ def numbers_out(text):
 def test_synthetic_contexts_differ_from_the_reference_only_in_positions(synthetic):
     templates, reference, tasks = synthetic
     assert (len(templates["train"]), len(templates["held_out"])) == (186, 152)
-    base = rl.play.context_projection(rl.play.public(reference, {}))
+    base = rl.checkpoint.context_projection(rl.play.public(reference, {}))
 
     def paths(a, b, at=""):
         if isinstance(a, dict) and isinstance(b, dict):
@@ -520,8 +520,8 @@ def test_synthetic_contexts_differ_from_the_reference_only_in_positions(syntheti
 def test_the_two_classes_render_alike_except_for_numbers_and_no_value_is_split_specific(
         synthetic):
     templates, reference, tasks = synthetic
-    base = rl.play.context_projection(rl.play.public(reference, {}))
-    template = rl.play.context_projection(rl.play.public(templates["train"][5][1], {}))
+    base = rl.checkpoint.context_projection(rl.play.public(reference, {}))
+    template = rl.checkpoint.context_projection(rl.play.public(templates["train"][5][1], {}))
     near = rl.synthetic_context(base, template, 60, 200)
     far = rl.synthetic_context(base, template, 160, 200)
     texts = []
