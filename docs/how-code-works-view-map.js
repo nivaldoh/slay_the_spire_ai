@@ -369,13 +369,13 @@ DIAGRAM.tabs.push({
       "files": ["src/twwarhammer3/checkpoint/"],
       "status":
         "agreed live check: Land and siege live-value checks passed for their declared states and readings; other states remain unverified (docs/twwarhammer3/checkpoints.md)",
-      "commit": "d2c17cc",
+      "commit": "0afa4a7",
       "refs": [
         "src/twwarhammer3/checkpoint/checkpoint.py:1",
         "src/twwarhammer3/checkpoint/checkpoint.py:166-169",
         "src/twwarhammer3/checkpoint/rl.py:1",
         "docs/twwarhammer3/checkpoints.md:3-13",
-        "docs/twwarhammer3/checkpoints.md:181-250"
+        "docs/twwarhammer3/checkpoints.md:181-255"
       ]
     },
     {
