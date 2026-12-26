@@ -11,7 +11,8 @@ from, is src/twwarhammer3/engine/gamedata.py. Game data stays out of the reposit
 import argparse
 import json
 
-from twwarhammer3.engine.gamedata import GameFiles
+# The agreed test of the reader (tests/twwarhammer3/test_wh3_db.py) takes rows and fields from here.
+from twwarhammer3.engine.gamedata import GameFiles, fields, rows  # noqa: F401
 
 
 def main() -> None:

@@ -42,7 +42,7 @@ function unitDepth(unit, scale, width) {
   return Math.max(Math.ceil(men / Math.max(1, Math.floor(width / across))) * deep, 3);
 }
 
-/** A starting width: the game's own number of ranks, 10 to 60 m (catalogue.usual_width). */
+/** A starting width: the game's own number of ranks, 10 to 60 m. */
 function usualWidth(unit, scale) {
   const wide = (menAt(unit, scale) / Math.max(unit.ranks, 1)) * (unit.spacing[0] || 1.5);
   return Math.round(Math.min(Math.max(wide, 10), 60));

@@ -37,7 +37,8 @@ The first start on a new game build takes a few seconds to read the game's files
 | look around | wheel to zoom, middle button to move |
 
 4. The button at the top right shows who attacks, the time limit, funds and AI level; click it to
-   change them.
+   change them. For a siege it also sets the attacker's rams and siege towers. The saved battle
+   always names them, because the game's lobby otherwise keeps the last siege's.
 5. **Save battle** asks for a name, a group, and one sentence on what the battle tests.
 
 Selecting a unit shows its shooting range, the distance to the nearest enemy and how long it would
@@ -48,7 +49,12 @@ says so.
 **Start where I put them** can be turned off for either army; the game then places it.
 
 **Open a battle** lists the battles that exist. One made here opens for editing until it has a
-recorded result. Any other opens as a copy that needs a new name and does not join a benchmark.
+recorded result or a new status. Any other opens as a copy that needs a new name and does not join
+a benchmark. Some battles hold back enemy units, or group yours under captains, by their place in
+the army list. When you change that list the copy loses the setting, and the page says so.
+
+Domination and survival maps are left out: those battles need reinforcing armies, which the editor
+cannot make.
 
 ## Place it by hand in the game
 
@@ -64,10 +70,12 @@ makes a scenario of it:
 uv run python -m twwarhammer3 scenario import my-battle runs/twwarhammer3/launch-DATE/start-1.json --map "Dread Crossing"
 ```
 
-The start does not record the funds, the timer or the AI level, so those take the editor's
-defaults; open the battle in the editor to change them. An episode of an earlier job works too:
-give its directory and leave out `--map`. Episodes from before 2026-11-05 did not record facing
-and width, and are refused.
+The start does not record the map's name, the funds, the timer, the AI level or a siege's rams and
+towers. You name the map; the import refuses one whose type or ground differs from the battle's,
+and says so when the ground cannot tell (a flat map, for example). The rest takes the editor's
+defaults; open the battle in the editor to change it. An episode of an earlier job works too: give
+its directory and leave out `--map`. Episodes from before 2026-11-05 did not record facing and
+width, and are refused.
 
 ## Check and list
 
@@ -77,7 +85,8 @@ uv run python -m twwarhammer3 scenario list
 ```
 
 The check covers the roster, the price, mounts, the map's type, units outside the field, on bad
-ground or on top of each other, and everything `play` checks before it starts the game.
+ground or on top of each other, and what `play` checks about a scenario before it starts the game.
+What depends on the job is left to `play`: its name, its controller and committed files.
 
 ## Before you play it
 
@@ -103,9 +112,11 @@ the editor calls steep are cells the game reported blocked.
 | Arnheim | domination | 60 | 60 |
 | The Hunting Fields | survival | 154 | 154 |
 
-Of the 785 maps the lobby offers, 7 have a recorded battle, 519 state where their field starts,
-151 do not (the page warns that their hills may be drawn some way off) and 108 are built from
-small pieces the editor cannot draw. One watched battle on a map settles its position.
+No file read so far says where the field starts on every map. Of the 785 maps the lobby offers, 7
+have a recorded battle. For 519 the start is worked out by a rule that held on the four recorded
+maps it applies to, and the page refuses units outside that field. For 151 it is a guess, and the
+page warns that the hills may be drawn some way off. 108 are built from small pieces the editor
+cannot draw. A watched battle settles a map's position when its ground confirms the map.
 
 Unit depth is an estimate from the game's spacing table. The game forms units up itself.
 

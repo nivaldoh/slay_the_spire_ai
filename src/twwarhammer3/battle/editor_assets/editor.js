@@ -9,9 +9,14 @@ const GROUPS = { player: "friendly", enemy: "enemy" };
 const SIDE_NAMES = { player: "Your army", enemy: "Enemy army" };
 const HANDLED = new Set(["name", "family", "tests", "brief", "status", "split", "scenario_version",
   "battle_type", "attacker", "map", "expect", "player", "enemy", "deployment",
-  "behaviour_defaults", "calibration_change"]);
-const TYPE_NAMES = { classic: "Land battle", conquest: "Conquest", domination: "Domination",
-  ambush: "Ambush", river_crossing_battle: "Chokepoint", underground_intercept: "Underground",
+  "behaviour_defaults", "siege_equipment", "siege_assault"]);
+// Settings that name units by their place in one army's list, so they fit only that list.
+const BOUND = { reserve: ["enemy", "held-back units"],
+  communication: ["player", "captains' groups"] };
+const PIECES = { battering_ram: "Rams", siege_tower_15m: "Siege towers" };
+// Domination and survival need reinforcing armies, which the editor cannot make.
+const TYPE_NAMES = { classic: "Land battle", conquest: "Conquest", ambush: "Ambush",
+  river_crossing_battle: "Chokepoint", underground_intercept: "Underground",
   unfortified_settlement: "Minor settlement", siege: "Siege" };
 
 const $ = (id) => document.getElementById(id);
@@ -80,7 +85,7 @@ function emptyBattle() {
   const map = "battle_preset_qb_wh2_dlc17_taurox_rune_tortured_axes";
   return {
     name: "", family: "", tests: "", brief: "", type: "classic", attacker: "player", map,
-    expect: clone(lobby.expect), stances: true, extra: {},
+    expect: clone(lobby.expect), stances: true, siege: {}, storm: false, extra: {}, lost: [],
     armies: {
       player: emptyArmy("wh_main_sc_emp_empire", "wh_main_emp_empire"),
       enemy: emptyArmy("wh_main_sc_grn_greenskins", "wh_main_grn_greenskins"),
@@ -94,11 +99,16 @@ function emptyArmy(race, faction) {
 
 function fromScenario({ scenario, name, editable }) {
   const opened = {
-    name: editable ? name : "", source: name, family: scenario.family || "", tests: scenario.tests || "", brief: scenario.brief || "",
+    name: editable ? name : "", source: name, family: scenario.family || "",
+    tests: scenario.tests || "", brief: scenario.brief || "",
     type: scenario.battle_type || "classic", map: scenario.map, expect: clone(scenario.expect),
     attacker: scenario.attacker || (scenario.expect.player_defends ? "enemy" : "player"),
     stances: scenario.behaviour_defaults === true,
+    siege: Object.fromEntries(Object.entries(scenario.siege_equipment || {})
+      .map(([key, number]) => [key.slice(4), number])), // "emp_battering_ram"
+    storm: scenario.siege_assault === true,
     extra: Object.fromEntries(Object.entries(scenario).filter(([key]) => !HANDLED.has(key))),
+    lost: [],
     armies: {},
   };
   for (const side of SIDES) {
@@ -129,6 +139,15 @@ function toScenario() {
   scenario.expect = { ...battle.expect, battle_type: lobby.engine_types[battle.type],
     player_defends: battle.attacker === "enemy" };
   if (battle.stances) scenario.behaviour_defaults = true;
+  if (battle.type === "siege") {
+    // Always written: without it the lobby keeps whatever the last siege there had.
+    const race = lobby.siege[battle.armies[battle.attacker].race];
+    scenario.siege_equipment = Object.fromEntries(Object.keys(PIECES)
+      .filter((piece) => race && battle.siege[piece])
+      .map((piece) => [`${race}_${piece}`, battle.siege[piece]]));
+    scenario.private_record = true; // the check of that equipment reads it
+    if (battle.storm && battle.attacker === "player") scenario.siege_assault = true;
+  }
   const deployment = {};
   for (const side of SIDES) {
     const army = battle.armies[side];
@@ -149,8 +168,7 @@ function toScenario() {
     scenario[side] = declared;
     if (army.placed && units.length) {
       // Keep an opened battle's own order: a reserve profile names these rows by number.
-      const rows = [...units].sort((a, b) => (a.slot ?? 1e6) - (b.slot ?? 1e6));
-      deployment[GROUPS[side]] = rows.map((unit) => ({ type: unit.mount || unit.card,
+      deployment[GROUPS[side]] = inRows(side).map((unit) => ({ type: unit.mount || unit.card,
         x: round(unit.place.x), z: round(unit.place.z), bearing: turn(unit.place.bearing),
         width: round(unit.place.width) }));
     }
@@ -166,6 +184,9 @@ const roster = (side) => {
 const isLord = (side, unit) => Boolean((roster(side)[unit.card] || {}).lord);
 const inOrder = (side) =>
   [...battle.armies[side].units].sort((a, b) => isLord(side, b) - isLord(side, a));
+/** Units in the order of an opened battle's placed rows, new ones last. */
+const inRows = (side) =>
+  inOrder(side).sort((a, b) => (a.slot ?? 1e6) - (b.slot ?? 1e6));
 const facts = (unit) => lobby.units[unit.mount || unit.card] || {
   name: unit.card, cost: 0, men: 1, spacing: [0, 0], ranks: 1, range: 0, speed: 0, caste: "" };
 const cost = (side) => battle.armies[side].units.reduce((sum, unit) => sum + facts(unit).cost, 0);
@@ -185,26 +206,48 @@ function change(edit, { step = true } = {}) {
     if (past.length > 200) past.shift();
     future = [];
   }
+  const before = SIDES.map(rowsOf);
   edit();
+  for (const [key, [side, what]] of Object.entries(BOUND)) {
+    if (battle.extra[key] && rowsOf(side) !== before[SIDES.indexOf(side)]) {
+      delete battle.extra[key];
+      if (key === "reserve") delete battle.extra.reserve_information;
+      battle.lost.push(what);
+    }
+  }
   refresh();
+}
+
+/** What a setting bound to an army's placed rows depends on: which unit stands in each. */
+function rowsOf(side) {
+  const { placed } = battle.armies[side];
+  return placed ? inRows(side).map((unit) => unit.mount || unit.card).join() : "";
 }
 
 function travel(from, to) {
   if (!from.length) return;
   to.push(JSON.stringify(battle));
-  const map = battle.map;
-  battle = JSON.parse(from.pop());
+  const { map, name, family, tests, brief } = battle;
+  // Undo is for the battle on the map. Its name and texts belong to the save.
+  battle = { ...JSON.parse(from.pop()), name, family, tests, brief };
   if (battle.map !== map) loadMap();
   refresh();
+}
+
+/** Redraw panels and give the focus back to the control that had it, by its data-key. */
+function redraw(...draws) {
+  const key = document.activeElement?.dataset?.key;
+  for (const one of draws) one();
+  if (!key || document.activeElement?.dataset?.key === key) return;
+  const again = document.querySelector(`[data-key="${key}"]`);
+  again?.focus({ preventScroll: true });
+  if (again?.type === "number") again.select();
 }
 
 let checking;
 let checkNumber = 0;
 function refresh() {
-  drawArmies();
-  drawMap();
-  drawUnit();
-  drawBar();
+  redraw(drawArmies, drawMap, drawUnit, drawBar);
   clearTimeout(checking);
   checking = setTimeout(async () => {
     const number = ++checkNumber;
@@ -215,9 +258,7 @@ function refresh() {
     } catch (error) {
       found = [{ level: "error", text: `The check could not run: ${error.message}` }];
     }
-    drawProblems();
-    drawArmies();
-    drawMap();
+    redraw(drawProblems, drawArmies, drawMap);
   }, 250);
 }
 
@@ -235,11 +276,8 @@ function start(next, note) {
 /** The unit a problem names: armies are numbered with the lord first, places in file order. */
 function problemUnit(problem) {
   if (!problem.side || problem.unit == null) return null;
-  const units = inOrder(problem.side);
-  if (/stands|overlaps/.test(problem.text)) {
-    return [...units].sort((a, b) => (a.slot ?? 1e6) - (b.slot ?? 1e6))[problem.unit];
-  }
-  return units[problem.unit];
+  const placed = /stands|overlaps/.test(problem.text);
+  return (placed ? inRows : inOrder)(problem.side)[problem.unit];
 }
 
 /* Top bar and settings */
@@ -279,7 +317,8 @@ function openSettings() {
       field("Who attacks", make("select", { name: "attacker" },
         options([["player", "You"], ["enemy", "The enemy"]], battle.attacker))),
       field("Time limit", make("select", { name: "time_limit_s" },
-        options(lobby.timers.map((s) => [s, `${s / 60} minutes`]), e.time_limit_s))),
+        options([...(e.time_limit_s ? [] : [["", "No timer"]]),
+          ...lobby.timers.map((s) => [s, `${s / 60} minutes`])], e.time_limit_s ?? ""))),
       field("Funds for each army", number("funds_amount", e.funds_amount, 500, 500)),
       field("AI difficulty", make("select", { name: "difficulty" },
         options(Object.entries(lobby.difficulties), e.difficulty))),
@@ -293,13 +332,33 @@ function openSettings() {
       make("label", { class: "wide" },
         make("input", { type: "checkbox", name: "stances", checked: battle.stances }),
         "Start with fire at will on, skirmish and guard off, and check both armies' stances"),
+      battle.type === "siege" ? siegeFields(field, number) : null,
       carried.length ? make("p", { class: "wide" },
         `This battle also carries ${carried.join(", ")}. The editor keeps them as they are; `
         + "change them in the scenario file.") : null),
-    make("div", { class: "ends" }, make("button", { value: "cancel" }, "Cancel"),
+    make("div", { class: "ends" }, cancel("options"),
       make("button", { value: "ok", class: "main" }, "Apply settings")));
   $("options").returnValue = "";
   $("options").showModal();
+}
+
+/** Closes a dialog without its answer. Not a submit button: Enter presses the first of those. */
+const cancel = (dialog) =>
+  make("button", { type: "button", onclick: () => $(dialog).close("") }, "Cancel");
+
+function siegeFields(field, number) {
+  const race = lobby.siege[battle.armies[battle.attacker].race];
+  return [
+    ...Object.entries(PIECES).flatMap(([piece, title]) => {
+      const box = number(piece, battle.siege[piece] || 0, 1, 0);
+      box.max = lobby.siege_caps[`${race}_${piece}`] || 0;
+      box.disabled = !race;
+      return field(`${title} the attacker brings`, box);
+    }),
+    make("label", { class: "wide" },
+      make("input", { type: "checkbox", name: "storm", checked: battle.storm }),
+      "If you attack: your side can order attacks on gates, walls and towers"),
+  ];
 }
 
 function applySettings() {
@@ -308,8 +367,12 @@ function applySettings() {
   change(() => {
     battle.attacker = data.get("attacker");
     battle.stances = data.has("stances");
+    if (battle.type === "siege") {
+      battle.storm = data.has("storm");
+      for (const piece of Object.keys(PIECES)) battle.siege[piece] = Number(data.get(piece) || 0);
+    }
     Object.assign(battle.expect, {
-      time_limit_s: Number(data.get("time_limit_s")), difficulty: data.get("difficulty"),
+      time_limit_s: Number(data.get("time_limit_s")) || null, difficulty: data.get("difficulty"),
       funds: "funds_custom", funds_amount: Number(data.get("funds_amount")),
       ai_stats_modifier: Number(data.get("ai_stats_modifier")),
       unit_scale: Number(data.get("unit_scale")), realism: data.has("realism"),
@@ -337,11 +400,11 @@ function drawArmies() {
     fill(document.querySelector(`.army[data-side=${side}]`),
       make("h2", {}, SIDE_NAMES[side]),
       make("div", { class: "pickers" },
-        make("select", { "aria-label": "Race",
+        make("select", { "aria-label": "Race", "data-key": `race-${side}`,
           onchange: (event) => setRace(side, event.target.value) },
         options(Object.entries(lobby.races).map(([key, r]) => [key, r.name]).sort(byName),
           army.race)),
-        make("select", { "aria-label": "Faction",
+        make("select", { "aria-label": "Faction", "data-key": `faction-${side}`,
           onchange: (event) => setFaction(side, event.target.value) },
         options(Object.entries(race.factions).sort(byName), army.faction))),
       make("div", { class: "purse" },
@@ -351,7 +414,7 @@ function drawArmies() {
           : null,
         make("span", {}, `${army.units.length} of ${lobby.limit} units, ${count(men)} men`)),
       make("div", { class: "cards" }, inOrder(side).map((unit) => make("button", {
-        type: "button", title: facts(unit).name,
+        type: "button", title: facts(unit).name, "data-key": `card-${unit.id}`,
         class: `card${chosen.has(unit.id) ? " on" : ""}${wrong.has(unit.id) ? " wrong" : ""}`,
         "aria-pressed": String(chosen.has(unit.id)),
         "aria-label": facts(unit).name,
@@ -361,15 +424,22 @@ function drawArmies() {
       army.units.length ? null : make("p", { class: "hint" },
         "No units yet. Add some, then drag them on the map."),
       make("div", { class: "deeds" },
-        make("button", { type: "button", onclick: () => openTray(side) }, "Add units"),
-        make("button", { type: "button", disabled: !army.units.length || !army.placed,
+        make("button", { type: "button", "data-key": `add-${side}`,
+          onclick: () => openTray(side) }, "Add units"),
+        make("button", { type: "button", "data-key": `line-${side}`,
+          disabled: !army.units.length || !army.placed,
           onclick: () => change(() => arrange(side)) }, "Line up"),
         make("button", { type: "button", disabled: !army.units.length,
-          onclick: () => select(army.units.map((unit) => unit.id)) }, "Select all")),
+          onclick: () => {
+            select(battle.armies[side].units.map((unit) => unit.id));
+            svg.focus({ preventScroll: true });
+          } }, "Select all")),
       make("label", {}, make("input", { type: "checkbox", checked: army.placed,
+        "data-key": `placed-${side}`,
         onchange: (event) => change(() => {
-          army.placed = event.target.checked;
-          if (army.placed) army.units.forEach((unit) => (unit.place ??= freePlace(side, unit)));
+          const now = battle.armies[side]; // a line gesture replaces the battle under this panel
+          now.placed = event.target.checked;
+          if (now.placed) now.units.forEach((unit) => (unit.place ??= freePlace(side, unit)));
         }) }), "Start where I put them"),
       army.placed ? null : make("p", { class: "hint" }, "The game places this army itself."));
   }
@@ -400,6 +470,7 @@ function setFaction(side, faction) {
 function openTray(side) {
   const tray = $("tray");
   const keep = trayFor === side ? tray.querySelector("input[type=search]")?.value || "" : "";
+  const opening = tray.hidden;
   trayFor = side;
   tray.hidden = false;
   tray.classList.toggle("foe", side === "enemy");
@@ -427,6 +498,7 @@ function openTray(side) {
     if (!shelf.childElementCount) shelf.append(make("p", {}, "No unit of this faction matches."));
   }
   stock();
+  if (opening) tray.scrollIntoView({ block: "nearest" }); // on a phone the map is far above
 }
 
 function stockCard(side, card) {
@@ -606,6 +678,7 @@ async function loadMap() {
       sure: true };
   }
   drawMap();
+  drawProblems(); // its notes are about the ground, and a check can answer first
 }
 
 function fit() {
@@ -761,14 +834,12 @@ function groundHeight(x, z) {
 }
 
 /* Pointer work on the map: left drags units or a selection box, right draws a line, the middle
-   button and two fingers move the map, and the wheel zooms where it points. */
+   button or one finger on open ground moves the map, and the wheel or two fingers zoom. */
 
 function select(ids, add = false) {
   if (!add) chosen = new Set(ids);
   else for (const id of ids) chosen.has(id) ? chosen.delete(id) : chosen.add(id);
-  drawArmies();
-  drawMap();
-  drawUnit();
+  redraw(drawArmies, drawMap, drawUnit);
 }
 
 let gesture = null;
@@ -927,7 +998,8 @@ document.addEventListener("keydown", (event) => {
   } else if (key === "q" || key === "e") {
     const by = (key === "q" ? -1 : 1) * (event.shiftKey ? 1 : 5);
     change(() => units.forEach(({ place }) => (place.bearing = turn(place.bearing + by))));
-  } else if (key === "delete" || key === "backspace") removeUnits();
+  } else if ((key === "delete" || key === "backspace")
+      && document.activeElement.matches("#map, .card")) removeUnits();
 });
 
 /* The selected units */
@@ -973,11 +1045,14 @@ function drawUnit() {
         + "and the middle button moves the map."));
     return;
   }
-  const edit = (apply) => (event) => change(() =>
-    units.forEach(({ unit }) => apply(unit, event.target.value)));
+  // After the event: Tab has moved the focus on by then, and redrawing keeps it there. A click
+  // on another unit has changed the selection by then, so the edit goes by these units' ids.
+  const ids = new Set(units.map(({ unit }) => unit.id));
+  const edit = (apply) => ({ target }) => setTimeout(() => change(() => everyUnit()
+    .filter(({ unit }) => ids.has(unit.id)).forEach(({ unit }) => apply(unit, target.value))));
   const deeds = [make("button", { type: "button", onclick: copyUnits }, "Copy"),
     make("button", { type: "button", onclick: removeUnits }, "Remove")];
-  const rank = make("label", {}, "Rank", make("select", {
+  const rank = make("label", {}, "Rank", make("select", { "data-key": "rank",
     onchange: edit((unit, value) => (unit.rank = Number(value))) },
   options([...Array(10).keys()].map((n) => [n, String(n)]),
     units.every(({ unit }) => unit.rank === units[0].unit.rank) ? units[0].unit.rank : "")));
@@ -998,7 +1073,7 @@ function drawUnit() {
     near ? `${Math.round(near.metres)} m from ${facts(near.unit).name}`
       + (about.speed ? `, ${Math.round(near.metres / about.speed)} s at a run` : "") : null];
   const field = (name, key, step) => make("label", {}, name, make("input", {
-    type: "number", step, value: unit.place[key],
+    type: "number", step, value: unit.place[key], "data-key": key,
     onchange: edit((one, value) => {
       if (value !== "" && Number.isFinite(Number(value))) {
         one.place[key] = key === "bearing" ? turn(Number(value))
@@ -1012,7 +1087,7 @@ function drawUnit() {
       unit.place && battle.armies[side].placed ? [field("x", "x", 1), field("z", "z", 1),
         field("Facing", "bearing", 5), field("Width", "width", 1)] : null,
       rank,
-      mounts.length ? make("label", {}, "Mount", make("select", {
+      mounts.length ? make("label", {}, "Mount", make("select", { "data-key": "mount",
         onchange: edit((one, value) => (one.mount = value || null)) },
       options([["", "On foot"], ...mounts.map((key) =>
         [key, `${mountName(key)} (${count(lobby.units[key].cost)})`])], unit.mount || ""))) : null,
@@ -1034,8 +1109,13 @@ function drawProblems() {
       type: "button", class: problem.level,
       onclick: () => {
         const unit = problemUnit(problem);
-        if (unit) select([unit.id]);
+        if (!unit) return;
+        select([unit.id]);
+        svg.focus({ preventScroll: true });
       } }, (problem.side ? `${SIDE_NAMES[problem.side]}: ` : "") + problem.text)))),
+    battle.lost.length ? make("p", { class: "facts" }, `The original's ${
+      battle.lost.join(" and ")} went with its army list, so this battle does not have them.`)
+      : null,
     ground && !ground.hills ? make("p", { class: "facts" },
       "This map is built from small tiles the editor cannot draw, so slopes are not checked.")
       : null,
@@ -1104,10 +1184,9 @@ function openSaving(exists = false) {
         "One or two sentences on who stands where")),
     exists ? make("p", { class: "over" }, `${battle.name} already exists. Saving again replaces it.`)
       : null,
-    make("div", { class: "ends" }, make("button", { value: "cancel", formnovalidate: true },
-      "Cancel"),
-    make("button", { value: exists ? "replace" : "save", class: "main" },
-      exists ? "Replace it" : "Save battle")));
+    make("div", { class: "ends" }, cancel("saving"),
+      make("button", { value: exists ? "replace" : "save", class: "main" },
+        exists ? "Replace it" : "Save battle")));
   $("saving").returnValue = "";
   if (!$("saving").open) $("saving").showModal();
 }
@@ -1134,6 +1213,9 @@ async function finishSaving() {
 
 /* Start */
 
+for (const button of document.querySelectorAll("dialog .shut")) {
+  button.addEventListener("click", () => button.closest("dialog").close());
+}
 $("open").addEventListener("click", () => (listBattles(), $("battles").showModal()));
 $("fresh").addEventListener("click", () => start(emptyBattle()));
 $("undo").addEventListener("click", () => travel(past, future));

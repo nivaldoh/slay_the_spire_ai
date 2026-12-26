@@ -1,11 +1,15 @@
-"""engine/gamedata.py, behind scripts/wh3_db.py, decodes a db table with its RPFM schema
-version, exactly."""
+"""scripts/wh3_db.py decodes a db table with its RPFM schema version, exactly."""
 
+import importlib.util
 import struct
 
 import pytest
 
-from twwarhammer3.engine import gamedata as db
+from gameai.provenance import REPO_ROOT
+
+SPEC = importlib.util.spec_from_file_location("wh3_db_script", REPO_ROOT / "scripts/wh3_db.py")
+db = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(db)
 
 SCHEMA = """(
     version: 5,

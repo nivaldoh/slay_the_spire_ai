@@ -19,6 +19,7 @@ and router row names a retained state. Only an engine-reported result is a gamep
 ``setup`` turns the scenario into lobby steps and checks.
 """
 
+import itertools
 import json
 import re
 import shutil
@@ -832,7 +833,8 @@ def save_start(mailbox: Mailbox, output: Path, saved: set) -> Path | None:
     if battle in saved or not (observation.get("setup") or {}).get("deployment_reading"):
         return None
     saved.add(battle)
-    path = output / f"start-{len(saved)}.json"
+    number = next(n for n in itertools.count(1) if not (output / f"start-{n}.json").exists())
+    path = output / f"start-{number}.json"
     write_json(path, observation)
     return path
 

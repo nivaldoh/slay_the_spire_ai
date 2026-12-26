@@ -81,9 +81,14 @@ const { chromium } = require("playwright");
   assert.ok(Math.abs(after[1].z - before[1].z + 50 * metres) < 0.2);
   assert.deepEqual([after[0], after[2]], [before[0], before[2]]);
 
-  // Typed numbers and rank reach the scenario.
+  // Typed numbers and rank reach the scenario. Tab goes on to the next number, and a key meant
+  // for that number never deletes the unit.
   await page.locator('#unit label:has-text("Facing") input').fill("350");
   await page.keyboard.press("Tab");
+  await page.waitForFunction(() => toScenario().deployment.friendly[1].bearing === 350);
+  await page.keyboard.press("Backspace");
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.key), "width");
+  assert.equal((await units("friendly")).length, 3);
   await page.locator('#unit label:has-text("Rank") select').selectOption("4");
   await page.waitForFunction(() => /ready|can be saved/i.test(
     document.querySelector("#problems h2")?.textContent));
@@ -91,8 +96,9 @@ const { chromium } = require("playwright");
   await page.click("#save");
   await page.fill('#saving input[name="name"]', "check-battle");
   await page.fill('#saving textarea[name="tests"]', "Hold a line");
-  await page.click('#saving button[value="save"]');
+  await page.locator('#saving input[name="name"]').press("Enter");
   await page.waitForFunction(() => !document.getElementById("toast").hidden);
+  assert.ok(saved, "Enter in the name saves");
   assert.equal(saved.name, "check-battle");
   const made = saved.scenario;
   assert.equal(made.tests, "Hold a line");
@@ -102,9 +108,46 @@ const { chromium } = require("playwright");
   assert.equal(made.enemy.lord, false, "an army without a lord says so");
   assert.equal(made.deployment.friendly[1].bearing, 350);
   assert.ok(!("benchmark" in made));
+
+  // Undo is for the map: the saved battle keeps its name and text.
+  await page.click("#undo");
+  assert.equal(await page.textContent("#title"), "check-battle");
+  await page.click("#redo");
+
+  // Enter applies the settings, and Escape leaves them.
+  const funds = async (value, key) => {
+    await page.click("#settings");
+    await page.fill('#options input[name="funds_amount"]', value);
+    // The page answers the dialog's close event, which comes after the key press.
+    const closed = page.evaluate(() => new Promise((done) => document.getElementById("options")
+      .addEventListener("close", () => setTimeout(done), { once: true })));
+    await page.locator('#options input[name="funds_amount"]').press(key);
+    await closed;
+    return page.evaluate(() => toScenario().expect.funds_amount);
+  };
+  assert.equal(await funds("9000", "Enter"), 9000);
+  assert.equal(await funds("7000", "Escape"), 9000);
+
+  // A siege says which rams and towers the attacker brings, under the attacker's own keys.
+  await page.evaluate(() => change(() => Object.assign(battle, { type: "siege",
+    siege: { battering_ram: 1 } })));
+  const siege = () => page.evaluate(() => toScenario().siege_equipment);
+  assert.deepEqual(await siege(), { emp_battering_ram: 1 });
+  await page.evaluate(() => change(() => (battle.attacker = "enemy")));
+  assert.deepEqual(await siege(), { grn_battering_ram: 1 });
+
+  // A setting that names rows of one army goes when that army's list changes, and only then.
+  await page.evaluate(() => change(() => (battle.extra.reserve = { version: 1 })));
+  await page.click(".army.you .card >> nth=2");
+  await page.keyboard.press("Delete");
+  assert.equal(await page.evaluate(() => "reserve" in toScenario()), true);
+  await page.click(".army.foe .card >> nth=1");
+  await page.keyboard.press("Delete");
+  assert.equal(await page.evaluate(() => "reserve" in toScenario()), false);
+  await page.waitForSelector('#problems :text("held-back units went with its army list")');
   assert.deepEqual(errors, []);
   await browser.close();
-  console.log("editor page: line, turn, undo, drag, numbers and save as expected");
+  console.log("editor page: line, turn, undo, drag, numbers, keys, siege and save as expected");
 })().catch((error) => {
   console.error(error);
   process.exit(1);

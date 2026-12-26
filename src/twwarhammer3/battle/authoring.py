@@ -16,7 +16,8 @@ from collections import Counter
 from pathlib import Path
 
 from twwarhammer3.battle import catalogue as lobby
-from twwarhammer3.battle import setup
+from twwarhammer3.battle import reserve, setup
+from twwarhammer3.controllers import local_command
 from twwarhammer3.engine import relief
 from twwarhammer3.engine.gamedata import GameFiles
 from twwarhammer3.results.register import JOBS_ROOT
@@ -37,8 +38,9 @@ SIDES = {"player": "friendly", "enemy": "enemy"}
 
 def problems(scenario: dict, catalogue: dict, ground=None) -> list[dict]:
     """What is wrong with a two-sided scenario: ``{"level": "error" | "warning", "text", "side"?,
-    "unit"? (index in that side's list)}``. An error is a refusal by the launch checks or the
-    lobby; a warning is something to look at. ``ground`` is a ``Ground`` for the scenario's map."""
+    "unit"? (index in that side's list)}``. An error is a refusal by the lobby or by ``play``'s
+    checks of a scenario; a warning is something to look at. What depends on the job (its name,
+    controller and committed files) is left to ``play``. ``ground`` is a ``Ground`` for the map."""
     found: list[dict] = []
 
     def add(level: str, text: str, side: str | None = None, unit: int | None = None) -> None:
@@ -56,6 +58,7 @@ def problems(scenario: dict, catalogue: dict, ground=None) -> list[dict]:
         for side in SIDES:
             army_problems(scenario, side, catalogue, add)
             place_problems(scenario, side, catalogue, ground, add)
+        rule_problems(scenario, add)
     if any(row["level"] == "error" for row in found):
         return found  # the launch checks would only repeat these in their own words
     config = {"episode_timeout": None, "run_timeout": None, "start_timeout": 900, "episodes": 1}
@@ -67,6 +70,41 @@ def problems(scenario: dict, catalogue: dict, ground=None) -> list[dict]:
         reason = f"missing {error}" if isinstance(error, KeyError) else str(error)
         add("error", f"The launch checks refuse this battle: {reason}")
     return found
+
+
+def rule_problems(scenario: dict, add) -> None:
+    """Settings that go with one battle type or with one army list."""
+    kind = scenario.get("battle_type", "classic")
+    if kind in ("domination", "survival") and not all(
+            scenario[side].get("reinforcements") for side in SIDES):
+        add("error", f"A {kind} battle does not start without reinforcements on both sides, which"
+                     " the editor cannot add.")
+    if kind == "siege" and "siege_equipment" not in scenario:
+        add("warning", "The attacker keeps the rams and towers the lobby held last, because this"
+                       " battle does not say which it brings.")
+    pieces = [key for key, number in (scenario.get("siege_equipment") or {}).items() if number]
+    attacker = scenario.get(scenario.get("attacker")) or {}
+    race = siege_race(attacker.get("subculture") or "")
+    if any(not race or not key.startswith(f"{race}_") for key in pieces):
+        add("error", "The siege equipment belongs to another race than the attacker's.")
+    if scenario.get("reserve"):
+        try:
+            reserve.materialize(scenario)
+        except (IndexError, KeyError, TypeError, ValueError) as error:
+            add("error", "The held-back units are named by their place in the enemy's list, and"
+                         f" this list no longer fits: {error}", "enemy")
+    if scenario.get("communication"):
+        slots = sum(map(len, local_command.GROUP_SLOTS.values()))
+        placed = len((scenario.get("deployment") or {}).get("friendly") or [])
+        if placed != slots:
+            add("error", f"The captains' groups name {slots} placed units and your army has"
+                         f" {placed}.", "player")
+
+
+def siege_race(subculture: str) -> str | None:
+    """The race's prefix in the game's siege vehicle keys, if it has any."""
+    code = re.search(r"_sc_([a-z]{3})_", subculture)
+    return code[1] if code and code[1] in setup.SIEGE_RACES else None
 
 
 def army_problems(scenario: dict, side: str, catalogue: dict, add) -> None:
@@ -254,7 +292,7 @@ class Maps:
 # What says how an entry is judged and recorded, and not how the battle is set up. A battle made
 # from another one leaves these behind, so a copy never counts as part of a benchmark suite.
 RECORD = ("benchmark", "scoring", "construction_profile", "calibration_change", "content",
-          "loadouts", "name", *setup.OWN)
+          "loadouts", "protected", "name", *setup.OWN)
 
 
 def copied(entry: dict) -> dict:
@@ -283,20 +321,22 @@ def played(name: str, results: Path) -> int:
 
 def save(name: str, scenario: dict, results: Path, replace: bool = False) -> Path:
     """Write ``scenario`` as entry ``name`` of ``custom.json`` with status ``candidate``. A name in
-    another file, or one with battles in the register, is refused: its results would stop
-    describing the battle its name stands for."""
+    another file, or one with battles in the register, is refused, declared or not: its results
+    would stop describing the battle its name stands for. So is an entry past ``candidate``."""
     if not NAME.fullmatch(name):
         raise ValueError("Use lower-case letters, digits and hyphens for the name.")
     path = setup.SCENARIOS_PATH / FILE
     home = written(name)
     if home and home.name != FILE:
         raise ValueError(f"{name} is already in {home.name}. Save under a new name.")
-    if home and played(name, results):
+    if played(name, results):
         raise ValueError(f"{name} already has recorded battles. Save under a new name, so those"
                          " results keep their battle.")
+    entries = json.loads(path.read_text()) if path.is_file() else {}
+    if home and not open_to_change(entries[name]):
+        raise ValueError(f"{name} is no longer an open candidate. Save under a new name.")
     if home and not replace:
         raise FileExistsError(f"{name} already exists.")
-    entries = json.loads(path.read_text()) if path.is_file() else {}
     entry = {key: value for key, value in scenario.items() if key not in setup.OWN}
     entry.update(name=name, status="candidate", split="development")
     entries[name] = ordered(entry)
@@ -304,6 +344,13 @@ def save(name: str, scenario: dict, results: Path, replace: bool = False) -> Pat
     temporary.write_text(pretty(entries) + "\n")
     temporary.replace(path)
     return path
+
+
+def open_to_change(entry: dict) -> bool:
+    """Whether an entry of ``custom.json`` is still in the state ``save`` wrote it in: nobody has
+    reviewed, numbered or reserved it."""
+    return {key: entry[key] for key in setup.OWN if key in entry} == {
+        "status": "candidate", "split": "development"}
 
 
 ORDER = ("name", "family", "tests", "brief", "status", "split", "battle_type", "attacker", "map",
@@ -334,7 +381,8 @@ def from_battle(observation: dict, map_key: str, catalogue: dict) -> dict:
 
     Every unit's place comes from ``setup.deployment_reading``, which the mod publishes for a
     declared deployment and in a ``launch --watch`` session. Funds, time limit and AI difficulty
-    are not in an observation and take the new-battle settings."""
+    are not in an observation and take the new-battle settings, with more funds if an army costs
+    more. A siege keeps its type but not its rams and towers: name them in the editor."""
     reading = (observation.get("setup") or {}).get("deployment_reading") or {}
     if reading.get("error") or not reading.get("friendly") or not reading.get("enemy"):
         raise ValueError("This battle has no reading of every unit's place. Record it with"
@@ -343,7 +391,12 @@ def from_battle(observation: dict, map_key: str, catalogue: dict) -> dict:
     if not chosen:
         raise ValueError(f"the game has no map {map_key}")
     settings = observation["setup"]
-    expect = {**EXPECT, "battle_type": setup.ENGINE_TYPES[chosen["type"]]}
+    kind = setup.ENGINE_TYPES.get(chosen["type"])
+    seen = (observation.get("mode") or {}).get("type")
+    if not kind or seen and seen != kind:
+        raise ValueError(f"{chosen['name']} is a {chosen['type']} map and the battle was"
+                         f" {seen or 'of a type the lobby cannot start'}")
+    expect = {**EXPECT, "battle_type": kind}
     for key in ("unit_scale", "realism", "player_defends"):
         if settings.get(key) is not None:
             expect[key] = settings[key]
@@ -360,6 +413,8 @@ def from_battle(observation: dict, map_key: str, catalogue: dict) -> dict:
         scenario["deployment"][group] = [
             {"type": unit["type"], **{key: tidy(unit[key]) for key in
                                       ("x", "z", "bearing", "width")}} for unit in order]
+    dearest = max(army_cost(scenario[side], catalogue) for side in SIDES)
+    expect["funds_amount"] = max(expect["funds_amount"], math.ceil(dearest / 500) * 500)
     return scenario
 
 
@@ -433,22 +488,27 @@ def find_map(wanted: str, catalogue: dict) -> str:
     raise ValueError(f"{len(found)} maps match {wanted!r}{':' if found else ''}{listed}")
 
 
-def same_ground(hills: relief.Relief | None, terrain: dict) -> bool:
+def same_ground(hills: relief.Relief | None, terrain: dict) -> bool | None:
     """Whether a battle's own terrain reading fits a map's hills: the same edge, and the steep
-    cells mostly blocked in the battle. A map without hills cannot be told apart."""
+    cells mostly blocked in the battle. None when that cannot tell: a map without hills, or with
+    fewer than 10 steep cells (many maps share one size)."""
     if not hills:
-        return True
+        return None
     seen = Ground(recorded=terrain)
     if any(abs(hills.bounds[key] - seen.bounds[key]) > 2 for key in seen.bounds):
         return False
     cells = [(terrain["x0"] + column * terrain["cell_m"], terrain["z0"] + row * terrain["cell_m"])
              for row, line in enumerate(terrain["rows"]) for column in range(len(line))]
     steep = [cell for cell in cells if hills.slope(*cell) > relief.STEEP]
-    return len(steep) < 10 or sum(seen.blocked(*cell) for cell in steep) >= 0.7 * len(steep)
+    if len(steep) < 10:
+        return None
+    return sum(seen.blocked(*cell) for cell in steep) >= 0.7 * len(steep)
 
 
 def import_battle(name: str, start: Path, map_name: str | None, results: Path) -> tuple[Path, str]:
-    """``scenario import``: save the start of an episode, or of a watched battle, as ``name``."""
+    """``scenario import``: save the start of an episode, or of a watched battle, as ``name``. An
+    episode's manifest names its map; a watched start's map is the owner's word, held against the
+    ground the game reported and kept for the map only when that ground confirms it."""
     files = GameFiles()
     catalogue = lobby.load(files)
     if start.is_dir():
@@ -456,18 +516,34 @@ def import_battle(name: str, start: Path, map_name: str | None, results: Path) -
     else:
         observation, key = json.loads(start.read_text()), None
     if map_name:
-        key = find_map(map_name, catalogue)
+        wanted = find_map(map_name, catalogue)
+        if key and wanted != key:
+            raise ValueError(f"this episode was played on {map_title(catalogue, key)},"
+                             f" not {map_title(catalogue, wanted)}")
+        confirmed, key = bool(key), wanted
+    else:
+        confirmed = True
     if not key:
         raise ValueError("name the battle's map with --map 'MAP NAME'")
+    scenario = from_battle(observation, key, catalogue)
     terrain = lobby.usable(observation.get("terrain") or {})
     ground = found_ground(files, catalogue["maps"][key], terrain)
-    if terrain and not same_ground(ground.hills, terrain):
-        raise ValueError(f"the battle's ground does not look like {catalogue['maps'][key]['name']}")
-    scenario = from_battle(observation, key, catalogue)
+    same = same_ground(ground.hills, terrain) if terrain else None
+    if same is False:
+        raise ValueError(f"the battle's ground does not look like {map_title(catalogue, key)}")
+    found = problems(scenario, catalogue, ground)
+    if any(row["level"] == "error" for row in found):
+        raise ValueError(f"nothing saved\n{describe(name, found)}")
     path = save(name, scenario, results)
-    if terrain:
+    if terrain and (confirmed or same):
         lobby.remember(key, terrain, str(start))
-    return path, describe(name, problems(scenario, catalogue, ground))
+        return path, describe(name, found)
+    return path, (describe(name, found) + f"\nThe recording cannot confirm that the map was "
+                  f"{map_title(catalogue, key)}. Look at it in the editor.")
+
+
+def map_title(catalogue: dict, key: str) -> str:
+    return catalogue["maps"].get(key, {}).get("name", key)
 
 
 def describe(name: str, found: list[dict]) -> str:

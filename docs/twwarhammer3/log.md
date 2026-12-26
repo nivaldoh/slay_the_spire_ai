@@ -41,7 +41,14 @@ a median 1.7 m and at most 8.9 m from the declared place, 2.8 degrees at most fr
 facing, and a median 1.2 m (at most 18.6 m) from the declared width. On the seven maps with a
 recorded battle the drawn field edge agrees within 2 m, and all 452 cells called steep are ones
 the game reported blocked. `scenario check` over the 64 declared battles that are not retired gives no
-error and two warnings, both about `emp-support-timing-v1` standing on blocked ground.
+error and three warnings: two units of `emp-support-timing-v1` stand on blocked ground, and
+`coord-siege` does not say which rams and towers the attacker brings, so the lobby keeps the last
+siege's.
+
+An independent review found 17 problems, all reproduced and all fixed here. The worst: the editor
+could save a new battle under the name of a retired one that has results (36 such names), Enter in
+the save dialog threw the battle away, and an import under a wrong map name kept that ground for the
+map. 15 of the 38 offline tests fail on the reviewed version.
 
 The battle Lua changed in one condition: a session with `read_start` also reads the deployment,
 once. No game ran, so a battle played from the editor, `--watch` and that Lua change are

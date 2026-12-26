@@ -42,26 +42,26 @@
     </footer>
 
     <dialog id="maps">
-      <form method="dialog">
+      <div>
         <h2>Choose a map</h2>
         <div class="filters">
           <input id="map-search" type="search" placeholder="Search by name" />
           <select id="map-type" aria-label="Battle type"></select>
-          <button value="cancel">Close</button>
+          <button type="button" class="shut">Close</button>
         </div>
-      </form>
+      </div>
       <div id="map-list" class="photos"></div>
     </dialog>
 
     <dialog id="battles">
-      <form method="dialog">
+      <div>
         <h2>Open a battle</h2>
         <div class="filters">
           <input id="battle-search" type="search" placeholder="Search by name or text" />
           <label><input id="battle-retired" type="checkbox" /> Retired battles too</label>
-          <button value="cancel">Close</button>
+          <button type="button" class="shut">Close</button>
         </div>
-      </form>
+      </div>
       <div id="battle-list" class="rows"></div>
     </dialog>
 

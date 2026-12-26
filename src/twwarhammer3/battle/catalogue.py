@@ -18,7 +18,6 @@ from twwarhammer3.engine.gamedata import CACHE, GameFiles
 VERSION = 3  # raise when the stored shape changes
 PRESET = "battle_preset_"  # the lobby's key for a battles_tables map
 CARD = "ui\\units\\icons\\{}.png"
-EXTENDED = "campaign_exclusives"
 GROUND = "recorded-ground.json"
 
 
@@ -26,10 +25,10 @@ def cache_dir() -> Path:
     return CACHE / (runtime.steam_build_id() or "unknown-build")
 
 
-def load(files: GameFiles | None = None, rebuild: bool = False) -> dict:
+def load(files: GameFiles | None = None) -> dict:
     """The catalogue of the installed build, built on first use (a few seconds)."""
     path = cache_dir() / f"catalogue-{VERSION}.json"
-    if path.is_file() and not rebuild:
+    if path.is_file():
         return json.loads(path.read_text())
     found = build(files or GameFiles())
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -110,7 +109,6 @@ def units(files: GameFiles, used: set, portraits: dict, name) -> dict:
             "cost": row["multiplayer_cost"], "men": row["num_men"], "caste": row["caste"],
             "group": parent.get(row["ui_unit_group_land"]), "class": body["class"],
             "card": picture(files, cards.get(row["unit"]), portraits.get(row["unit"])),
-            "renown": row["is_renown"],
             "mount": row["mount"], "engines": body["num_engines"], "ranks": body["rank_depth"],
             "range": reach(body), "speed": pace(body),
             "spacing": [round(spacing.get(f"close_formation_spacing_{axis}", 0), 2)
@@ -171,7 +169,7 @@ def maps(files: GameFiles, name) -> dict:
         "name": name("battles", "battles_localised_name", row["key"]).lstrip("– "),
         "type": row["type"],
         "specification": row["specification"], "catchment_name": row["catchment_name"],
-        "picture": row["screenshot_path"], "players": row["team_size_1"] + row["team_size_2"]}
+        "picture": row["screenshot_path"]}
         for row in files.table("battles_tables") if row["release"] and row["singleplayer"]}
 
 
@@ -183,13 +181,6 @@ def footprint(unit: dict, scale: float, width: float) -> float:
     if men < 8 or unit["engines"] or not across or not deep:
         return 12.0
     return max(math.ceil(men / max(1, int(width / across))) * deep, 3.0)
-
-
-def usual_width(unit: dict, scale: float) -> int:
-    """A starting width for a new unit: the game's own number of ranks, 10 to 60 m."""
-    across = unit["spacing"][0] or 1.5
-    men = max(1, round(unit["men"] * scale))
-    return round(min(max(men / max(unit["ranks"], 1) * across, 10), 60))
 
 
 def recorded(jobs: Path) -> dict:

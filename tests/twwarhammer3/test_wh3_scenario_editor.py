@@ -19,7 +19,7 @@ MAP = "battle_preset_field"
 def unit(name, cost, men=120, **more):
     return {"name": name, "cost": cost, "men": men, "caste": "melee_infantry", "group": "foot",
             "class": "inf_mel", "card": None, "engines": 0, "ranks": 4, "range": 0, "speed": 3.0,
-            "spacing": [1.5, 1.5], "mount": None, "renown": False, **more}
+            "spacing": [1.5, 1.5], "mount": None, **more}
 
 
 CATALOGUE = {
@@ -84,11 +84,28 @@ def test_a_sound_battle_has_no_problems_and_the_launch_checks_take_it():
     (lambda b: b.update(map="battle_preset_ford"), "The Ford is a river_crossing_battle map"),
     (lambda b: b.update(map="battle_preset_gone"), "no map battle_preset_gone"),
     (lambda b: b["deployment"]["friendly"].pop(), "launch checks refuse"),
+    # Slots 7 and 8 of a version 1 reserve are Swordsmen; this enemy has two units.
+    (lambda b: b.update(reserve={"version": 1, "slots": [7, 8]}), "this list no longer fits"),
+    (lambda b: b.update(communication={"version": 1, "arm": "structured"}),
+     "name 9 placed units and your army has 3"),
+    (lambda b: b.update(siege_equipment={"emp_battering_ram": 1}), "another race"),
 ])
 def test_what_the_lobby_would_refuse_is_an_error(edit, expected):
     scenario = battle()
     edit(scenario)
     assert any(level == "error" and expected in text for level, _, _, text in texts(scenario))
+
+
+def test_battle_types_say_what_they_need():
+    needy = battle(battle_type="domination")
+    assert any("without reinforcements" in text for *_, text in texts(needy))
+    for side in ("player", "enemy"):
+        needy[side]["reinforcements"] = ["swords"]
+    assert not any("without reinforcements" in text for *_, text in texts(needy))
+    siege = battle(battle_type="siege")
+    assert any("rams and towers the lobby held last" in text for *_, text in texts(siege))
+    siege["siege_equipment"] = {}
+    assert not any("rams" in text for *_, text in texts(siege))
 
 
 def test_places_are_checked_against_the_field_and_each_other():
@@ -177,18 +194,32 @@ def test_a_saved_battle_is_declared_as_written_and_kept_from_harm(scenarios, tmp
     authoring.save("my-battle", battle(attacker="enemy"), results, replace=True)
     assert setup.scenarios()["my-battle"]["attacker"] == "enemy"
     before = path.read_text()
-    results.write_text("scenario,outcome\nmy-battle,won\n")
+    # "retired-long-ago" is no longer declared anywhere, and its results still name it.
+    results.write_text("scenario,outcome\nmy-battle,won\nretired-long-ago,lost\n")
     for name, reason in (("my-battle", "recorded battles"), ("coord-one", "already in suite.json"),
-                         ("../escape", "lower-case")):
+                         ("retired-long-ago", "recorded battles"), ("../escape", "lower-case")):
         with pytest.raises(ValueError, match=reason):
             authoring.save(name, battle(), results, replace=True)
     assert path.read_text() == before
 
 
+@pytest.mark.parametrize("state", [{"status": "held_out", "split": "held_out"},
+                                   {"split": "held_out"}, {"scenario_version": 2}])
+def test_an_entry_the_owner_has_moved_on_is_not_overwritten(scenarios, tmp_path, state):
+    results = tmp_path / "results.csv"
+    path = authoring.save("my-battle", battle(), results)
+    entries = json.loads(path.read_text())
+    entries["my-battle"].update(state)
+    path.write_text(json.dumps(entries))
+    with pytest.raises(ValueError, match="no longer an open candidate"):
+        authoring.save("my-battle", battle(), results, replace=True)
+    assert json.loads(path.read_text()) == entries
+
+
 def test_a_copy_of_a_suite_battle_leaves_the_suite():
     entry = {**battle(), "name": "coord-one", "status": "current", "split": "held_out",
              "scenario_version": "4", "benchmark": "suite-v1", "scoring": "contact",
-             "calibration_change": "why", "reserve": {"version": 1}}
+             "calibration_change": "why", "protected": ["swords"], "reserve": {"version": 1}}
     del entry["behaviour_defaults"]
     assert authoring.copied(entry) == {**battle(), "reserve": {"version": 1}}
 
@@ -228,6 +259,86 @@ def test_a_start_without_every_units_place_is_refused():
         authoring.from_battle(frame, MAP, CATALOGUE)
 
 
+def test_an_army_dearer_than_the_usual_funds_brings_its_own():
+    frame = observation()
+    many = [place("boyz", 40 * index, 100, 180) for index in range(45)]  # 45 at 450
+    frame["setup"]["deployment_reading"]["enemy"] = many
+    assert authoring.from_battle(frame, MAP, CATALOGUE)["expect"]["funds_amount"] == 20500
+
+
+EDGE = {"min_x": -208, "max_x": 208, "min_z": -208, "max_z": 208}
+
+
+class Slopes:
+    """Hills whose steep cells are the 13 of the northernmost row."""
+
+    bounds, sure = EDGE, True
+
+    def slope(self, x, z):
+        return 1 if z > 180 else 0
+
+
+def field(north):
+    return {"x0": -192, "z0": -192, "cell_m": 32, "bounds": EDGE,
+            "rows": ["." * 13] * 12 + [north * 13]}
+
+
+@pytest.fixture
+def importing(scenarios, tmp_path, monkeypatch):
+    """``scenario import`` over made-up data: call it with a frame, get the message."""
+    monkeypatch.setattr(authoring, "GameFiles", lambda: None)
+    monkeypatch.setattr(authoring.lobby, "load", lambda files=None: CATALOGUE)
+    monkeypatch.setattr(authoring.lobby, "CACHE", tmp_path / "cache")
+    monkeypatch.setattr(authoring.relief, "find", lambda files, chosen, edge: chosen)
+    monkeypatch.setattr(authoring.relief, "Relief", lambda files, place: Slopes())
+
+    def run(frame, map_name="Open Field", played_on=None):
+        start = tmp_path / "start-1.json"
+        start.write_text(json.dumps(frame))
+        if played_on:
+            start = tmp_path / "job/episode-0000"
+            start.mkdir(parents=True, exist_ok=True)
+            (start.parent / "manifest.json").write_text(
+                json.dumps({"scenario": {"map": played_on}}))
+            (start / "trace.jsonl").write_text(json.dumps({"observation": frame}) + "\n")
+        return authoring.import_battle("mine", start, map_name, tmp_path / "results.csv")[1]
+
+    run.kept = lambda: (json.loads((tmp_path / "cache" / authoring.lobby.GROUND).read_text())
+                        if (tmp_path / "cache").exists() else {})
+    return run
+
+
+def test_an_import_keeps_a_maps_ground_only_when_the_ground_confirms_the_map(importing):
+    assert importing({**observation(), "terrain": field("#")}).endswith("ready to try in the game")
+    assert importing.kept()[MAP]["rows"][-1] == "#" * 13
+
+
+def test_an_import_that_cannot_tell_the_map_says_so_and_keeps_no_ground(importing, monkeypatch):
+    monkeypatch.setattr(Slopes, "slope", lambda self, x, z: 0)  # a flat map: any could be it
+    assert "cannot confirm that the map was Open Field" in importing(
+        {**observation(), "terrain": field(".")})
+    assert importing.kept() == {}
+    # An episode's own manifest is enough.
+    setup.SCENARIOS_PATH.joinpath("custom.json").unlink()
+    assert "cannot confirm" not in importing({**observation(), "terrain": field(".")},
+                                             map_name=None, played_on=MAP)
+    assert MAP in importing.kept()
+
+
+@pytest.mark.parametrize("frame, options, reason", [
+    ({"terrain": field(".")}, {}, "does not look like Open Field"),
+    ({"mode": {"type": "land_ambush"}}, {}, "is a classic map and the battle was land_ambush"),
+    ({}, {"played_on": "battle_preset_ford"}, "played on The Ford, not Open Field"),
+    ({"armies": {"player": {"faction": "grimgor"}, "enemy": {"faction": "grimgor"}}}, {},
+     "nothing saved"),
+])
+def test_an_import_that_would_be_another_battle_saves_nothing(importing, scenarios, frame,
+                                                              options, reason):
+    with pytest.raises(ValueError, match=reason):
+        importing({**observation(), **frame}, **options)
+    assert not list(scenarios.iterdir()) and importing.kept() == {}
+
+
 def test_a_map_is_found_by_part_of_its_name_only_when_one_fits():
     assert authoring.find_map("open", CATALOGUE) == MAP
     for wanted in ("e", "castle"):
@@ -248,6 +359,9 @@ def test_a_watched_battle_keeps_one_start_and_the_mod_stays_an_observer(tmp_path
     paths = [play.save_start(box, tmp_path, saved) for _ in range(5)]
     assert paths == [None, None, tmp_path / "start-1.json", None, tmp_path / "start-2.json"]
     assert json.loads((tmp_path / "start-1.json").read_text()) == observation()
+    # A second session in the same folder adds to it.
+    box.read_observation = observation
+    assert play.save_start(box, tmp_path, set()) == tmp_path / "start-3.json"
 
 
 @pytest.fixture

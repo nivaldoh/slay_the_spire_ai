@@ -47,6 +47,8 @@ class Editor:
                 "maps": maps, "engine_types": setup.ENGINE_TYPES, "timers": list(setup.TIMERS),
                 "scales": list(setup.UNIT_SCALES), "difficulties": authoring.DIFFICULTIES,
                 "expect": authoring.EXPECT, "limit": authoring.LOBBY_LIMIT,
+                "siege": {race: authoring.siege_race(race) for race in self.catalogue["races"]},
+                "siege_caps": setup.SIEGE_EQUIPMENT_CAPS,
                 "scenarios": self.scenarios()}
 
     def scenarios(self) -> list[dict]:
@@ -57,7 +59,8 @@ class Editor:
         rows = []
         for name, entry in setup.scenarios().items():
             if entry.get("expect") and isinstance(entry.get("enemy"), dict):
-                editable = name in own and not authoring.played(name, self.results)
+                editable = (name in own and authoring.open_to_change(own[name])
+                            and not authoring.played(name, self.results))
                 rows.append({"name": name, "family": entry.get("family"),
                              "status": entry.get("status"), "map": entry.get("map"),
                              "brief": entry.get("tests") or entry.get("brief"),
