@@ -368,6 +368,52 @@ button.inline {
 }
 .map .hit {
   fill: transparent;
+  stroke: none;
+}
+/* A unit's marker: the battle editor's sign in a frame, filled while it fights in melee. */
+.marker {
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+.marker .frame {
+  fill: var(--map);
+}
+.marker .sign {
+  fill: none;
+  stroke-width: 1.4;
+}
+.marker .sign.solid {
+  fill: currentColor;
+  stroke: none;
+}
+.marker.fighting .frame {
+  fill: currentColor;
+}
+.marker.fighting .sign {
+  stroke: var(--map);
+}
+.marker.fighting .sign.solid {
+  fill: var(--map);
+  stroke: none;
+}
+.marker.hollow .frame {
+  fill: none;
+}
+.marker.hollow .frame,
+.marker.broken .frame {
+  stroke-dasharray: 3 2.5;
+}
+.front.broken {
+  opacity: 0.45;
+}
+.front.hollow {
+  fill: none;
+  stroke-width: 1.2;
+}
+.front {
+  stroke-width: 3;
+  stroke-linejoin: round;
 }
 .map .label,
 .map .tiny {
@@ -389,7 +435,7 @@ button.inline {
 #map-lag-layer .unit {
   opacity: 1;
 }
-#map-lag-layer [stroke-dasharray] {
+#map-lag-layer .frame {
   stroke-dasharray: none;
   stroke-width: 2;
 }
@@ -452,11 +498,6 @@ button.inline {
   max-width: calc(100% - 20px);
   padding: 4px 4px 4px 8px;
 }
-.map-selection .glyph {
-  width: 18px;
-  height: 18px;
-  flex: none;
-}
 .map-selection .role {
   color: var(--stage-muted);
 }
@@ -472,8 +513,8 @@ button.inline {
   color: var(--stage-ink-2);
 }
 .map-legend svg {
-  width: 14px;
-  height: 14px;
+  width: 20px;
+  height: 16px;
 }
 .map-legend span + svg {
   margin-left: 6px;
@@ -485,11 +526,11 @@ button.inline {
   gap: 8px 14px;
   margin-left: auto;
 }
-.lag-toggle {
+.view-toggle {
   font-size: var(--t-s);
   font-weight: 600;
 }
-.viewer .lag-toggle[aria-pressed="true"] {
+.viewer .view-toggle[aria-pressed="true"] {
   background: var(--stage-ink);
   border-color: var(--stage-ink);
   color: var(--stage);
@@ -610,11 +651,25 @@ button.inline {
   gap: 6px;
 }
 .map-key svg {
+  flex: none;
   width: 16px;
   height: 16px;
 }
-.map-key svg[viewBox="0 0 24 16"] {
+.map-key svg[viewBox="0 0 24 16"],
+.map-key svg[viewBox="-18 -14 36 28"] {
   width: 24px;
+}
+.map-key .sign-key {
+  flex-wrap: wrap;
+  color: var(--stage-ink-2);
+}
+.key-friendly.key-fighting {
+  fill: var(--friendly);
+}
+.key-front {
+  fill: var(--friendly);
+  stroke: var(--friendly);
+  stroke-width: 3;
 }
 .key-friendly {
   fill: var(--map);
@@ -949,9 +1004,8 @@ blockquote {
   gap: 10px;
 }
 .unit-card header .glyph {
-  width: 26px;
-  height: 26px;
-  flex: none;
+  width: 36px;
+  height: 28px;
 }
 .unit-card header div {
   flex: 1;
@@ -989,8 +1043,8 @@ blockquote {
   color: var(--stage-ink);
 }
 .glyph {
-  width: 16px;
-  height: 16px;
+  width: 24px;
+  height: 18px;
   flex: none;
 }
 .friendly .glyph {
@@ -1796,6 +1850,9 @@ sup {
 @media (max-width: 760px) {
   :root {
     --gutter: 16px;
+  }
+  .map-legend {
+    flex-basis: 100%;
   }
   body {
     font-size: 14.5px;

@@ -228,7 +228,9 @@ def test_roster_names_numbers_describes_and_reads_base_stats(tmp_path):
     friendly = [{"id": "f10", "type": "wh_main_brt_cav_grail_knights", "class": "cavalry"},
                 {"id": "f2", **knights}, {"id": "f1", **knights},
                 {"id": "f3", "type": "wh_main_brt_cha_lord_4", "class": "lord"},
-                {"id": "f4", "type": "wh3_main_kho_inf_chaos_warriors_0", "class": "infantry"}]
+                {"id": "f4", "type": "wh3_main_kho_inf_chaos_warriors_0", "class": "infantry"},
+                {"id": "f11", "type": "wh_main_chs_mon_trolls", "class": "infantry"},
+                {"id": "f12", "type": "wh_main_emp_cav_luminark", "class": "missile_chariot"}]
     (episode / "trace.jsonl").write_text(json.dumps({"kind": "observation", "observation": {
         "seq": 0, "time_ms": 0, "friendly": friendly, "enemy": [
             {"id": "e1", **knights}, {"id": "e3", "type": "wh_main_emp_inf_handgunners"},
@@ -247,6 +249,8 @@ def test_roster_names_numbers_describes_and_reads_base_stats(tmp_path):
         ("f3", "Lord", "Lord", "Mounted lord", "general"),  # notes win over unit_names.json
         ("f4", "Chaos Warriors", "CW", "Infantry", "infantry"),  # type key, asset number gone
         ("f10", "Grail Knights", "GK", "Cavalry", "cavalry"),
+        ("f11", "Trolls", "T", "Monsters or beasts", "monster"),  # recorded as infantry
+        ("f12", "Luminark", "Lum", "Missile chariot", "chariot"),
         ("e1", "enemy Knights of the Realm", "KR", "Lance cavalry", "cavalry"),
         # bench-g1 without notes labelled both "H1": shared initials take three letters
         ("e2", "Halberdiers 1", "Hal1", "Unit", "unknown"),

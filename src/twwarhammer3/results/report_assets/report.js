@@ -1903,13 +1903,15 @@
   }
 
   const watchFeatured = (intoView = true) => {
-    if (featured)
+    if (featured) {
+      Viewer.setZoom(true);
       Viewer.watch(
         span(featured).from,
         featured.end_ms ?? null,
         payload.highlights.indexOf(featured),
         intoView,
       );
+    }
   };
   const suiteApi = {
     open: openRun,
@@ -1918,7 +1920,10 @@
   async function setup() {
     if (synthetic) $("demo-banner").hidden = false;
     $("watch-featured").addEventListener("click", () => watchFeatured());
-    $("watch-full").addEventListener("click", () => Viewer.watch(0));
+    $("watch-full").addEventListener("click", () => {
+      Viewer.setZoom(false);
+      Viewer.watch(0);
+    });
     $("run-select").addEventListener("change", (e) => openRun(e.target.value, false));
     $("open-settings").addEventListener("click", openSettings);
     $("close-settings").addEventListener("click", () => $("settings-dialog").close());
@@ -1981,8 +1986,7 @@
           if (!seen.isIntersecting) return;
           observer.disconnect();
           if (Viewer.time !== start || openKey !== scenario.featured) return;
-          // With Model's view on: outlines show where the model last saw each unit.
-          Viewer.setLag(true);
+          Viewer.setZoom(true);
           Viewer.watch(start, featured.end_ms ?? null, k, false);
         },
         { threshold: 0.25 },

@@ -400,7 +400,7 @@ effort is defined once, under Figure 1.
   naming the game mode, the enemy AI's difficulty and the scenario's challenge follows the
   replay. The page opens on Figure 1's scenario, so the replay and Figure 1 show the same
   battle. Unless the reader prefers less motion, the replay opens on the key moment and
-  plays it once, with Model's view on, when a quarter of the map is in view. The run card
+  plays it once, zoomed to the fight, when a quarter of the map is in view. The run card
   names the commander (its hue, model, then reasoning effort and prompt, or the scripted
   rule), the engine outcome with its duration, the commander's record here and the battle's
   score with its outcome ("score 92 in a lost battle") and measures; a curated pick adds
@@ -487,11 +487,28 @@ named by policy) and offers the report JSON and this replay JSON.
 Map and moment panel stack below 1080 px; at 390 px nothing scrolls sideways and the map
 starts within two screens, after the three-column index. The map draws the passability
 grid (north up) in a fixed frame where the fighting happened: the 5th to 95th percentile of
-every recorded position and the units' starting positions (those seen in the first 30 s),
-with a 50 m margin, so a unit straying far off does not shrink the rest; "Show the whole
-map" frames the terrain. It draws each unit's side, role glyph, facing, strength and state, with
-hollow last sightings of unseen enemies, 20 s trails and, faintly, the waypoints a unit
-was ordered to and has not yet come within 30 m of, drawn from where it is. Objectives are
+every recorded position of a unit neither fleeing nor destroyed and the units' starting
+positions (those seen in the first 30 s), with a 50 m margin, so a unit straying far off does
+not shrink the rest; "Show the whole map" frames the terrain. **Zoom to the fight** frames the
+units in melee now and over the next 15 s, with a playing note's units that still stand, at
+least 160 m across; it moves only when one of them leaves the frame or the frame is 1.8 times
+wider than needed. "Play key moment" and the opening playback turn it on, "Play full battle"
+turns it off.
+
+A unit's marker is the battle editor's sign for what it is (`battle/editor_assets/units.js`,
+built into the page), at one size at every zoom: in a box for the model's army, in a pointed
+frame for the enemy, dashed while it flees and filled while it fights in melee, with a strength
+bar. The sign comes from the unit's `glyph` in the notes or its recorded class; the map key
+names them all, and a unit with neither gets a round marker or a diamond. The marker stands
+behind the unit's recorded place, so the front stays clear. At that place a friendly unit has a
+line across its facing, as long in metres as the width it was last ordered to form, with a
+small pointer ahead. The ordered width is not the frontage the men take up (rests on JUDGEMENT?
+`battle/setup.py` Formation readback). No enemy width is recorded, so an enemy has the pointer
+alone. In a mirror battle the enemy's units are called "enemy Empire Knights 1".
+
+The map also draws hollow last sightings of unseen enemies, 20 s trails and, faintly, the
+waypoints a unit was ordered to and has not yet come within 30 m of, drawn from where it is.
+Objectives are
 small diamonds filled by their holder's colour (larger for victory points; name and holder
 in the tooltip). A unit that a reply ordered to use an ability or spell, accepted by the
 game, gets a magenta ring that fades over 5 s of battle time (static when paused), and its
@@ -504,15 +521,15 @@ On desktop the replay panel is wider than the text column (up to 1640 px) and th
 the window's height less 150 px (at most 980 px). The analyst note's title on the map is
 unboxed text. The controls row, under the map, holds Play (the one icon), the clock, Back
 and Next for decisions and events, the replay speed, then the legend naming the two armies
-("gpt-6-sol's army", "Game AI") and **Model's view**, which outlines every unit where it stood in the observation behind the latest reply
-that reached the game (for the asynchronous commander, the latest adopted plan's older
+("gpt-6-sol's army", "Game AI"), Zoom to the fight and **Model's view**, which outlines every
+unit where it stood in the observation behind the latest reply that reached the game (for the asynchronous commander, the latest adopted plan's older
 view), joined by a line to where the unit is now, with "Outlines: where units stood N s
-ago" under the controls; live markers recede meanwhile. It is on while the key moment autoplays, off otherwise until turned on. The
+ago" under the controls; live markers recede meanwhile. It is off until turned on. The
 timeline labels its rows (notes, replies, events) and its lowest band is the same view
 age, second by second, on a fixed 0–15 s scale with a dashed 5 s line. The waiting line
 ("Waiting 6.5 s for the model's next reply"; "Asking for..." at the moment of asking), plain
 text, counts how long ago the model was asked. Unit labels ("KR1") appear for every unit only when at
-most 12 markers are on the map; otherwise only for the selected and hovered units and a
+most 12 markers are in the frame; otherwise only for the selected and hovered units and a
 watched note's units. Labels that would overlap another are dropped, except the selected
 unit's; the roster and tooltips name every unit.
 
@@ -560,11 +577,14 @@ a worktree while one runs. Three maps:
   English localisation), `short` the map label (numbered for duplicates), `role` a few
   words, `about` one sentence on how the unit differs, `glyph` one of `general`,
   `cavalry`, `missile_cavalry`, `infantry`, `polearm_infantry`, `missile_infantry`,
-  `artillery`, `monster`, `unknown`. Every comparison in `about` must hold in the recorded
+  `artillery`, `monster`, `unknown`, or another sign's name in `units.js` (`general` is drawn
+  as the lord, both special kinds of infantry as infantry and missile). Every comparison in
+  `about` must hold in the recorded
   base stats (`setup.unit_base_stats` in `result.json`), and every attribute (bonus
   against large, armour-piercing damage, fear immunity, firing on the move) in the game's
   database (`scripts/wh3_db.py`, [integration.md](integration.md#packs-and-loading)).
-  Without an entry: the recorded name, initials as the label, role and glyph by class.
+  Without an entry: the recorded name, initials as the label, role and glyph by class (the
+  game records trolls, ogres and war beasts as infantry; a type key with `_mon_` corrects that).
 - **`runs`**, by `<job directory name>/<episode>`: `selected: true` features the run;
   `highlights` are its analyst notes:
 

@@ -1,6 +1,8 @@
 /* Unit shapes for battle maps: a symbol for what a unit is, and its true footprint.
    The symbols follow military map signs, which the eye reads faster than colours or letters:
-   a crossed box is infantry, one stroke cavalry, a disc artillery. An arrow in the box shoots. */
+   a crossed box is infantry, one stroke cavalry, a disc artillery. An arrow in the box shoots.
+  The battle report puts this file first in its script and draws its replay with the same signs. */
+"use strict";
 const UNIT_SIGNS = {
   infantry: "M-10-7 10 7M-10 7 10-7",
   missile: "M-10-7 10 7M-10 7 10-7M0 5V-5M-3-2 0-5 3-2",

@@ -12,7 +12,7 @@ from PIL import Image
 from wh3_fixtures import configured_job, embedded, make_job
 
 from twwarhammer3.battle import setup
-from twwarhammer3.results import report, report_html
+from twwarhammer3.results import replay, report, report_html
 
 
 @pytest.mark.parametrize("model,label", [("z-ai/glm-5.3", "GLM-5.3"),
@@ -231,6 +231,36 @@ def test_compact_timing_and_route_keep_only_what_the_page_draws():
                                       for frame in compacted["frames"]]}
     assert report_html.route(spaced) == {"track": [[0, 0, 0], [5, 7, 0]],
                                          "enemy": [{"at": [500, 0]}]}
+
+
+def test_an_ordered_width_travels_when_it_changes_and_no_enemy_gets_one(tmp_path):
+    """The map draws a friendly unit's front as long as its last ordered width; the 1 Hz recorder
+    has no widths and the bridge never reports an enemy's."""
+    own, enemy = {"id": "f1", "x": 0, "z": 0}, {"id": "e1", "x": 9, "z": 9}
+    rows = [{"kind": "observation", "observation": {
+        "battle": "b", "job": "j", "seq": seq, "time_ms": 1000 * seq,
+        "friendly": [{**own, **({"width": width} if width else {})}], "enemy": [enemy]}}
+        for seq, width in enumerate((34.44, 34.44, None, 20.0, 34.44), 1)]
+    episode = tmp_path / "episode-0000"
+    episode.mkdir()
+    (episode / "trace.jsonl").write_text("\n".join(map(json.dumps, rows)))
+    frames = report_html.compact(replay.build(episode, {"config": {}, "scenario": {}}))["frames"]
+    assert [frame["friendly"][0].get("width") for frame in frames] == [34.4, None, None, 20, 34.4]
+    assert not any("width" in frame["enemy"][0] for frame in frames)
+
+
+def test_every_unit_symbol_the_replay_names_is_one_the_battle_editor_draws(tmp_path):
+    units, replay_js = report_html.SCRIPTS[0].read_text(), report_html.SCRIPTS[1].read_text()
+    signs = set(re.findall(r"^  (\w+): \"M", units, re.M))
+    same = dict(re.findall(r"(\w+): \"(\w+)\"", re.search(r"SIGN_OF = {(.*?)}", replay_js)[1]))
+    notes = json.loads((report_html.ASSETS / "report_notes.json").read_text())["units"]
+    named = {glyph for _, glyph in replay.CLASS_ROLES.values()} | {
+        note["glyph"] for note in notes.values()}
+    assert {"infantry", "lord", "flyer"} <= signs
+    assert not {same.get(glyph, glyph) for glyph in named} - signs
+    # Drawn from the editor's own file, before the scripts that use it.
+    page = report_html.render(demo_report(tmp_path))
+    assert page.index("const UNIT_SIGNS") < page.index("const Viewer")
 
 
 def test_timer_missing_metrics_repeats_and_setup_only_interruption_are_preserved(tmp_path):

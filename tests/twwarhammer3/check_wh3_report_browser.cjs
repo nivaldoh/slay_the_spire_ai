@@ -386,6 +386,80 @@ async function main() {
     assert.ok((await text("#moment .unit-card")).includes(lord.role));
     await page.locator("#moment .unit-card button").click();
 
+    // Each own unit's front line is as long as its last recorded ordered width at the map's
+    // scale and lies across its recorded facing. No enemy width is recorded, so every enemy has
+    // the same short mark. A marker is filled exactly while its unit fights in melee.
+    async function checkMarkers(replay, ms) {
+      await seek(ms);
+      const index = replay.frames.findLastIndex((f) => f.time_ms <= ms),
+        frame = replay.frames[index];
+      const { metre, drawn } = await page.evaluate(() => {
+        const [bar, label] = document.querySelectorAll("#map-furniture > *");
+        return {
+          metre: bar.getBBox().width / parseFloat(label.textContent),
+          drawn: [...document.querySelectorAll("#map-layer .unit")].map((unit) => {
+            const front = unit.querySelector(".front"),
+              matrix = front && unit.transform.baseVal.consolidate().matrix,
+              turn = front && front.transform.baseVal.consolidate().matrix;
+            return {
+              id: unit.dataset.unit,
+              length: front && front.getBBox().width * matrix.a,
+              bearing: turn && (Math.atan2(turn.b, turn.a) * 180) / Math.PI,
+              filled: unit.querySelector(".marker").classList.contains("fighting"),
+            };
+          }),
+        };
+      });
+      const seen = new Map([...frame.friendly, ...frame.enemy].map((u) => [u.id, u]));
+      const lines = { friendly: 0, enemy: new Set() };
+      for (const mark of drawn) {
+        const u = seen.get(mark.id);
+        if (!u || mark.length == null) continue; // not in view now, or destroyed
+        const melee = (u.state || []).includes("melee") && u.men !== 0;
+        assert.equal(mark.filled, melee, `${u.id} is filled in melee`);
+        const off = (((mark.bearing - u.bearing) % 360) + 540) % 360;
+        assert.ok(Math.abs(off - 180) < 0.1, `${u.id} faces ${u.bearing}, drawn ${mark.bearing}`);
+        if (frame.enemy.includes(u)) lines.enemy.add(mark.length.toFixed(2));
+        else {
+          const width = replay.frames
+            .slice(0, index + 1)
+            .flatMap((f) => f.friendly.filter((v) => v.id === u.id && v.width != null))
+            .at(-1)?.width;
+          if (width * metre < 10) continue; // shorter than its own pointer
+          assert.ok(
+            Math.abs(mark.length / metre - width) < 0.3,
+            `${u.id} is ordered ${width} m wide, drawn ${mark.length / metre}`,
+          );
+          lines.friendly += 1;
+        }
+      }
+      assert.ok(lines.enemy.size <= 1, "every enemy mark has one length");
+      return { metre, lines: lines.friendly };
+    }
+    // "Zoom to the fight" is a closer frame that holds every unit in melee.
+    const melee = replay.frames.find((f) =>
+      f.friendly.some((u) => (u.state || []).includes("melee") && u.men !== 0),
+    );
+    if (melee) {
+      const far = await checkMarkers(replay, melee.time_ms + 5000);
+      await page.locator("#zoom-toggle").click();
+      assert.equal(await page.locator("#zoom-toggle").getAttribute("aria-pressed"), "true");
+      const near = await checkMarkers(replay, melee.time_ms + 5000);
+      assert.ok(near.metre > far.metre, `closer: ${near.metre} px per metre, was ${far.metre}`);
+      assert.ok(near.lines > 0, "ordered widths are drawn");
+      const outside = await page.evaluate(() => {
+        const { width, height } = document.getElementById("map").viewBox.baseVal;
+        return [...document.querySelectorAll("#map-layer .unit:has(.fighting)")].filter((unit) => {
+          const { e, f } = unit.transform.baseVal.consolidate().matrix;
+          return e < 0 || e > width || f < 0 || f > height;
+        }).length;
+      });
+      assert.equal(outside, 0, "every unit in melee is in the frame");
+      await page.locator("#viewer").scrollIntoViewIfNeeded();
+      await page.screenshot({ path: path.join(output, "fight.png") });
+      await page.locator("#zoom-toggle").click();
+    }
+
     // JUDGEMENT?: Route example — Codex, 2026-10-31: use the existing demo for this check.
     // Recorded coverage would need a pending waypoint; only command display is checked.
 
@@ -442,6 +516,8 @@ async function main() {
       const highlight = replay.highlights.find((h) => h.feature) || replay.highlights[0];
       await page.locator("#watch-featured").click();
       assert.match(await text("#play"), /Pause/);
+      if (melee)
+        assert.equal(await page.locator("#zoom-toggle").getAttribute("aria-pressed"), "true");
       await page.waitForTimeout(500);
       const at = await page.evaluate(() => Viewer.time);
       assert.ok(at >= highlight.time_ms - highlight.lead_in_s * 1000);
@@ -460,6 +536,16 @@ async function main() {
         assert.match(await text("#map-caption"), new RegExp(`^Note ${marked + 1}: `));
       }
       assert.equal(await count("#highlights .chapter"), replay.highlights.length);
+      if (melee) await page.locator("#zoom-toggle").click();
+      // The key moment plays by itself in view: the closer frame, without the model's view.
+      const playing = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+      await playing.goto(pathToFileURL(`${stem}.html`).href);
+      await playing.locator("#map-wrap").scrollIntoViewIfNeeded();
+      await playing.locator("#play", { hasText: "Pause" }).waitFor();
+      const pressed = (id) => playing.locator(id).getAttribute("aria-pressed");
+      assert.equal(await pressed("#zoom-toggle"), String(Boolean(melee)));
+      assert.equal(await pressed("#lag-toggle"), "false");
+      await playing.close();
     }
     // The model's view: outlines of the observation behind the model's current work.
     await seek(second.applied_ms + 500);
@@ -613,6 +699,7 @@ async function main() {
       assert.ok(box <= 390, "the index wraps on a phone");
     const map = await page.locator("#map").boundingBox();
     assert.ok(map.y < 2 * 844, "the map starts within two phone screens");
+    if (melee) await checkMarkers(replay, melee.time_ms + 5000); // smaller marks, same metres
     await page.screenshot({ path: path.join(output, "phone.png"), fullPage: true });
 
     // The copied HTML is self-contained; every scenario has its own measures and replay.

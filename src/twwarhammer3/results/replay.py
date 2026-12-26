@@ -17,10 +17,10 @@ from twwarhammer3.protocol import SIEGE_ORDER_TYPES
 from twwarhammer3.scope import RECORDER_VERSION
 
 SCHEMA = 1
-UNIT_FIELDS = ("id", "type", "name", "class", "commander", "x", "z", "bearing", "men", "men0",
-               "hp", "morale", "state", "target", "destination", "abilities", "ammo", "ammo0",
-               "range", "dest", "command_queue", "navigation", "attack_mode", "flying", "error",
-               "on_wall", "can_climb", "can_siege")
+UNIT_FIELDS = ("id", "type", "name", "class", "commander", "x", "z", "bearing", "width", "men",
+               "men0", "hp", "morale", "state", "target", "destination", "abilities", "ammo",
+               "ammo0", "range", "dest", "command_queue", "navigation", "attack_mode", "flying",
+               "error", "on_wall", "can_climb", "can_siege")
 FRAME_FIELDS = ("time_ms", "seq", "phase", "magic", "army", "mode", "remaining_ms", "result")
 # Role and map glyph by recorded class, for unit types the notes do not describe.
 CLASS_ROLES = {"lord": ("Lord or hero", "general"), "hero": ("Lord or hero", "general"),
@@ -28,7 +28,10 @@ CLASS_ROLES = {"lord": ("Lord or hero", "general"), "hero": ("Lord or hero", "ge
                "missile_cavalry": ("Missile cavalry", "missile_cavalry"),
                "infantry": ("Infantry", "infantry"),
                "missile": ("Missile infantry", "missile_infantry"),
-               "artillery": ("Artillery", "artillery"), "monster": ("Monster", "monster")}
+               "artillery": ("Artillery", "artillery"), "monster": ("Monster", "monster"),
+               "chariot": ("Chariot", "chariot"),
+               "missile_chariot": ("Missile chariot", "chariot"),
+               "flying": ("Flying unit", "flyer")}
 STATS = {"speed": "scalar_speed", "armour": "stat_armour", "melee_attack": "stat_melee_attack",
          "melee_defence": "stat_melee_defence", "weapon_damage": "stat_weapon_damage",
          "charge_bonus": "stat_charge_bonus", "morale": "stat_morale", "ammo": "stat_ammo",
@@ -118,6 +121,10 @@ def identify(roster: list[dict], units: dict, stats: dict) -> None:
     for entry in roster:
         note = units.get(entry.get("type")) or {}
         role, glyph = CLASS_ROLES.get(entry.get("class"), ("Unit", "unknown"))
+        # The game records trolls, ogres and war beasts as infantry; their type key says more.
+        if entry.get("class") in ("infantry", "missile", "spcl") and "_mon_" in (
+                entry.get("type") or ""):
+            role, glyph = "Monsters or beasts", "monster"
         if note.get("name"):
             entry.update(name=note["name"], name_source="report_notes.json")
         recorded = stats.get(entry.get("type"))

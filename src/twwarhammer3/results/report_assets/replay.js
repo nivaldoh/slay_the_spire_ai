@@ -1,5 +1,5 @@
-"use strict";
-// The exporter concatenates replay.js and report.js into one script; report.js uses these helpers.
+// The report's script is units.js (the battle editor's unit signs), this file, suite.js and
+// report.js in one; the later two use these helpers.
 const el = (tag, text, className) => {
   const node = document.createElement(tag);
   if (text != null) node.textContent = text;
@@ -46,17 +46,6 @@ function markedAt(moments, t) {
   });
   return found;
 }
-const GLYPHS = [
-  "general",
-  "cavalry",
-  "missile_cavalry",
-  "infantry",
-  "polearm_infantry",
-  "missile_infantry",
-  "artillery",
-  "monster",
-];
-const glyphKey = (key) => (GLYPHS.includes(key) ? key : "unknown");
 // The two armies' colours: they mean the armies everywhere and nothing else.
 const TEAM = { friendly: "#56b4e9", enemy: "#e69f00" };
 // One scale wherever a view's age is drawn (the replay strip, the real-time rows).
@@ -106,9 +95,31 @@ function keyValues(rows) {
     if (value != null && value !== "") list.append(el("dt", key), el("dd", String(value)));
   return list;
 }
-function glyph(key, className = "glyph") {
-  const node = svg("svg", { viewBox: "0 0 24 24", class: className, "aria-hidden": "true" });
-  node.append(svg("use", { href: `#glyph-${glyphKey(key)}` }));
+// A unit's marker: the battle editor's sign for what it is (units.js), in a box for the model's
+// army and a pointed frame for the enemy. The kind comes from the notes' glyph or the recorded
+// class; where neither says, a round marker or a diamond.
+const SIGN_OF = { general: "lord", polearm_infantry: "infantry", missile_infantry: "missile" };
+const SIGN_FRAMES = { friendly: "M-13-9H13V9H-13Z", enemy: "M-17 0-12-9H12L17 0 12 9H-12Z" };
+const PLAIN_FRAMES = {
+  friendly: "M0-11.5a11.5 11.5 0 1 0 .01 0Z",
+  enemy: "M0-13.5 13.5 0 0 13.5-13.5 0Z",
+};
+function marker(entry, side, colour) {
+  const named = entry.class === "hero" ? "hero" : (SIGN_OF[entry.glyph] ?? entry.glyph),
+    kind = named in UNIT_SIGNS ? named : null;
+  const node = svg("g", { class: "marker", ...(colour && { stroke: colour, color: colour }) });
+  node.append(
+    svg("path", { d: (kind ? SIGN_FRAMES : PLAIN_FRAMES)[side], class: "frame" }),
+    svg("path", {
+      d: kind ? UNIT_SIGNS[kind] : "M0-4a4 4 0 1 0 .01 0Z",
+      class: !kind || FILLED_SIGNS.has(kind) ? "sign solid" : "sign",
+    }),
+  );
+  return node;
+}
+function glyph(entry) {
+  const node = svg("svg", { viewBox: "-18 -14 36 28", class: "glyph", "aria-hidden": "true" });
+  node.append(marker(entry, entry.side));
   return node;
 }
 function saveJSON(value, name) {
@@ -130,7 +141,8 @@ const Viewer = (() => {
   const REJECTED = "#ff7b72";
   const ABILITY = "#ff6fd8"; // an ability or spell ordered: no army or model uses this hue
   const ABILITY_MS = 5000; // how long its ring stays, fading
-  const FEW_UNITS = 12; // up to this many markers every unit keeps its label
+  const FEW_UNITS = 12; // up to this many markers in the frame every unit keeps its label
+  const FIGHT_MS = 15000; // the closer frame holds the fighting from now to this much later
   const TRAIL_MS = 20000; // observed movement shown behind each unit
   // JUDGEMENT?: Recent routes — 20 s in 57a074b (Claude co-author, 2026-10-15).
   // Chooser/owner direction is unconfirmed; other windows change which faint routes appear.
@@ -171,7 +183,9 @@ const Viewer = (() => {
     proj = null,
     strip = { w: 0, marks: [] },
     keys = {},
-    framed = null,
+    framed = null, // what the projection frames: a pinned decision, the fight's box or null
+    close = false, // "Zoom to the fight" is on
+    fight = null,
     extent = null,
     watching = null,
     mapWidth = 0;
@@ -189,6 +203,8 @@ const Viewer = (() => {
   const sideOf = (id) =>
     roster.get(id)?.side || (String(id).startsWith("e") ? "enemy" : "friendly");
   const has = (u, state) => (u?.state || []).includes(state);
+  const fleeing = (u) => has(u, "routing") || has(u, "shattered");
+  const standing = (u) => placed(u) && u.men !== 0 && !fleeing(u);
   // Index of the last item whose key is at or before t, or -1.
   function lastAtOrBefore(list, t, key = (item) => item) {
     let lo = 0,
@@ -229,17 +245,23 @@ const Viewer = (() => {
     pinned = null;
     keys = {};
     extent = null;
+    fight = null;
     roster = new Map(r.roster.map((entry) => [entry.id, entry]));
     times = r.frames.map((frame) => frame.time_ms);
     gapMs = 1.5 * (r.sample_interval_ms || 1000);
     tracks = new Map();
+    // Only the controller's observations hold the ordered width: keep the last one read.
+    const widths = new Map();
     for (const frame of r.frames)
       for (const side of ["friendly", "enemy"])
         for (const u of frame[side]) {
+          if (u.width != null) widths.set(u.id, u.width);
+          else if (widths.has(u.id)) u.width = widths.get(u.id);
           if (!placed(u)) continue;
           if (!tracks.has(u.id)) tracks.set(u.id, []);
           const track = tracks.get(u.id);
-          if (track.at(-1)?.t !== frame.time_ms) track.push({ t: frame.time_ms, x: u.x, z: u.z });
+          if (track.at(-1)?.t !== frame.time_ms)
+            track.push({ t: frame.time_ms, x: u.x, z: u.z, up: standing(u) });
         }
     orderLog = new Map();
     r.decisions.forEach((d, i) => {
@@ -260,6 +282,7 @@ const Viewer = (() => {
     $("whole").disabled = !r.terrain;
     $("map-synthetic").hidden = !run.synthetic;
     $("lag-toggle").disabled = !r.decisions.some((d) => d.basis_frame != null);
+    $("zoom-toggle").disabled = !r.frames.some((f) => f.friendly.some((u) => has(u, "melee")));
     $("map-empty").hidden = true;
     $("map-note").textContent = r.recorder_version
       ? ""
@@ -301,7 +324,7 @@ const Viewer = (() => {
 
   function setControls(enabled) {
     for (const node of document.querySelectorAll(
-      ".controls button, #speed, #scrubber, #whole, #lag-toggle",
+      ".controls button, #speed, #scrubber, #whole, #zoom-toggle, #lag-toggle",
     ))
       node.disabled = !enabled;
   }
@@ -322,14 +345,14 @@ const Viewer = (() => {
     return box;
   }
   // Fixed framing per replay, where the fighting happened: the 5th to 95th percentile of every
-  // recorded position over the battle (a unit that strays far off does not shrink the rest),
-  // and where the units seen in the first 30 s started, with a margin. No camera moves; "Show the whole map" frames
-  // the terrain instead.
+  // recorded position of a unit not destroyed or fleeing (one that strays far off does not
+  // shrink the rest), and where the units seen in the first 30 s started, with a margin. "Show
+  // the whole map" frames the terrain instead; "Zoom to the fight" is fightBox's closer frame.
   function bounds() {
     const terrain = r.terrain?.bounds;
     if ($("whole").checked && terrain)
       return [terrain.min_x, terrain.min_z, terrain.max_x, terrain.max_z];
-    const all = [...tracks.values()].flat(),
+    const all = [...tracks.values()].flat().filter((p) => p.up),
       xs = all.map((p) => p.x).sort((a, b) => a - b),
       zs = all.map((p) => p.z).sort((a, b) => a - b),
       at = (list, q) => list[Math.round((list.length - 1) * q)];
@@ -342,6 +365,28 @@ const Viewer = (() => {
       : [];
     extent ??= points.length ? around(points, 50, 220) : [-256, -256, 256, 256];
     return extent;
+  }
+
+  // The closer frame: the units in melee, with a watched note's units that still stand, from now
+  // to FIGHT_MS later. It holds still until one of them leaves it or it is far too wide.
+  function fightBox(fi) {
+    const fighting = (frame) =>
+      [...frame.friendly, ...frame.enemy].filter(
+        (u) =>
+          placed(u) &&
+          ((has(u, "melee") && u.men !== 0) ||
+            (watched() && watching.ids.has(u.id) && standing(u))),
+      );
+    const inside = (u) => u.x > fight[0] && u.x < fight[2] && u.z > fight[1] && u.z < fight[3];
+    const now = fighting(r.frames[fi]),
+      soon = [];
+    for (let i = fi; i < times.length && times[i] <= times[fi] + FIGHT_MS; i++)
+      soon.push(...fighting(r.frames[i]));
+    if (!soon.length) return fight;
+    const next = around(soon, 25, 160),
+      size = (box) => Math.max(box[2] - box[0], box[3] - box[1]);
+    if (!fight || !now.every(inside) || size(fight) > 1.8 * size(next)) fight = next;
+    return fight;
   }
 
   function layout() {
@@ -362,11 +407,11 @@ const Viewer = (() => {
     render();
   }
 
-  // The projection: the battle's fixed framing, or, while a decision is pinned for
-  // inspection, a closer frame around the units it involves.
-  function reframe() {
+  // The projection: the battle's fixed framing, the fight's, or, while a decision is pinned
+  // for inspection, a frame around the units it involves.
+  function reframe(to = pinned ?? (close ? fightBox(frameIndex()) : null)) {
     const { w, h } = proj,
-      b = pinned == null ? bounds() : inspectBounds(r.decisions[pinned]);
+      b = pinned == null ? (to ?? bounds()) : inspectBounds(r.decisions[pinned]);
     // The inspect caption wraps on narrow maps: its band grows to fit it.
     const top = pinned == null ? TOP_BAND : Math.max(TOP_BAND, $("map-caption").offsetHeight + 10);
     const bottom = BOTTOM_BAND;
@@ -386,7 +431,7 @@ const Viewer = (() => {
       x: (x) => w / 2 + (x - cx) * scale,
       y: (z) => middle - (z - cz) * scale,
     };
-    framed = pinned;
+    framed = to;
     drawGround();
     drawFurniture();
     keys.map = null;
@@ -617,11 +662,12 @@ const Viewer = (() => {
             opacity: 0.8,
           }),
         );
+      const [cx, cy] = markerAt(target, sideOf(step.target));
       g.append(
         svg("circle", {
-          cx: proj.x(target.x),
-          cy: proj.y(target.z),
-          r: 19,
+          cx,
+          cy,
+          r: 19 * proj.k,
           fill: "none",
           stroke: colour,
           "stroke-width": strong ? 2 : 1,
@@ -631,89 +677,90 @@ const Viewer = (() => {
     layer.append(g);
   }
 
+  // A unit's marker sits behind its front line, so that the edge it fights on stays clear (the
+  // battle editor does the same); its offset from the unit's recorded place, in marker units.
+  function behind(u, side) {
+    if (u.bearing == null || u.men === 0) return [0, 0];
+    const turn = (u.bearing * Math.PI) / 180,
+      [x, y] = [-Math.sin(turn), Math.cos(turn)],
+      away = 4 + (side === "friendly" ? 13 : 17) * Math.abs(x) + 9 * Math.abs(y);
+    return [x * away, y * away];
+  }
+  const inFrame = (u) =>
+    placed(u) &&
+    Math.abs(proj.x(u.x) - proj.w / 2) < proj.w / 2 &&
+    Math.abs(proj.y(u.z) - proj.h / 2) < proj.h / 2;
+  function markerAt(u, side) {
+    const [dx, dy] = behind(u, side);
+    return [proj.x(u.x) + dx * proj.k, proj.y(u.z) + dy * proj.k];
+  }
+
+  // The front is a line across the facing, through the recorded place and as long as the ordered
+  // width (not the frontage the men take up), with a pointer ahead. An enemy's width is not
+  // recorded, so it has the pointer alone.
+  function front(u, side, colour, hollow) {
+    const half = side === "friendly" && u.width ? (u.width * proj.scale) / proj.k / 2 : 0;
+    return svg("path", {
+      d: `${half ? `M${-half.toFixed(1)} 0H${half.toFixed(1)}` : ""}M-3.5-2 0-7 3.5-2Z`,
+      class: hollow ? "front hollow" : fleeing(u) ? "front broken" : "front",
+      stroke: colour,
+      fill: colour,
+      transform: `rotate(${u.bearing})`,
+    });
+  }
+
   function drawUnit(layer, u, side, { dim = false, ghost = false, seen = null, note = null } = {}) {
     if (!placed(u)) return;
     const entry = roster.get(u.id) || {},
       colour = hueOf(u.id, side);
     const down = u.men === 0,
-      fleeing = has(u, "routing") || has(u, "shattered"),
-      hollow = ghost || seen != null;
+      hollow = ghost || seen != null,
+      [dx, dy] = behind(u, side);
     const g = svg("g", {
       class: "unit",
       "data-unit": u.id,
       transform: `translate(${proj.x(u.x).toFixed(1)} ${proj.y(u.z).toFixed(1)}) scale(${proj.k})`,
       opacity: dim ? 0.25 : seen != null ? 0.6 : ghost ? 0.75 : down ? 0.45 : 1,
     });
-    g.append(svg("circle", { r: 18, class: "hit" }));
+    if (u.bearing != null && !down) g.append(front(u, side, colour, hollow));
+    const body = marker(entry, side, colour);
+    body.setAttribute("transform", `translate(${dx.toFixed(1)} ${dy.toFixed(1)})`);
+    if (hollow) body.classList.add("hollow");
+    else if (fleeing(u)) body.classList.add("broken");
+    // Filled while it fights in melee.
+    else if (has(u, "melee") && !down) body.classList.add("fighting");
+    body.prepend(svg("circle", { r: 18, class: "hit" }));
     if (u.id === selected && !ghost)
-      g.append(svg("circle", { r: 20, fill: "none", stroke: "#fff", "stroke-width": 2 }));
-    if (u.bearing != null && !down && !hollow)
-      g.append(
-        svg("path", {
-          d: "M0 -19L-4.5 -12.5H4.5Z",
-          fill: colour,
-          transform: `rotate(${u.bearing})`,
-        }),
-      );
-    const body =
-      side === "friendly"
-        ? svg("circle", { r: 11.5 })
-        : svg("path", { d: "M0 -13.5L13.5 0 0 13.5-13.5 0Z" });
-    body.setAttribute("fill", hollow ? "none" : MAP);
-    body.setAttribute("stroke", colour);
-    body.setAttribute("stroke-width", 2);
-    if (hollow || fleeing) body.setAttribute("stroke-dasharray", "3 2.5");
+      body.prepend(svg("circle", { r: 21, fill: "none", stroke: "#fff", "stroke-width": 2 }));
     g.append(body);
-    g.append(
-      svg("use", {
-        href: `#glyph-${glyphKey(entry.glyph)}`,
-        x: -8,
-        y: -8,
-        width: 16,
-        height: 16,
-        color: colour,
-      }),
-    );
     if (!hollow) {
+      // The strength bar, on the marker's side away from the front.
+      const y = dy < 0 ? -15 : 12;
       const share = u.men0 > 1 ? u.men / u.men0 : u.hp;
       if (Number.isFinite(share)) {
-        g.append(
-          svg("rect", { x: -11, y: 16, width: 22, height: 3, fill: "#ffffff", opacity: 0.18 }),
-        );
-        g.append(
-          svg("rect", {
-            x: -11,
-            y: 16,
-            width: 22 * Math.max(0, Math.min(1, share)),
-            height: 3,
-            fill: colour,
-          }),
+        const bar = { x: -13, y, height: 3, stroke: "none" };
+        body.append(
+          svg("rect", { ...bar, width: 26, fill: "#ffffff", opacity: 0.25 }),
+          svg("rect", { ...bar, width: 26 * Math.max(0, Math.min(1, share)), fill: colour }),
         );
       }
     }
     // An outline takes no label but keeps other labels off its marker; on a crowded map only the
     // selected, hovered or emphasised units are named.
     const named = !quiet || u.id === selected || u.id === hovered || focus?.has(u.id);
-    labels.push({
-      x: proj.x(u.x),
-      y: proj.y(u.z),
-      text:
-        ghost || !named
-          ? null
-          : `${side === "friendly" && unitOwner ? `${unitOwner(u.id).tag} · ` : ""}${entry.short || u.id}${seen != null ? `, seen ${clock(seen)}` : ""}`,
-      note: [fleeing && !down && "fleeing", note].filter(Boolean).join(" ") || null,
-      colour,
-      rank: u.id === selected ? 0 : dim || hollow ? 2 : 1,
-      opacity: g.getAttribute("opacity"),
-    });
-    if (has(u, "melee") && !down && !hollow) {
-      g.append(
-        svg("circle", { cx: -14, cy: -12, r: 7.5, fill: MAP, stroke: "#fff", "stroke-width": 1 }),
-      );
-      g.append(
-        svg("use", { href: "#glyph-melee", x: -19, y: -17, width: 10, height: 10, color: "#fff" }),
-      );
-    }
+    if (inFrame(u))
+      labels.push({
+        x: proj.x(u.x) + dx * proj.k,
+        y: proj.y(u.z) + dy * proj.k,
+        text:
+          ghost || !named
+            ? null
+            : `${side === "friendly" && unitOwner ? `${unitOwner(u.id).tag} · ` : ""}${entry.short || u.id}${seen != null ? `, seen ${clock(seen)}` : ""}`,
+        note: [fleeing(u) && !down && "fleeing", note].filter(Boolean).join(" ") || null,
+        colour,
+        rank: u.id === selected ? 0 : dim || hollow ? 2 : 1,
+        opacity: g.getAttribute("opacity"),
+      });
     if (down)
       g.append(svg("path", { d: "M-8 -8l16 16m0-16l-16 16", stroke: "#fff", "stroke-width": 2 }));
     g.append(svg("title", {}, `${capital(entry.display || u.id)}, ${entry.role || "unit"}`));
@@ -726,7 +773,7 @@ const Viewer = (() => {
     quiet = false,
     focus = null;
   function placeLabels(layer) {
-    const radius = 14 * proj.k,
+    const radius = 15 * proj.k,
       taken = labels.map((l) => [l.x - radius, l.y - radius, l.x + radius, l.y + radius]);
     const overlap = (a, b) =>
       Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) *
@@ -919,7 +966,7 @@ const Viewer = (() => {
     const unseen = r.roster.filter(
       (entry) => entry.side === "enemy" && !frame.enemy.some((u) => u.id === entry.id),
     ).length;
-    quiet = frame.friendly.length + frame.enemy.length + unseen > FEW_UNITS;
+    quiet = [...frame.friendly, ...frame.enemy].filter(inFrame).length + unseen > FEW_UNITS;
     drawTrails(layer, frame.time_ms, focus);
     // Routes issued in the last 20 s, faint; the selected unit's standing orders, strong.
     if (!selected)
@@ -967,9 +1014,10 @@ const Viewer = (() => {
     for (const ring of rings) {
       const u = unitIn(frame, ring.id);
       if (!placed(u)) continue;
+      const [cx, cy] = markerAt(u, sideOf(ring.id));
       const circle = svg("circle", {
-        cx: proj.x(u.x),
-        cy: proj.y(u.z),
+        cx,
+        cy,
         r: 23 * proj.k,
         class: "ability-ring",
         fill: "none",
@@ -1425,7 +1473,7 @@ const Viewer = (() => {
       const owner = unitOwner(id);
       title.append(el("p", `Controller: ${owner.tag} · ${owner.name}`, "unit-owner"));
     }
-    const icon = glyph(entry.glyph);
+    const icon = glyph(entry);
     if (unitHue) icon.style.color = hueOf(id, entry.side);
     head.append(
       icon,
@@ -1567,9 +1615,9 @@ const Viewer = (() => {
         names.append(title, el("small", first.role));
         if (group.length > 1) {
           const label = el("span", null, "group");
-          label.append(glyph(first.glyph), names);
+          label.append(glyph(first), names);
           item.append(label, ...group.map((entry) => chip(entry, "code-chip", entry.short)));
-        } else item.append(chip(first, "unit-chip", glyph(first.glyph), names));
+        } else item.append(chip(first, "unit-chip", glyph(first), names));
         list.append(item);
       }
       column.append(heading, list);
@@ -1641,7 +1689,7 @@ const Viewer = (() => {
         const text = el("span");
         text.append(el("strong", capital(entry.display)), el("span", `, ${entry.role}`, "role"));
         chip.append(
-          glyph(entry.glyph),
+          glyph(entry),
           text,
           button("Clear", () => select(null)),
         );
@@ -1656,7 +1704,8 @@ const Viewer = (() => {
     const fi = frameIndex(),
       now = momentAt(time);
     renderOverlays(fi, now); // first: the inspect framing depends on its caption's height
-    if (framed !== pinned) reframe();
+    const to = pinned ?? (close ? fightBox(fi) : null);
+    if (framed !== to) reframe(to);
     renderMap(fi, now);
     renderPanel(fi, now);
     updateRoster(fi);
@@ -1702,6 +1751,7 @@ const Viewer = (() => {
   // Every move of the time by hand (scrubber, timeline strip, buttons, keys, lists) ends a watch.
   function seek(t) {
     if (!r) return;
+    fight = null;
     time = Math.max(start, Math.min(end, t));
     until = null;
     pinned = null;
@@ -1756,6 +1806,14 @@ const Viewer = (() => {
     keys.map = null;
     render();
   }
+  function setZoom(on) {
+    close = Boolean(on) && !$("zoom-toggle").disabled;
+    fight = null;
+    if (close) $("whole").checked = false;
+    $("zoom-toggle").setAttribute("aria-pressed", String(close));
+    keys.map = null;
+    render();
+  }
   // Play from `from` at 4× and stop at `to` when given: the battle itself ran at 1×. Watching
   // analyst note k keeps its units bright and its caption shown; a key event dims nothing.
   function watch(from, to = null, k = null, intoView = true) {
@@ -1766,6 +1824,7 @@ const Viewer = (() => {
     time = Math.max(start, Math.min(end, from));
     const note = k != null ? r.highlights[k] : null;
     watching = note && { k, ids: new Set(note.units || []), from: time, to: span(note).to };
+    fight = null;
     keys.map = null;
     play();
     until = to;
@@ -1796,7 +1855,17 @@ const Viewer = (() => {
     $("speed").addEventListener("change", (e) => {
       speed = Number(e.target.value);
     });
-    $("whole").addEventListener("change", layout);
+    $("whole").addEventListener("change", () => {
+      setZoom(false);
+      layout();
+    });
+    // The key names every sign the shared file has.
+    for (const kind of Object.keys(UNIT_SIGNS)) {
+      const item = el("span");
+      item.append(glyph({ glyph: kind, side: "friendly" }), capital(kind.replace("_", " ")));
+      $("sign-key").append(item);
+    }
+    $("zoom-toggle").addEventListener("click", () => setZoom(!close));
     $("lag-toggle").addEventListener("click", () => setLag(!lag));
     $("scrubber").addEventListener("input", (e) => seek(Number(e.target.value) * 1000));
     $("map").addEventListener("click", (e) => {
@@ -1861,6 +1930,7 @@ const Viewer = (() => {
     reveal,
     watch,
     setLag,
+    setZoom,
     onTime: (listener) => listeners.push(listener),
     setUnitHue: (choose, describe = null) => {
       unitHue = choose;

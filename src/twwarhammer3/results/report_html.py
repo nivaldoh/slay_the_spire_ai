@@ -30,6 +30,9 @@ from twwarhammer3.policy_names import MODEL_POLICIES, policy_parts
 from twwarhammer3.results import replay
 
 ASSETS = Path(__file__).with_name("report_assets")
+# The page's one script. Its unit signs are the battle editor's own file.
+SCRIPTS = (ASSETS.parent.parent / "battle/editor_assets/units.js", ASSETS / "replay.js",
+           ASSETS / "suite.js", ASSETS / "report.js")
 NOTES_PATH = ASSETS / "report_notes.json"
 MAX_STILL_BYTES = 256 * 1024
 # JUDGEMENT?: Test setup — assistant, 2026-10-15 (flagged by Claude, 2026-10-28): changes to these
@@ -107,7 +110,8 @@ SCRIPTED = {**LOCAL_CONTROLS,
                 "Counter-battery", "scenario diagnostic: shoot enemy artillery before advancing")}
 # Unit and frame-mode fields the replay keeps (the page draws all but supplies and tickets);
 # the job directory keeps the rest.
-UNIT_KEEP = ("id", "x", "z", "bearing", "men", "men0", "hp", "state", "target", "ammo", "ammo0")
+UNIT_KEEP = ("id", "x", "z", "bearing", "width", "men", "men0", "hp", "state", "target", "ammo",
+             "ammo0")
 MODE_KEEP = ("role", "capture_points", "supplies", "tickets", "tickets_goal")
 # Of a reply's attempts: `request` and `output` repeat the prompt and the reply in full.
 ATTEMPT_KEEP = ("text", "error", "seconds", "usage", "usd", "actual_model",
@@ -581,12 +585,18 @@ def _round(value, digits=1):
 
 
 def compact(payload: dict) -> dict:
-    """The replay fields the page draws, with coordinates to 0.1 m. It works out itself how far
-    units moved (from a decision's two frames) and the notes before (the last decision's)."""
+    """The replay fields the page draws, with coordinates to 0.1 m. A unit's ordered width is kept
+    where it changes. The page works out itself how far units moved (from a decision's two frames)
+    and the notes before (the last decision's)."""
+    widths = {}
+
     def unit(u):
         kept = {key: u[key] for key in UNIT_KEEP if key in u}
         for key in ("x", "z"):
             kept[key] = _round(kept.get(key))
+        width = _round(kept.pop("width", None))
+        if width is not None and widths.get(u["id"]) != width:
+            kept["width"] = widths[u["id"]] = width
         if "hp" in kept:
             kept["hp"] = _round(kept["hp"], 3)
         return kept
@@ -748,8 +758,7 @@ def render(report: dict, notes: dict | None = None) -> str:
     for character, escaped in (("&", "\\u0026"), ("<", "\\u003c"), (">", "\\u003e"),
                                ("\u2028", "\\u2028"), ("\u2029", "\\u2029")):
         encoded = encoded.replace(character, escaped)
-    script = "\n".join((ASSETS / name).read_text() for name in ("replay.js", "suite.js",
-                                                                 "report.js"))
+    script = "\n".join(path.read_text() for path in SCRIPTS)
     digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
     replacements = {"@@STYLE@@": (ASSETS / "report.css").read_text(), "@@DATA@@": encoded,
                     "@@SCRIPT@@": script, "@@SCRIPT_HASH@@": digest}
