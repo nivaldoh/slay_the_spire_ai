@@ -20,7 +20,6 @@ from twwarhammer3.controllers.llm import MAX_OUTPUT_TOKENS
 
 ARTIFACT_TYPE = "wh3-graph-author"
 VERSION = f"{ARTIFACT_TYPE}-v4"
-LEGACY_VERSION = f"{ARTIFACT_TYPE}-v3"
 # JUDGEMENT: Author limits — Codex, 2026-11-01: one repair, latest 12 views/orders/acks
 # per member and 2000 characters per coordinator task. More history or attempts changes
 # what authors can learn and spend; this is a bounded baseline, not a learning study.
@@ -135,9 +134,8 @@ def load_artifact(directory, library=None):
     manifest = json.loads((directory / "manifest.json").read_text())
     data, digest = read_bytes(directory / "controller.json")
     candidate = json.loads(data)
-    version = manifest.get("version")
     if (manifest.get("artifact_type") != ARTIFACT_TYPE
-            or version not in (VERSION, LEGACY_VERSION)
+            or manifest.get("version") != VERSION
             or manifest.get("status") != "ready"
             or manifest.get("controller_sha256") != digest):
         raise ValueError("previous candidate is incomplete or changed")
@@ -151,15 +149,12 @@ def load_artifact(directory, library=None):
         (graph_goals.validate_graph if spec["type"] == "graph_llm" else graph.validate)(
             spec["graph"])
     initiation = manifest.get("initiation_check")
-    if version == VERSION:
-        names = manifest.get("initiators")
-        if (not isinstance(names, list) or any(not isinstance(n, str) for n in names)
-                or len(set(names)) != len(names) or "initiation_check" not in manifest
-                or bool(names) != (initiation is not None)
-                or (initiation is not None and initiation.get("initiators") != names)):
-            raise ValueError("candidate initiation requirement or proof is missing or changed")
-    elif "initiation_check" in manifest or "initiators" in manifest:
-        raise ValueError("legacy artifact cannot carry new initiation requirements")
+    names = manifest.get("initiators")
+    if (not isinstance(names, list) or any(not isinstance(n, str) for n in names)
+            or len(set(names)) != len(names) or "initiation_check" not in manifest
+            or bool(names) != (initiation is not None)
+            or (initiation is not None and initiation.get("initiators") != names)):
+        raise ValueError("candidate initiation requirement or proof is missing or changed")
     if initiation is not None and initiation.get("reports") != graph_initiation.reports(
             candidate, initiation):
         raise ValueError("candidate initiation proof differs from its graphs or starting views")

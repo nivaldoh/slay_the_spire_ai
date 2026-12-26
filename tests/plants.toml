@@ -2487,8 +2487,8 @@ source = "2026-11-02 GaP survivors (cleanup batch gap)"
 id = "graph-author-legacy-keeps-one-initiation-field"
 guards = "A legacy artifact carrying either initiation field is refused"
 file = "src/twwarhammer3/controllers/graph_author.py"
-old = 'elif "initiation_check" in manifest or "initiators" in manifest:'
-new = 'elif "initiation_check" in manifest and "initiators" in manifest:'
+old = 'or manifest.get("version") != VERSION'
+new = 'or manifest.get("version") not in (VERSION, f"{ARTIFACT_TYPE}-v3")'
 tests = ["tests/twwarhammer3/graph/test_wh3_graph_initiation.py"]
 source = "2026-11-02 GaP survivors (cleanup batch gap)"
 

@@ -107,13 +107,8 @@ def collect(plan_path: Path) -> dict:
         raise ValueError("not a benchmark plan")
     expected_profile = plan.get("scenario")
     if expected_profile is None and plan["benchmark"] == VERSION:
-        # Earlier initial plans named only the source. Read that frozen profile rather
-        # than silently judging an old attempt against today's changed settings. Those
-        # revisions all predate the 2026-11-15 split of that file into scenarios/.
-        source = subprocess.check_output([
-            "git", "show", f"{plan['source_revision']}:configs/twwarhammer3/scenarios.json"],
-            cwd=REPO_ROOT, text=True)
-        expected_profile = json.loads(source)[SCENARIO]
+        # Judging its attempts against today's settings would hide what changed.
+        raise ValueError("the plan froze no scenario; report it from an earlier revision")
     state = read_json(plan_path.with_name(plan_path.stem + "-state.json")) or {}
     executions = {str((REPO_ROOT / row["output"]).resolve()): row
                   for row in state.get("completed", [])}

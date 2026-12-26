@@ -90,6 +90,18 @@ def test_only_a_benchmark_plan_is_collected(tmp_path, monkeypatch, version):
         benchmark_plans.collect(path)
 
 
+def test_a_mirror_plan_that_froze_no_scenario_is_refused(tmp_path, monkeypatch):
+    """The first three pilot plans named only their source. Wrong version: every attempt reads as
+    a provenance error, or is judged against today's settings."""
+    monkeypatch.setattr(benchmark_plans.subprocess, "check_output", lambda *a, **k: "abc\n")
+    path = tmp_path / "pilot.json"
+    plan = benchmark_plans.make_plan(path, "pilot", 2)
+    del plan["scenario"]
+    path.write_text(json.dumps(plan))
+    with pytest.raises(ValueError, match="froze no scenario"):
+        benchmark_plans.collect(path)
+
+
 @pytest.mark.parametrize("copy", [None, "recording"], ids=["close-interrupt", "copy-interrupt"])
 def test_a_copy_interrupted_trial_is_skipped_and_a_close_interrupted_one_counts(
         tmp_path, monkeypatch, copy):

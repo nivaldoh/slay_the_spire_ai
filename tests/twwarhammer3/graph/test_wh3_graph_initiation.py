@@ -371,18 +371,6 @@ def test_invalid_start_identity_refuses_before_authors(tmp_path, field, bad):
     assert not send.requests
 
 
-def test_downgrading_version_cannot_hide_new_initiation_fields(tmp_path):
-    generate(tmp_path / "author", Canned(replies(GOOD, WAIT)),
-             starting_episode(tmp_path / "start"))
-    output = tmp_path / "author/artifact"
-    path = output / "manifest.json"
-    value = json.loads(path.read_text())
-    value["version"] = graph_author.LEGACY_VERSION
-    path.write_text(json.dumps(value))
-    with pytest.raises(ValueError, match="legacy artifact"):
-        graph_author.load_artifact(output)
-
-
 @pytest.mark.parametrize(("field", "bad"), [("x", "not-a-coordinate"), ("x", float("nan")),
     ("z", float("inf")), ("ammo", "many"), ("range", "far")])
 def test_invalid_start_geometry_refuses_before_authors(tmp_path, field, bad):
@@ -426,17 +414,16 @@ def test_invalid_unit_identity_refuses_before_public_projection(monkeypatch):
 
 @pytest.mark.parametrize("kept", ["initiators", "initiation_check"])
 def test_downgraded_artifact_keeping_either_initiation_field_is_refused(tmp_path, kept):
-    # A legacy manifest predates initiation ("legacy artifact cannot carry new initiation
-    # requirements"); with either field kept, a revision could read no requirement.
+    # Version 3 manifests predate initiation, so one named v3 could hide a removed requirement.
     generate(tmp_path / "author", Canned(replies(GOOD, WAIT)),
              starting_episode(tmp_path / "start"))
     output = tmp_path / "author/artifact"
     path = output / "manifest.json"
     value = json.loads(path.read_text())
-    value["version"] = graph_author.LEGACY_VERSION
+    value["version"] = "wh3-graph-author-v3"
     del value["initiation_check" if kept == "initiators" else "initiators"]
     path.write_text(json.dumps(value))
-    with pytest.raises(ValueError, match="legacy artifact"):
+    with pytest.raises(ValueError, match="incomplete or changed"):
         graph_author.load_artifact(output)
 
 
