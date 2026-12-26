@@ -109,6 +109,9 @@ SCRIPTED = {**LOCAL_CONTROLS,
 # the job directory keeps the rest.
 UNIT_KEEP = ("id", "x", "z", "bearing", "men", "men0", "hp", "state", "target", "ammo", "ammo0")
 MODE_KEEP = ("role", "capture_points", "supplies", "tickets", "tickets_goal")
+# Of a reply's attempts: `request` and `output` repeat the prompt and the reply in full.
+ATTEMPT_KEEP = ("text", "error", "seconds", "usage", "usd", "actual_model",
+                "provider_processing_ms")
 TRACK_STEP_MS = 5000  # an army track keeps one centroid per this much battle time
 STEP_MS = 5000  # the battle development series samples losses and counts orders this often
 ORDER_KINDS = ("move", "attack", "ability", "build", "reinforce")  # the rest count as "other"
@@ -578,7 +581,8 @@ def _round(value, digits=1):
 
 
 def compact(payload: dict) -> dict:
-    """The replay fields the page draws, with coordinates to 0.1 m."""
+    """The replay fields the page draws, with coordinates to 0.1 m. It works out itself how far
+    units moved (from a decision's two frames) and the notes before (the last decision's)."""
     def unit(u):
         kept = {key: u[key] for key in UNIT_KEEP if key in u}
         for key in ("x", "z"):
@@ -596,10 +600,11 @@ def compact(payload: dict) -> dict:
         if frame.get("mode"):
             kept["mode"] = {key: frame["mode"][key] for key in MODE_KEEP if key in frame["mode"]}
         frames.append(kept)
-    decisions = [{**decision, "displacements": [
-        {**move, "metres": _round(move["metres"]), "from": [_round(v) for v in move["from"]],
-         "to": [_round(v) for v in move["to"]]} for move in decision.get("displacements", [])]}
-        for decision in payload["decisions"]]
+    decisions = [{**{key: value for key, value in decision.items()
+                     if key not in ("displacements", "notes_before")},
+                  "attempts": [{key: attempt[key] for key in ATTEMPT_KEEP if key in attempt}
+                               for attempt in decision.get("attempts", [])]}
+                 for decision in payload["decisions"]]
     return {**payload, "frames": frames, "decisions": decisions}
 
 

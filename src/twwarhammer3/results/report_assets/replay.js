@@ -798,13 +798,29 @@ const Viewer = (() => {
     return ids;
   }
 
+  // How far each unit seen in both of a decision's frames moved between them.
+  function movement(d) {
+    const basis = r.frames[d.basis_frame],
+      after = r.frames[d.after_frame];
+    if (!basis || !after) return [];
+    return ["friendly", "enemy"].flatMap((side) =>
+      after[side].flatMap((to) => {
+        const from = unitIn(basis, to.id);
+        return placed(from) && placed(to)
+          ? [{ unit: to.id, side, from, to, metres: Math.hypot(to.x - from.x, to.z - from.z) }]
+          : [];
+      }),
+    );
+  }
+
   function inspectUnits(d) {
     const ids = new Set();
     for (const step of d.steps) {
       if (step.unit !== "army") ids.add(step.unit);
       if (step.target) ids.add(step.target);
     }
-    for (const m of d.displacements) if (m.metres >= (ids.size ? 5 : 1)) ids.add(m.unit);
+    const least = ids.size ? 5 : 1;
+    for (const m of movement(d)) if (m.metres >= least) ids.add(m.unit);
     return ids;
   }
 
@@ -815,11 +831,9 @@ const Viewer = (() => {
       after = r.frames[d.after_frame],
       ids = inspectUnits(d);
     const moved = new Map();
-    for (const m of d.displacements) {
+    for (const m of movement(d)) {
       if (!ids.has(m.unit)) continue;
-      const a = { x: m.from[0], z: m.from[1] },
-        b = { x: m.to[0], z: m.to[1] };
-      layer.append(polyline([a, b], hueOf(m.unit, m.side), { "stroke-width": 1.5 }));
+      layer.append(polyline([m.from, m.to], hueOf(m.unit, m.side), { "stroke-width": 1.5 }));
       if (m.metres >= 1) moved.set(m.unit, `${Math.round(m.metres)} m`);
     }
     for (const side of ["friendly", "enemy"]) {
@@ -1140,7 +1154,7 @@ const Viewer = (() => {
           fold(
             "Its battle notes changed",
             el("p", "Before", "note"),
-            pre(d.notes_before ?? "(none)"),
+            pre(r.decisions[r.decisions.indexOf(d) - 1]?.notes ?? "(none)"),
             el("p", "After", "note"),
             pre(d.notes ?? "(none)"),
           ),
@@ -1241,7 +1255,7 @@ const Viewer = (() => {
     // What moved while it waited: for a commander, Model's view shows its plan's view instead.
     if (!planned() && d.basis_frame != null && d.after_frame != null) {
       if (pinned === i) {
-        const moved = d.displacements
+        const moved = movement(d)
           .filter((m) => inspectUnits(d).has(m.unit))
           .sort((a, b) => b.metres - a.metres);
         const list = el("ul", null, "displacements");
