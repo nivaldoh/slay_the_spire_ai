@@ -1305,7 +1305,10 @@ local function observation(now)
     if session.benchmark and state.setup then
         state.setup.benchmark_release_pending = state.benchmark_release_pending or 0
     end
-    if session.deployment and state.setup and not state.applied then
+    -- An authored start is read again until the first orders, since a teleport shows only after
+    -- its own tick. A watched battle (session.read_start) keeps its first reading.
+    if state.setup and not state.applied and (session.deployment
+            or session.read_start and not state.setup.deployment_reading) then
         local read_ok, reading = pcall(deployment_reading)
         state.setup.deployment_reading = read_ok and reading or {error = clean_error(reading)}
     end

@@ -215,6 +215,28 @@ def test_deployment_reading_brings_both_sides_formation_into_the_setup_record():
         "e2": {"bearing_error_deg": 0, "width_difference_m": -3.9}}
 
 
+@pytest.mark.parametrize("session, readings", [
+    ("{deployment = {}}", [1, 2]), ("{read_start = true}", [1, 1]), ("{}", [None, None])])
+def test_a_watched_battle_keeps_the_first_reading_of_every_units_place(session, readings):
+    """A declared start is read until the first orders, so that a teleport shows; a watched one
+    is read once, before the person playing moves anything."""
+    lua = runtime()
+    lua.execute(f"""
+        session, count = {session}, 0
+        state = {{seq = 0, friendly_ids = {{}}, enemy_ids = {{}}, army_abilities = {{}},
+                 setup = {{}}}}
+        bm = {{get_current_phase_name = function() end, get_first_non_player_army = function() end}}
+        function get() end
+        function nothing() end
+        sample_countdown, player_army, mode_section = nothing, nothing, nothing
+        battle_speed, terminal_countdown, evaluation = nothing, nothing, nothing
+        function deployment_reading() count = count + 1; return {{count = count}} end
+    """)
+    observation = load_battle(lua, "observation")
+    seen = [observation(0)["setup"]["deployment_reading"] for _ in range(2)]
+    assert [reading and reading["count"] for reading in seen] == readings
+
+
 def test_ownership_integrates_time_across_changes_and_ignores_duplicate_samples():
     lua = runtime()
     lua.execute("""

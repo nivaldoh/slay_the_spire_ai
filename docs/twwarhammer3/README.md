@@ -64,6 +64,7 @@ their reasoning; **record** pages are history, and their entries stay as written
 |---|---|---|
 | [integration.md](integration.md) | live | engine facts: packs, lobby, unit API, clocks, pins |
 | [controllers.md](controllers.md) | live | policies, versions, comparing them, designs not built |
+| [battle-editor.md](battle-editor.md) | live | making custom battles: the editor, hand-placed starts, checks |
 | [battle-types.md](battle-types.md) | ref | battle-type scenarios, the `mode` state, `build` and `reinforce` |
 | [reports.md](reports.md) | live | the HTML report, replay and curated notes |
 | [traces.md](traces.md) | ref | model-decision exports and provenance |
@@ -228,6 +229,8 @@ lists and check.py's "missing from the Code map" flag rest on this format.
 - `src/twwarhammer3/engine/startup.py`: the startup video skip
 - `src/twwarhammer3/engine/pack.py`: PFH5 packs: build the mod pack, list and extract
   vanilla packs
+- `src/twwarhammer3/engine/gamedata.py`: reads the installed game's tables, texts and pictures
+- `src/twwarhammer3/engine/relief.py`: a battle map's hills and playable edge, for drawing
 - `src/twwarhammer3/engine/mailbox.py`: the bridge files; its docstring is the observation
   reference
 - `src/twwarhammer3/engine/doctor.py`: the read-only launch check (`doctor`)
@@ -250,6 +253,10 @@ The game loads Lua from `src/twwarhammer3/mod/` and the startup clip from `src/t
 - `src/twwarhammer3/battle/manual_demo.py`: separate owner demonstration recorder and pause labels
 - `src/twwarhammer3/battle/setup.py`: scenarios with `base` inheritance, lobby steps,
   benchmark checks; its docstring is the scenario field reference
+- `src/twwarhammer3/battle/catalogue.py`: what the lobby offers: rosters, costs, unit facts, maps
+- `src/twwarhammer3/battle/authoring.py`: checks, saves and imports hand-made battles (`scenario`)
+- `src/twwarhammer3/battle/editor.py`: the [battle editor](battle-editor.md)'s local server; its
+  page is in `editor_assets/`, where `units.js` holds the unit symbols
 - `src/twwarhammer3/battle/reserve.py`: battle B's private reserve draw, and the waves profile
   (version 3) that holds and releases enemy groups, kept apart from the public battle state
 - `src/twwarhammer3/battle/capture.py`: 1 Hz replay recorder and stills

@@ -818,6 +818,25 @@ def _drive(config, policy, mailbox, not_battle, result, event, started, scenario
         result["decisions"] += 1
 
 
+def watching(settings: dict) -> dict:
+    """An interactive session's settings for ``launch --watch``: the person plays and the mod only
+    reads (the owner's recorder uses the same observer mode), keeping each battle's start."""
+    return {**settings, "autostart": False, "multiplayer": "observe", "stills": False,
+            "read_start": True}
+
+
+def save_start(mailbox: Mailbox, output: Path, saved: set) -> Path | None:
+    """Write a watched battle's first reading of every unit's place, once per battle."""
+    observation = mailbox.read_observation() or {}
+    battle = observation.get("battle")
+    if battle in saved or not (observation.get("setup") or {}).get("deployment_reading"):
+        return None
+    saved.add(battle)
+    path = output / f"start-{len(saved)}.json"
+    write_json(path, observation)
+    return path
+
+
 def launch(output: Path, job: str, settings: dict, timeout: float) -> None:
     """Open an interactive game session and stream its menu and mod logs."""
     output.mkdir(parents=True, exist_ok=True)
@@ -833,8 +852,12 @@ def launch(output: Path, job: str, settings: dict, timeout: float) -> None:
                   PassiveCapture(BRIDGE_DIR, job=job, pid=game.info.get("pid", 0),
                                  enabled=settings["stills"])):
                 print(json.dumps(game.info), flush=True)
-                offsets = {"mod.log": 0, "menu.log": 0}
+                offsets, saved = {"mod.log": 0, "menu.log": 0}, set()
                 while game.process.poll() is None:
+                    if settings.get("read_start") and (
+                            start := save_start(mailbox, output, saved)):
+                        print(f"battle start saved: {start}\nmake a scenario of it with:"
+                              f" scenario import NAME {start} --map 'MAP NAME'", flush=True)
                     for name in offsets:
                         text = mailbox.log_since(offsets[name], name)
                         if text:

@@ -26,8 +26,26 @@ benchmark harness revision, G1 and G2 the calibration stages.
   ([benchmark.md](benchmark-implementation.md#what-the-current-code-reports)).
 - A new entry goes at the top, and "On main" is updated with it.
 
+## 2026-12-26 Battle editor and hand-placed starts
 
+The owner asked for an easier way to set up the custom battles for the evals. `scenario edit`
+opens a local page that places both armies at true width and facing on the map's own hills, with
+the lobby's units and prices, and saves to `configs/twwarhammer3/scenarios/custom.json`.
+`launch --watch` keeps the first reading of every unit's place in a battle the owner deploys by
+hand, and `scenario import` makes a scenario of it. `scenario check` and `list` need no game.
+[Guide](battle-editor.md).
 
+Offline evidence, installed build 27229048: importing the starts of 26 recorded declared battles
+gave back their units, ranks, factions and settings. Their 502 units stand where the game had them,
+a median 1.7 m and at most 8.9 m from the declared place, 2.8 degrees at most from the declared
+facing, and a median 1.2 m (at most 18.6 m) from the declared width. On the seven maps with a
+recorded battle the drawn field edge agrees within 2 m, and all 452 cells called steep are ones
+the game reported blocked. `scenario check` over the 64 declared battles that are not retired gives no
+error and two warnings, both about `emp-support-timing-v1` standing on blocked ground.
+
+The battle Lua changed in one condition: a session with `read_start` also reads the deployment,
+once. No game ran, so a battle played from the editor, `--watch` and that Lua change are
+unverified live.
 
 ## 2026-11-23 Izmail staged witness clock draft
 

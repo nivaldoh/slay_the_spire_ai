@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Battle editor</title>
+    <link rel="stylesheet" href="/editor.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <h1 id="title">New battle</h1>
+      <button id="open" type="button">Open a battle</button>
+      <button id="fresh" type="button">Start empty</button>
+      <span class="spring"></span>
+      <button id="undo" type="button" title="Ctrl+Z">Undo</button>
+      <button id="redo" type="button" title="Ctrl+Y">Redo</button>
+      <button id="settings" type="button"></button>
+      <button id="save" class="main" type="button">Save battle</button>
+    </header>
+
+    <main>
+      <section class="army you" data-side="player" aria-label="Your army"></section>
+
+      <section class="field" aria-label="Battlefield">
+        <svg id="map" tabindex="0" role="application" aria-label="Map with both armies"></svg>
+        <div class="corner">
+          <button id="pick" type="button"></button>
+          <label><input id="show-bad" type="checkbox" checked /> Blocked and steep ground</label>
+          <label><input id="show-range" type="checkbox" checked /> Range of selected units</label>
+        </div>
+        <p id="where" class="where"></p>
+        <div id="scale" class="scale"><i></i><span></span></div>
+        <section id="tray" class="tray" hidden aria-label="Units to add"></section>
+      </section>
+
+      <section class="army foe" data-side="enemy" aria-label="Enemy army"></section>
+    </main>
+
+    <footer>
+      <section id="unit" aria-label="Selected units"></section>
+      <section id="problems" aria-live="polite" aria-label="Checks"></section>
+    </footer>
+
+    <dialog id="maps">
+      <form method="dialog">
+        <h2>Choose a map</h2>
+        <div class="filters">
+          <input id="map-search" type="search" placeholder="Search by name" />
+          <select id="map-type" aria-label="Battle type"></select>
+          <button value="cancel">Close</button>
+        </div>
+      </form>
+      <div id="map-list" class="photos"></div>
+    </dialog>
+
+    <dialog id="battles">
+      <form method="dialog">
+        <h2>Open a battle</h2>
+        <div class="filters">
+          <input id="battle-search" type="search" placeholder="Search by name or text" />
+          <label><input id="battle-retired" type="checkbox" /> Retired battles too</label>
+          <button value="cancel">Close</button>
+        </div>
+      </form>
+      <div id="battle-list" class="rows"></div>
+    </dialog>
+
+    <dialog id="options">
+      <form method="dialog" id="options-form"></form>
+    </dialog>
+
+    <dialog id="saving">
+      <form method="dialog" id="saving-form"></form>
+    </dialog>
+
+    <p id="toast" role="status" hidden></p>
+    <script src="/units.js"></script>
+    <script src="/editor.js"></script>
+  </body>
+</html>

@@ -71,7 +71,7 @@ def read_index(path: Path) -> list[tuple[str, int, int, bool]]:
 
 
 def extract(path: Path, name: str) -> bytes:
-    """One entry's bytes, decompressing with the ``zstd`` CLI when the pack compressed it."""
+    """One entry's bytes, decompressed when the pack compressed it."""
     for entry, offset, size, compressed in read_index(path):
         if entry == name:
             break
@@ -80,8 +80,11 @@ def extract(path: Path, name: str) -> bytes:
     with path.open("rb") as pack:
         pack.seek(offset)
         data = pack.read(size)
-    if not compressed:
-        return data
+    return decompress(data) if compressed else data
+
+
+def decompress(data: bytes) -> bytes:
+    """The contents of an entry its pack compressed, through the ``zstd`` CLI."""
     if shutil.which("zstd") is None:
         raise RuntimeError("zstd is needed to read compressed pack entries")
     decoded = subprocess.run(["zstd", "-d", "-c"], input=data[4:], capture_output=True, check=True)

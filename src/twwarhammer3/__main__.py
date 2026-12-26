@@ -105,6 +105,25 @@ def build_parser() -> argparse.ArgumentParser:
     launch.add_argument("--output", type=Path, default=None, help="log directory")
     add_session_arguments(launch)
 
+    launch.add_argument("--watch", action="store_true",
+                        help="you play: the mod gives no orders and saves where every unit"
+                        " starts, for 'scenario import'")
+
+    scenario = commands.add_parser("scenario", help="Make, check and list battles; no game needed")
+    actions = scenario.add_subparsers(dest="action", required=True)
+    edit = actions.add_parser("edit", help="Open the battle editor in the browser")
+    edit.add_argument("--port", type=int, default=8733)
+    edit.add_argument("--no-browser", action="store_true", help="only print the address")
+    listed = actions.add_parser("list", help="List battles with their map, armies and cost")
+    listed.add_argument("--all", action="store_true", help="include retired battles")
+    check = actions.add_parser("check", help="Check battles against the lobby's rules and the map")
+    check.add_argument("names", nargs="*", help="default: every battle that is not retired")
+    imported = actions.add_parser("import", help="Make a scenario of a recorded battle's start")
+    imported.add_argument("name", help="the new scenario's name")
+    imported.add_argument("start", type=Path,
+                          help="an episode directory, or a start file from 'launch --watch'")
+    imported.add_argument("--map", help="the map's name or key; an episode knows its own")
+
     menu = commands.add_parser("menu", help="Send frontend steps to the game; tail menu.log")
     menu.add_argument("--steps", type=Path, help="JSON file with a list of steps")
     menu.add_argument("--dump", metavar="DEPTH", type=int, help="dump the UI tree to ui_tree.txt")
@@ -381,10 +400,34 @@ def run_pack(args, parser) -> int:
 
 
 def run_launch(args, parser) -> int:
-    from twwarhammer3.battle.play import launch, session
+    from twwarhammer3.battle.play import launch, session, watching
 
     job = f"launch-{datetime.now():%Y%m%d-%H%M%S}"
-    launch(args.output or Path("runs/twwarhammer3") / job, job, session(vars(args)), args.timeout)
+    settings = session(vars(args))
+    launch(args.output or Path("runs/twwarhammer3") / job, job,
+           watching(settings) if args.watch else settings, args.timeout)
+    return 0
+
+
+def run_scenario(args, parser) -> int:
+    from twwarhammer3.battle import authoring
+
+    try:
+        if args.action == "edit":
+            from twwarhammer3.battle.editor import serve
+
+            serve(args.port, show=not args.no_browser)
+        elif args.action == "list":
+            print(authoring.listing(retired=args.all))
+        elif args.action == "check":
+            text, errors = authoring.check_report(args.names)
+            print(text)
+            return 1 if errors else 0
+        else:
+            path, text = authoring.import_battle(args.name, args.start, args.map, RESULTS_PATH)
+            print(f"saved {args.name} in {path}\n{text}")
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
     return 0
 
 
@@ -585,7 +628,7 @@ def run_spend(args, parser) -> int:
 
 COMMANDS = {"benchmark": run_benchmark, "export": run_export, "rl": run_rl,
             "doctor": run_doctor, "coordinator": run_coordinator, "worker": run_worker,
-            "pack": run_pack, "launch": run_launch, "menu": run_menu,
+            "pack": run_pack, "launch": run_launch, "scenario": run_scenario, "menu": run_menu,
             "graph-author": run_graph_author, "play": run_play, "digest": run_digest,
             "watch": run_watch, "stats": run_stats,
             "compare-peers": run_compare_peers, "report": run_report,
