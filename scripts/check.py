@@ -61,10 +61,11 @@ ignored runs/checks/diagram-flags.js, which the page reads. It skips in a shallo
 commits) and in a linked worktree (its page data is not the main checkout's); any error prints
 "could not run" and never changes the exit code or the pass record.
 
-`--plants` instead replays tests/plants.toml, the planted wrong versions the named tests must
-catch, in a scratch worktree at HEAD, one at a time and without bytecode: each line says caught,
-MISSED, HANG (counted caught, as in scripts/refusal_sweep.py) or stale (its text is gone), after
-each test set has passed unplanted. It exits 1 on a miss, a stale plant or a failing baseline.
+`--plants [FILE]` instead replays FILE (tests/plants.toml), planted wrong versions the named
+tests must catch, in a scratch worktree at HEAD, one at a time and without bytecode: each line
+says caught, MISSED, HANG (counted caught, as in scripts/refusal_sweep.py) or stale (its text is
+gone), after each test set has passed unplanted. It exits 1 on a miss, a stale plant, a failing
+baseline or no plants.
 Followed: the night's plant scripts (runs/agreed-planted-20261029/plant.py: "caught" means a
 listed test fails) and mutmut's idea of rerunning known mutants; not checked against its code.
 
@@ -277,15 +278,15 @@ def still_at_revision(root: Path, revision: str,
     return own, sorted({*before[1], *after[1]}), sorted({*before[2], *after[2]})
 
 
-def plant_list(root: Path) -> list[dict]:
-    path = root / PLANTS
+def plant_list(root: Path, plants: str = PLANTS) -> list[dict]:
+    path = root / plants
     return tomllib.loads(path.read_text(encoding="utf-8")).get("plant", []) if path.exists() else []
 
 
-def stale_plants(root: Path) -> list[str]:
+def stale_plants(root: Path, plants: str = PLANTS) -> list[str]:
     """Plants whose `old` text no longer occurs exactly once in their file."""
     stale = []
-    for plant in plant_list(root):
+    for plant in plant_list(root, plants):
         path = root / plant["file"]
         count = path.read_text(encoding="utf-8").count(plant["old"]) if path.is_file() else 0
         if count != 1:
@@ -364,13 +365,13 @@ def tail(output: str, lines: int = 1) -> str:
     return " / ".join(output.strip().splitlines()[-lines:]) or "no output"
 
 
-def copy_evidence(scratch: Path) -> None:
+def copy_evidence(scratch: Path, plants: str = PLANTS) -> None:
     """Copy the saved evidence plants name (`evidence = [paths under runs/]`) from the main
     checkout into the scratch worktree: copies, so a planted wrong version can never write into
     the only real copy, and removed with the worktree. A missing source is left missing, so that
     plant's tests skip and its baseline fails."""
     main = Path(git(ROOT, "rev-parse", "--path-format=absolute", "--git-common-dir").strip()).parent
-    named = (item for plant in plant_list(scratch) for item in plant.get("evidence", []))
+    named = (item for plant in plant_list(scratch, plants) for item in plant.get("evidence", []))
     for item in dict.fromkeys(named):
         source, copy = main / item, scratch / item
         if source.exists() and not copy.exists():
@@ -378,17 +379,17 @@ def copy_evidence(scratch: Path) -> None:
             (shutil.copytree if source.is_dir() else shutil.copy2)(source, copy)
 
 
-def replay_plants(scratch: Path) -> list[tuple[str, str, str]]:
+def replay_plants(scratch: Path, source: str = PLANTS) -> list[tuple[str, str, str]]:
     """(verdict, line, pytest output) per plant in the checkout `scratch`. Each test set first
     runs unplanted and must pass, every target with at least one test passing."""
-    plants, junit = plant_list(scratch), scratch.with_name(scratch.name + ".xml")
+    plants, junit = plant_list(scratch, source), scratch.with_name(scratch.name + ".xml")
     baselines = {}
     for targets in dict.fromkeys(tuple(plant["tests"]) for plant in plants):
         cases, output = plant_tests(scratch, list(targets), junit)
         good = cases is not None and all("passed" in (mine := outcomes(cases, target))
                                          and "failed" not in mine for target in targets)
         baselines[targets] = (good, output)
-    stale = {line.split(":")[0] for line in stale_plants(scratch)}
+    stale = {line.split(":")[0] for line in stale_plants(scratch, source)}
     report = []
     for plant in plants:
         name, targets = plant["id"], tuple(plant["tests"])
@@ -427,7 +428,7 @@ def replay_plants(scratch: Path) -> list[tuple[str, str, str]]:
     return report
 
 
-def plants_main() -> int:
+def plants_main(plants: str = PLANTS) -> int:
     # SIGTERM (an agent's command timeout) runs the finally blocks: plant restored, tests
     # killed, scratch worktree removed.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
@@ -442,8 +443,11 @@ def plants_main() -> int:
         if not probe.startswith(str(scratch)):
             print(f"plants   not run: the scratch checkout imports {probe or 'nothing'}")
             return 1
-        copy_evidence(scratch)
-        report = replay_plants(scratch)
+        if not plant_list(scratch, plants):
+            print(f"plants   not run: no plants in {plants} at {head}")
+            return 1
+        copy_evidence(scratch, plants)
+        report = replay_plants(scratch, plants)
     finally:
         git(ROOT, "worktree", "remove", "--force", str(scratch))
     counts = Counter(verdict for verdict, _, _ in report)
@@ -764,8 +768,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--base", help="revision the warnings compare with "
                         "(default: the merge base with origin/main, else HEAD)")
-    parser.add_argument("--plants", action="store_true",
-                        help=f"replay {PLANTS} at HEAD instead (a few minutes)")
+    parser.add_argument("--plants", nargs="?", const=PLANTS, metavar="FILE",
+                        help=f"replay the plants of FILE ({PLANTS}) at HEAD instead")
     try:
         args = parser.parse_args()
     except SystemExit as exc:
@@ -773,7 +777,7 @@ def main() -> int:
             (ROOT / CHECKED).unlink(missing_ok=True)
         raise
     if args.plants:
-        return plants_main()
+        return plants_main(args.plants)
     # JUDGEMENT?: Concurrent passes — Codex, 2026-10-30, owner "Use your best judgement":
     # a genuine pass on current contents can survive another run's abort. Invalidating it
     # would force an extra run; this guard's concurrent behavior rests on this.

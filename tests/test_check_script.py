@@ -624,6 +624,7 @@ def test_plants_exits_1_on_a_missed_plant(repo, monkeypatch):
         (repo / name).write_text("from pkg.mod import f\n\n\ndef test_f():\n    assert f() == 1\n")
     git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qam", "caught")
     assert run_main(repo, monkeypatch, "--plants") == 0
+    assert run_main(repo, monkeypatch, "--plants", "tests/no-such-plants.toml") == 1
 
 
 def test_a_plant_replays_on_a_copy_of_the_saved_evidence_it_names(repo, monkeypatch):
@@ -747,7 +748,7 @@ def test_help_and_plants_leave_the_normal_check_record_alone(repo, monkeypatch, 
     record.parent.mkdir(parents=True)
     previous = '{"tree": "previous normal check"}\n'
     record.write_text(previous)
-    monkeypatch.setattr(check, "plants_main", lambda: 0)
+    monkeypatch.setattr(check, "plants_main", lambda plants: 0)
     if option == "--help":
         with pytest.raises(SystemExit) as stopped:
             run_main(repo, monkeypatch, option)
