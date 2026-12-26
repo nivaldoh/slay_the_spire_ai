@@ -28,15 +28,18 @@ def behind(battles: dict[str, tuple[str, dict]]) -> tuple[dict[str, dict], set[s
             if key not in grounds:
                 grounds[key] = authoring.found_ground(files, maps.get(key), terrain).hills
             hills = grounds[key]
-            if not hills or not hills.sure or not authoring.same_ground(hills, terrain):
+            # Gentle ground has no steep cells to compare: its matching edge is enough.
+            if not hills or not hills.sure or authoring.same_ground(hills, terrain) is False:
                 continue
             fitting.add(battle)
             if key not in pictures:
                 pictures[key] = {"image": webp(hills.png()), "x": hills.x0, "z": hills.z0,
                                  "width": len(hills.rows[0]) * relief.STEP_M,
                                  "height": len(hills.rows) * relief.STEP_M}
-    except (OSError, KeyError, ValueError) as error:  # no game, or an update changed its files
-        print(f"The report's maps have no hills: {error}", file=sys.stderr)
+    # The hills are decoration: no game, files cut short by an update, no zstd program and any
+    # other failure leave a report without them, and never without its results.
+    except Exception as error:
+        print(f"The report's maps have no hills: {type(error).__name__}: {error}", file=sys.stderr)
         return {}, set()
     return pictures, fitting
 

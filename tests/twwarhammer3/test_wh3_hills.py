@@ -5,6 +5,8 @@ import gzip
 import io
 import json
 import math
+import struct
+import subprocess
 from array import array
 from types import SimpleNamespace
 
@@ -85,6 +87,30 @@ def test_a_report_builds_without_the_game_or_its_table_layout_and_downloads_noth
     monkeypatch.setattr(gamedata, "GameFiles", missing)
     assert hills.behind(battles) == ({}, set())
     assert "not installed" in capsys.readouterr().err
+
+
+def test_gentle_ground_keeps_its_hills_and_another_edge_does_not(game, monkeypatch):
+    """A map without steep cells has nothing to hold against the battle but its edge."""
+    def gentle(files, chosen, recorded):
+        made = shape(recorded["bounds"])
+        made.slope = lambda x, z: 0.4
+        return SimpleNamespace(hills=made)
+    monkeypatch.setattr(authoring, "found_ground", gentle)
+    pictures, fitting = hills.behind({"first": ("ridge", terrain()),
+                                      "moved": ("ridge", terrain(min_x=-150))})
+    assert set(pictures) == {"ridge"} and fitting == {"first"}
+
+
+@pytest.mark.parametrize("failure", [
+    struct.error("unpack requires a buffer of 28 bytes"),  # packs cut short by an update
+    RuntimeError("zstd is needed to read compressed pack entries"),
+    subprocess.CalledProcessError(1, "zstd"), IndexError("list index out of range")])
+def test_unreadable_game_files_leave_the_report_without_hills(game, monkeypatch, capsys, failure):
+    def broken(files, chosen, recorded):
+        raise failure
+    monkeypatch.setattr(authoring, "found_ground", broken)
+    assert hills.behind({"first": ("ridge", terrain(blocked=RIDGE))}) == ({}, set())
+    assert str(failure) in capsys.readouterr().err
 
 
 def test_a_recorded_battle_names_its_picture_and_a_synthetic_page_has_none(tmp_path):

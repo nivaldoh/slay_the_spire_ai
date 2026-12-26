@@ -513,12 +513,13 @@ turns it off.
 
 The **hills** are the battle editor's shaded picture of the installed game's height data
 (`engine/relief.py`), darkened so that the units stand out. `results/hills.py` places it by the
-battlefield edge the battle recorded and leaves it out when that edge or the steep ground
-differs from the battle's own terrain. The page holds one WebP picture per map (7 to 25 KB) and
-draws the recorded blocked cells over it. The heights are the installed build's, which can be
-newer than the battle's. Without the game, or before `scenario edit` has fetched the table
-layout once, the report says so on stderr and draws the grid alone; it downloads nothing
-itself. The pictures are derived from game files, so a report that has them stays out of git.
+battlefield edge the battle recorded and leaves it out when that edge or the steep ground differs
+from the battle's own terrain. A map with fewer than 10 steep cells has only its edge to compare.
+The page holds one WebP picture per map (7 to 25 KB) and draws the recorded blocked cells over it.
+The heights are the installed build's, which can be newer than the battle's. Without the game,
+with game files it cannot read, or before `scenario edit` has fetched the table layout once, the
+report says so on stderr and draws the grid alone; it downloads nothing itself. The pictures are
+derived from game files, so a report that has them stays out of git.
 
 A unit's marker is the battle editor's sign for what it is (`battle/editor_assets/units.js`,
 built into the page), at one size at every zoom: in a box for the model's army, in a pointed
