@@ -20,7 +20,6 @@ import re
 import time
 from pathlib import Path
 
-from gameai.lm import candidate_log_probs, gpu_lease, tensor_hash, verify_adapter_tensors
 from gameai.provenance import committed_revision, sha256, write_json
 from twwarhammer3.battle import play
 from twwarhammer3.checkpoint import checkpoint
@@ -31,6 +30,12 @@ from twwarhammer3.checkpoint.candidates import (
     mapping_hash,
     slot_to_candidate,
     training_orderings,
+)
+from twwarhammer3.checkpoint.lm import (
+    candidate_log_probs,
+    gpu_lease,
+    tensor_hash,
+    verify_adapter_tensors,
 )
 from twwarhammer3.scope import SOURCES
 from twwarhammer3.units import distance

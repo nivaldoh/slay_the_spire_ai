@@ -421,7 +421,7 @@ const DIAGRAM = {
         {
           id: "fac.check",
           label: "scripts/check.py",
-          sub: "Ruff + the whole offline suite",
+          sub: "Ruff + the everyday offline suite",
           kind: "process",
           where: "WSL Python",
           x: 260,
@@ -1259,7 +1259,7 @@ const DIAGRAM = {
               until: 4600,
               box: "fac.check",
               caption:
-                "check.py runs ruff check . and the whole offline suite with a JUnit report, then lists the edits that need the owner's yes. A pass needs Ruff clean, pytest exit 0 and a report with a named passing test; the warnings never fail it.",
+                "check.py runs ruff check . and the everyday offline suite with a JUnit report, then lists the edits that need the owner's yes. A pass needs Ruff clean, pytest exit 0 and a report with a named passing test; the warnings never fail it.",
               refs: [FAC_CHECK + ":618-649", FAC_CHECK + ":675-694", "docs/workflow.md:111-139"],
               rests: [{ file: FAC_CHECK, line: 641, name: "Completion evidence", sure: false }],
             },

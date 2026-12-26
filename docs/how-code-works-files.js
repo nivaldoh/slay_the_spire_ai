@@ -490,6 +490,12 @@ Object.assign(DIAGRAM_FILES, {
    "list": "docs/twwarhammer3/README.md"
   },
   {
+   "path": "src/twwarhammer3/checkpoint/lm.py",
+   "text": "checkpoint RL: candidate scoring with local language models",
+   "box": "map.checkpoints",
+   "list": "docs/twwarhammer3/README.md"
+  },
+  {
    "path": "src/twwarhammer3/checkpoint/confirm.py",
    "text": "checkpoint RL: the closed loop",
    "box": "map.checkpoints",
@@ -676,12 +682,6 @@ Object.assign(DIAGRAM_FILES, {
    "list": "docs/twwarhammer3/README.md"
   },
   {
-   "path": "src/gameai/lm.py",
-   "text": "candidate scoring with local language models (WH3 checkpoint RL)",
-   "box": "map.checkpoints",
-   "list": "docs/twwarhammer3/README.md"
-  },
-  {
    "path": "src/gameai/windows.py",
    "text": "Windows game processes owned from WSL or native Windows Python: one controller lock, a supervised launch, probes",
    "box": "map.runtime",
@@ -695,7 +695,7 @@ Object.assign(DIAGRAM_FILES, {
   },
   {
    "path": "scripts/check.py",
-   "text": "the exit gate: Ruff, the whole offline suite and risky-edit warnings",
+   "text": "the exit gate: Ruff, the everyday offline suite and risky-edit warnings",
    "box": "map.factory",
    "list": "docs/twwarhammer3/README.md"
   },

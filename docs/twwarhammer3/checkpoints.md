@@ -14,7 +14,7 @@ uv run --locked python scripts/check.py --plants tests/wh3_checkpoint/plants.tom
 
 On 2026-12-26 the tests gave 262 passed and 27 skipped in the main checkout (about 25 seconds),
 250 and 39 in a linked worktree, which has no saved evidence. The 27 need torch: add
-`--extra llm`.
+`--extra llm`. All 44 plants were caught.
 
 To bring checkpoints back on another build, port the agent's addresses (the last port's scripts
 and the old executable are in `runs/wh3-checkpoint-905/`), then pass the

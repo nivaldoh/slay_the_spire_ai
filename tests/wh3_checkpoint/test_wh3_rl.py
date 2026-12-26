@@ -416,10 +416,11 @@ def test_compare_refuses_evaluations_that_differ_in_a_listed_field(tmp_path):
 
 def test_a_second_process_cannot_take_a_held_gpu_lease_until_the_holder_dies(tmp_path):
     lock = tmp_path / "gpu.lock"
-    hold = (f"from gameai.lm import gpu_lease; from pathlib import Path; import time\n"
+    hold = (f"from twwarhammer3.checkpoint.lm import gpu_lease\n"
+            f"from pathlib import Path; import time\n"
             f"with gpu_lease(Path({str(lock)!r})):\n    print('held', flush=True)\n"
             f"    time.sleep(60)\n")
-    take = (f"from gameai.lm import gpu_lease; from pathlib import Path\n"
+    take = (f"from twwarhammer3.checkpoint.lm import gpu_lease; from pathlib import Path\n"
             f"with gpu_lease(Path({str(lock)!r})):\n    print('taken')\n")
     holder = subprocess.Popen([sys.executable, "-c", hold], stdout=subprocess.PIPE, text=True)
     try:

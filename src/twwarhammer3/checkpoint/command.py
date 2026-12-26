@@ -10,8 +10,8 @@ def run(args) -> int:
     process starts beside them; model phases refuse while the game runs."""
     import subprocess
 
-    from gameai.lm import gpu_lease
     from twwarhammer3.checkpoint import audit, checkpoint, confirm, rl
+    from twwarhammer3.checkpoint.lm import gpu_lease
 
     phase, paths = args.phase, [path.resolve() for path in args.paths]
     if args.output:

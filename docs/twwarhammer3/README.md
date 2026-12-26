@@ -357,6 +357,7 @@ The game loads Lua from `src/twwarhammer3/mod/` and the startup clip from `src/t
 - `src/twwarhammer3/checkpoint/candidates.py`: checkpoint RL: the public candidate set
 - `src/twwarhammer3/checkpoint/audit.py`: checkpoint RL: branch audits
 - `src/twwarhammer3/checkpoint/rl.py`: checkpoint RL: tasks, methods, evaluation (model side)
+- `src/twwarhammer3/checkpoint/lm.py`: checkpoint RL: candidate scoring with local language models
 - `src/twwarhammer3/checkpoint/confirm.py`: checkpoint RL: the closed loop
 - `src/twwarhammer3/checkpoint/command.py`: dispatches the checkpoint RL command and sequences its game and model phases
 
@@ -405,14 +406,13 @@ The game loads Lua from `src/twwarhammer3/mod/` and the startup clip from `src/t
 - `src/gameai/ledger.py`: append-only spend ledgers with a hard budget
 - `src/gameai/provenance.py`: source provenance for attributable evidence
 - `src/gameai/sft.py`: supervised fine-tuning datasets from both games' decision exports
-- `src/gameai/lm.py`: candidate scoring with local language models (WH3 checkpoint RL)
 - `src/gameai/windows.py`: Windows game processes owned from WSL or native Windows Python:
   one controller lock, a supervised launch, probes
 - `src/gameai/windows_game.py`: owns one Windows game process and stops it on controller EOF
   or a hard time limit
 
 `scripts/`:
-- `scripts/check.py`: the exit gate: Ruff, the whole offline suite and risky-edit warnings
+- `scripts/check.py`: the exit gate: Ruff, the everyday offline suite and risky-edit warnings
 - `scripts/githooks/pre-commit`: refuses a commit unless check.py passed on this tree
 - `scripts/hooks/pre_bash.py`: Claude Code hook: refuses `ruff format` and HEAD moves while
   a WH3 queue runs

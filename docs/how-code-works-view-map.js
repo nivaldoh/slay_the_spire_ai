@@ -140,7 +140,7 @@ DIAGRAM.tabs.push({
       "h": 64,
       "state": "runs today",
       "note":
-        "Agent sessions change the code. check.py runs Ruff and every offline test before each commit; the queue runs a frozen plan of play jobs, one at a time.",
+        "Agent sessions change the code. check.py runs Ruff and the everyday offline tests before each commit; the queue runs a frozen plan of play jobs, one at a time.",
       "command": "uv run --locked python scripts/check.py",
       "files": [
         "scripts/check.py",
@@ -152,6 +152,7 @@ DIAGRAM.tabs.push({
         "src/gameai/provenance.py"
       ],
       "status": "built, component tests only",
+      "commit": "d2c17cc",
       "refs": ["scripts/check.py:1", "scripts/wh3_queue.py:1", "docs/workflow.md"]
     },
     {
@@ -365,16 +366,16 @@ DIAGRAM.tabs.push({
       "note":
         "Saves a running battle at a tick, then replays its inputs to that tick before returning live control. Legacy since 2026-12-26 with the checkpoint-RL experiment built on it: kept, not maintained, and it refuses any game build but 26403568.",
       "command": "uv run --locked python tests/wh3_checkpoint/check_wh3_checkpoint.py --output DIR",
-      "files": ["src/twwarhammer3/checkpoint/", "src/gameai/lm.py"],
+      "files": ["src/twwarhammer3/checkpoint/"],
       "status":
         "agreed live check: Land and siege live-value checks passed for their declared states and readings; other states remain unverified (docs/twwarhammer3/checkpoints.md)",
-      "commit": "08cd2be",
+      "commit": "d2c17cc",
       "refs": [
         "src/twwarhammer3/checkpoint/checkpoint.py:1",
+        "src/twwarhammer3/checkpoint/checkpoint.py:166-169",
         "src/twwarhammer3/checkpoint/rl.py:1",
-        "docs/twwarhammer3/checkpoints.md:1-14",
-        "docs/agreed-checks.md:254-292",
-        "docs/agreed-checks.md:294-319"
+        "docs/twwarhammer3/checkpoints.md:3-13",
+        "docs/twwarhammer3/checkpoints.md:181-250"
       ]
     },
     {
