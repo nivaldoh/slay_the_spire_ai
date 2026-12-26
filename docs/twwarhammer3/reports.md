@@ -549,8 +549,9 @@ a worktree while one runs. Three maps:
   names it in the masthead index, `noun` names one of its battles in the finding ("siege
   defence"), and `core_candidate: true` puts it on the page (the caster family's is
   `tze-caster-skv-assault` since 2026-10-16). The
-  game mode comes from the declaration (`battle_type` and `attacker`). Without an entry:
-  its `family` or name and the declared `brief`.
+  game mode comes from the declaration (`battle_type` and `attacker`). Only the core
+  scenarios, the suite's and Cannae version 2 (the communication-structure report's) have an
+  entry. Without one: the scenario's `family` or name and its declared `brief`.
 - **`units`**, by unit type key: `name` is the game's onscreen name (checked against its
   English localisation), `short` the map label (numbered for duplicates), `role` a few
   words, `about` one sentence on how the unit differs, `glyph` one of `general`,

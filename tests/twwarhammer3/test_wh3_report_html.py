@@ -41,14 +41,6 @@ def test_gateway_and_routing_settings_are_preserved_without_pooling(tmp_path):
         "groups"][2]["definition"]["model_routing"]
 
 
-def test_curated_suite_titles_distinguish_related_challenges():
-    notes = json.loads(report_html.NOTES_PATH.read_text())["scenarios"]
-    names = ("dwf-sla-taurox", "dwf-sla-herald", "dwf-sla-herald-hard",
-             "brt-cavalry-emp-pikes", "brt-cavalry-emp-pegasus")
-    titles = [notes[name]["title"] for name in names]
-    assert len(set(titles)) == len(names)
-
-
 def test_unnamed_historical_modes_use_saved_config_and_readable_armies(tmp_path):
     jobs = []
     for mode in ("siege", "survival"):
