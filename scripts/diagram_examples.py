@@ -278,7 +278,8 @@ def seconds(ms) -> str:
 
 
 def label(entry: dict) -> str:
-    name = entry["display"].removeprefix("Empire ")
+    # The id in brackets already says whose unit it is in a mirror battle.
+    name = entry["display"].removeprefix("enemy ").removeprefix("Empire ")
     return f"{name} ({entry['id']})"
 
 

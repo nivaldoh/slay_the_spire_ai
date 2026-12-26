@@ -716,7 +716,7 @@ const Viewer = (() => {
     }
     if (down)
       g.append(svg("path", { d: "M-8 -8l16 16m0-16l-16 16", stroke: "#fff", "stroke-width": 2 }));
-    g.append(svg("title", {}, `${entry.display || u.id}, ${entry.role || "unit"}`));
+    g.append(svg("title", {}, `${capital(entry.display || u.id)}, ${entry.role || "unit"}`));
     layer.append(g);
   }
 
@@ -1261,7 +1261,10 @@ const Viewer = (() => {
         const list = el("ul", null, "displacements");
         for (const m of moved)
           list.append(
-            el("li", `${roster.get(m.unit)?.display || m.unit} moved ${Math.round(m.metres)} m`),
+            el(
+              "li",
+              `${capital(roster.get(m.unit)?.display || m.unit)} moved ${Math.round(m.metres)} m`,
+            ),
           );
         section.append(
           el("p", "While the reply was being generated:", "note"),
@@ -1415,7 +1418,7 @@ const Viewer = (() => {
       head = el("header"),
       title = el("div");
     title.append(
-      el("h3", entry.display),
+      el("h3", capital(entry.display)),
       el("p", `${entry.role}, ${entry.side === "friendly" ? "friendly" : "enemy"}, ${entry.short}`),
     );
     if (entry.side === "friendly" && unitOwner) {
@@ -1558,8 +1561,8 @@ const Viewer = (() => {
         const [first] = group,
           item = el("li"),
           names = el("span", null, "names"),
-          title = el("span", group.length > 1 ? `${name} ×${group.length}` : first.display);
-        if (group.length === 1 && first.short !== first.display)
+          title = el("span", group.length > 1 ? `${name} ×${group.length}` : name);
+        if (group.length === 1 && first.short !== name)
           title.append(" ", el("span", first.short, "code"));
         names.append(title, el("small", first.role));
         if (group.length > 1) {
@@ -1636,7 +1639,7 @@ const Viewer = (() => {
       const entry = selected && roster.get(selected);
       if (entry) {
         const text = el("span");
-        text.append(el("strong", entry.display), el("span", `, ${entry.role}`, "role"));
+        text.append(el("strong", capital(entry.display)), el("span", `, ${entry.role}`, "role"));
         chip.append(
           glyph(entry.glyph),
           text,

@@ -247,7 +247,7 @@ def test_roster_names_numbers_describes_and_reads_base_stats(tmp_path):
         ("f3", "Lord", "Lord", "Mounted lord", "general"),  # notes win over unit_names.json
         ("f4", "Chaos Warriors", "CW", "Infantry", "infantry"),  # type key, asset number gone
         ("f10", "Grail Knights", "GK", "Cavalry", "cavalry"),
-        ("e1", "Knights of the Realm", "KR", "Lance cavalry", "cavalry"),
+        ("e1", "enemy Knights of the Realm", "KR", "Lance cavalry", "cavalry"),
         # bench-g1 without notes labelled both "H1": shared initials take three letters
         ("e2", "Halberdiers 1", "Hal1", "Unit", "unknown"),
         ("e3", "Handgunners", "Han", "Unit", "unknown"),
@@ -258,6 +258,31 @@ def test_roster_names_numbers_describes_and_reads_base_stats(tmp_path):
     assert roster[3]["stats"] is None
     assert replay.base_stats("x@a:stat_ammo=22.00/scalar_missile_range=145.00") == {
         "a": {"ammo": 22, "range_m": 145}}
+
+
+def test_a_mirror_battle_says_which_side_a_unit_is_on(tmp_path):
+    """Wrong version (until 2026-12-26): "Empire Knights 1: attack Empire Knights 1"."""
+    knights = {"type": "wh_main_emp_cav_empire_knights", "men": 45, "men0": 45, "state": []}
+    seen = {"battle": "b", "job": "j", "friendly": [{"id": "f1", **knights}],
+            "enemy": [{"id": "e1", **knights}, {"id": "e2", **knights}]}
+    fled = {**seen, "enemy": [{"id": "e1", **knights, "state": ["routing"]}, seen["enemy"][1]]}
+    order = {"unit": "f1", "type": "attack", "target": "e1", "mode": "melee"}
+    episode = tmp_path / "episode-0000"
+    episode.mkdir()
+    (episode / "trace.jsonl").write_text("\n".join(map(json.dumps, [
+        {"kind": "observation", "observation": {**seen, "seq": 1, "time_ms": 1000}},
+        {"kind": "decision", "request": "r1", "seq": 1, "time_ms": 1000, "orders": [order]},
+        {"kind": "ack", "request": "r1", "ack": {"applied_ms": 1500, "results": [
+            {"index": 1, "ok": True}]}},
+        {"kind": "observation", "observation": {**fled, "seq": 2, "time_ms": 3000}}])))
+    data = replay.build(episode, {"config": {}, "scenario": {}})
+    assert [unit["display"] for unit in data["roster"]] == [
+        "Empire Knights", "enemy Empire Knights 1", "enemy Empire Knights 2"]
+    (decision,) = data["decisions"]
+    assert decision["summary"][0]["text"] == (
+        "Empire Knights: attack enemy Empire Knights 1 in melee")
+    assert decision["next"][-1]["text"] == "Enemy Empire Knights 1 began fleeing at 0:03"
+    assert "Enemy Empire Knights 1 began fleeing" in [e["caption"] for e in data["events"]]
 
 
 def item(order, ok=True, error=None, queued=False):

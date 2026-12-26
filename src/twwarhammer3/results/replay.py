@@ -83,6 +83,10 @@ def error_text(code) -> str:
     return ERRORS.get(code, code.replace("_", " "))
 
 
+def sentence(text: str) -> str:
+    return text[:1].upper() + text[1:]
+
+
 def clock(time_ms) -> str:
     return f"{int(time_ms) // 60000}:{int(time_ms) // 1000 % 60:02d}"
 
@@ -109,7 +113,8 @@ def initials(name: str) -> str:
 def identify(roster: list[dict], units: dict, stats: dict) -> None:
     """Name, number and describe each unit: a notes entry first, then the recorded name.
     Duplicates are numbered in id order. Without a notes label, two names on one side with
-    the same initials (Halberdiers, Handgunners) are labelled by their first three letters."""
+    the same initials (Halberdiers, Handgunners) are labelled by their first three letters. An
+    enemy unit whose name both sides have (a mirror battle) is called an enemy."""
     for entry in roster:
         note = units.get(entry.get("type")) or {}
         role, glyph = CLASS_ROLES.get(entry.get("class"), ("Unit", "unknown"))
@@ -127,7 +132,10 @@ def identify(roster: list[dict], units: dict, stats: dict) -> None:
         short = entry["short"] or (entry["name"][:3] if any(
             initials(other["name"]) == initials(entry["name"])
             for other in side if other["name"] != entry["name"]) else initials(entry["name"]))
-        entry.update(display=f"{entry['name']} {number}".strip(), short=short + number)
+        mirrored = entry["side"] == "enemy" and any(
+            other["side"] == "friendly" and other["name"] == entry["name"] for other in roster)
+        entry.update(display=f"{'enemy ' if mirrored else ''}{entry['name']} {number}".strip(),
+                     short=short + number)
 
 
 def public_frame(observation: dict, source: dict) -> dict:
@@ -152,7 +160,7 @@ def state_events(frames: list[dict], protected: list[str],
     labels = labels or {}
 
     def add(kind, frame, caption, unit=None):
-        events.append({"kind": kind, "time_ms": frame["time_ms"], "caption": caption,
+        events.append({"kind": kind, "time_ms": frame["time_ms"], "caption": sentence(caption),
                        "unit": unit, "source": frame["source"]})
 
     def qualifiers(unit, type_):
@@ -160,7 +168,8 @@ def state_events(frames: list[dict], protected: list[str],
                 + (" · protected unit" if type_ in protected else ""))
 
     def label(uid, unit, enemy):
-        return (labels.get(uid) or unit_name(unit)) + (" (enemy)" if enemy else "")
+        name = labels.get(uid) or unit_name(unit)
+        return name + (" (enemy)" if enemy and not name.startswith("enemy ") else "")
 
     previous = None
     for frame in frames:
@@ -507,7 +516,7 @@ def next_facts(index: int, decisions: list[dict], frames: list[dict], labels: di
                       and event["kind"] in ("rout", "death")
                       and applied < event["time_ms"] <= end), None)
         if event:
-            facts.append({"unit": target, "time_ms": event["time_ms"], "text": (
+            facts.append({"unit": target, "time_ms": event["time_ms"], "text": sentence(
                 f"{labels.get(target, target)} "
                 f"{'began fleeing' if event['kind'] == 'rout' else 'destroyed'} "
                 f"at {clock(event['time_ms'])}")})
